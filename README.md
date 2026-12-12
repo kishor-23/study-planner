@@ -39,7 +39,7 @@ Guest mode is available at `http://localhost:8787` without credentials. To test 
    https://study-planner.kishorkishor2003.workers.dev/api/auth/callback/google
    ```
 
-3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to the `study-planner` Worker. Keep the Better Auth secret stable so existing sessions can be verified.
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to the `study-planner` Worker. Keep the Better Auth secret stable so existing sessions can be verified. If all three entries are supplied through Workers Builds, the deploy command uploads them as encrypted runtime bindings. Rotate the values in the same place you configured them.
 4. From `apps/web`, run `npm run check:worker` and apply the migration once with `npx wrangler d1 migrations apply studypilot --remote --config wrangler.accounts.jsonc`.
 5. In Workers Builds, keep the root at `apps/web`, set the build command to `npm run check:worker && npm run build`, and set the deployment command to `npm run deploy:accounts`. This uses the single Worker for both assets and `/api/*`. The older static-assets deployment command should be replaced when the D1 binding is ready.
 6. Test first-time sign-in and restore on a second device with Google test users. Check Worker CPU and D1 rows read and written during a representative sync before moving the OAuth audience to production.
