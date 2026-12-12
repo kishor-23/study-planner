@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, Plus, WifiOff, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -14,6 +14,8 @@ import Quizzes from './Quizzes'
 import Flashcards from './Flashcards'
 import ThemePicker from './ThemePicker'
 import WorkspacePicker from './WorkspacePicker'
+import StudyPlan from './StudyPlan'
+import FocusSession from './FocusSession'
 import Editor, { type Draft } from './Editor'
 
 const navigation = [
@@ -86,6 +88,9 @@ function StudyWorkspace({ active, workspaces, select }: {
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches)
   const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
+  const [selectedDay, setSelectedDay] = useState(dateKey)
+  const [todaySelection, setTodaySelection] = useState(dateKey)
+  const [focus, setFocus] = useState<{ title: string; subject?: string }>()
   const [draft, setDraft] = useState<Draft>()
   const [filter, setFilter] = useState<typeof filters[number]>('Today')
   const [online, setOnline] = useState(navigator.onLine)
@@ -103,6 +108,10 @@ function StudyWorkspace({ active, workspaces, select }: {
     }
   }, [])
   const { subjects = [], tasks = [], events = [] } = data ?? {}
+  const dueCards = useLiveQuery(() => db.transaction('r', db.decks, db.flashcards, async () => {
+    const decks = await db.decks.where('workspaceId').equals(workspaceId).primaryKeys()
+    return db.flashcards.where('deckId').anyOf(decks).filter(card => card.schedule.due.getTime() <= Date.now()).count()
+  }), [db, workspaceId], 0)
   const getSubject = (id: string) => subjects.find(subject => subject.id === id)
 
   useEffect(() => {
@@ -142,6 +151,13 @@ function StudyWorkspace({ active, workspaces, select }: {
   const pendingToday = tasks.filter(task => !task.completedAt && task.due && task.due <= todayKey)
   const upcomingEvents = events.filter(event => event.allDay ? event.end >= todayKey : new Date(event.end) >= today)
     .sort((a, b) => a.start.localeCompare(b.start))
+  const nextExam = upcomingEvents.find(event => /\bexam\b/i.test(event.title))
+  const featured = nextExam ?? upcomingEvents[0]
+  const dayTasks = tasks.filter(task => task.due === selectedDay)
+  const dayEvents = events.filter(event => event.start.slice(0, 10) <= selectedDay && event.end.slice(0, 10) >= selectedDay)
+    .sort((a, b) => a.start.localeCompare(b.start))
+  const dashboardTasks = todaySelection === todayKey ? pendingToday : tasks.filter(task => task.due === todaySelection)
+  const focusTask = dashboardTasks.find(task => !task.completedAt)
   const filteredTasks = tasks.filter(task => {
     if (filter === 'Completed') return Boolean(task.completedAt)
     if (filter === 'Today') return !task.completedAt && Boolean(task.due) && task.due <= todayKey
@@ -179,7 +195,8 @@ function StudyWorkspace({ active, workspaces, select }: {
       <button className="item-main" onClick={() => setDraft({ kind: 'event', item: event })}>
         <strong>{event.title}</strong>
         <span className="item-meta"><SubjectTag subject={getSubject(event.subjectId)} />
-          {event.allDay ? 'All day' : shortDate(event.start, { hour: 'numeric', minute: '2-digit' })}</span>
+          {event.allDay ? 'All day' : shortDate(event.start, { hour: 'numeric', minute: '2-digit' }) +
+            (event.start.slice(0, 10) === event.end.slice(0, 10) ? ' – ' + shortDate(event.end, { hour: 'numeric', minute: '2-digit' }) : '')}</span>
       </button>
     </li>
   }
@@ -257,7 +274,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       <header className="topbar">
         <span className="current-section">{pages.find(item => item.id === page)?.label}</span>
         {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">
-          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={16} /> New event</button>
+          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
         </div>}
       </header>
@@ -267,7 +284,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
       {data && page === 'dashboard' && <>
         <div className="page-heading dashboard-heading">
-          <div><h1>Your study dashboard</h1><p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p></div>
+          <div><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
             setSampleBusy(true)
             try {
@@ -281,6 +298,32 @@ function StudyWorkspace({ active, workspaces, select }: {
             }
           }}>{sampleBusy ? 'Loading…' : 'Load MCA sample'} <ArrowRight size={15} /></button>}
         </div>
+        <div className="today-metrics">
+          <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>
+          <a href="#flashcards" className="today-metric metric-cards"><Layers size={22} /><span><strong>{dueCards}</strong>Cards to review</span></a>
+        </div>
+        <div className="today-week" role="group" aria-label="This week">
+          {Array.from({ length: 7 }, (_, index) => {
+            const day = dateKey(shiftDate(new Date(weekStart + 'T00:00'), index))
+            return <button key={day} aria-label={shortDate(day, { dateStyle: 'full' })} aria-pressed={todaySelection === day}
+              onClick={() => setTodaySelection(day)}>
+              <span>{shortDate(day, { weekday: 'short' })}</span><strong>{shortDate(day, { day: 'numeric' })}</strong>
+            </button>
+          })}
+        </div>
+        {featured && <section className="panel today-feature">
+          <span className="today-icon"><CalendarDays size={22} /></span>
+          <div><p className="muted">{nextExam ? 'Next exam' : 'Next event'}</p><h2>{featured.title}</h2>
+            <span className="muted">{shortDate(featured.start, { dateStyle: 'medium', ...(featured.allDay ? {} : { timeStyle: 'short' }) })}</span></div>
+          <a className="text-button" href="#calendar" onClick={() => setSelectedDay(featured.start.slice(0, 10))}>View calendar <ArrowRight size={16} /></a>
+        </section>}
+        <section className="today-feature today-focus">
+          <span className="today-icon"><Play size={21} /></span>
+          <div><h2>{focusTask?.title ?? 'Focus session'}</h2>
+            <span className="muted">{focusTask ? getSubject(focusTask.subjectId)?.name ?? 'Study task' : 'Set a study timer'}</span></div>
+          <button className="button primary" onClick={() => setFocus({ title: focusTask?.title ?? 'Study timer',
+            subject: focusTask ? getSubject(focusTask.subjectId)?.name : undefined })}>Start focus</button>
+        </section>
         <div className="dashboard-grid">
           <section className="panel">
             <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2><span className="muted">Last 7 days</span></div>
@@ -304,9 +347,9 @@ function StudyWorkspace({ active, workspaces, select }: {
               </li>
             })}</ul> : <p className="empty">Add a subject to track your progress.</p>}
           </section>
-          <section className="panel">
-            <div className="section-title"><h2><ClipboardList size={20} /> Today’s tasks</h2><a className="text-button" href="#tasks">All tasks <ArrowRight size={16} /></a></div>
-            {taskList(pendingToday, 'No tasks due today.')}
+          <section className="panel dashboard-tasks">
+            <div className="section-title"><h2><ClipboardList size={20} /> {todaySelection === todayKey ? 'Today’s tasks' : shortDate(todaySelection) + ' tasks'}</h2><a className="text-button" href="#tasks">All tasks <ArrowRight size={16} /></a></div>
+            {taskList(dashboardTasks, 'No tasks due on this date.')}
           </section>
           <section className="panel">
             <div className="section-title"><h2><CalendarDays size={20} /> Upcoming events</h2><a className="text-button" href="#calendar">Calendar <ArrowRight size={16} /></a></div>
@@ -351,16 +394,24 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'quizzes' && <Quizzes workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}
       {data && page === 'calendar' && <>
-        <div className="page-heading"><h1>Calendar</h1><p>See study sessions, deadlines, and events in one place.</p></div>
-        <section className="panel calendar" aria-label="Study calendar">
+        <div className="page-heading"><h1>Study plan</h1></div>
+        {mobile ? <StudyPlan selected={selectedDay} select={setSelectedDay}
+          hasItems={day => tasks.some(task => task.due === day) || events.some(event => event.start.slice(0, 10) <= day && event.end.slice(0, 10) >= day)}
+          add={() => setDraft({ kind: 'event', start: selectedDay })}
+          agenda={<>
+            {!!dayEvents.length && <ul className="item-list">{dayEvents.map(scheduleItem)}</ul>}
+            {taskList(dayTasks, dayEvents.length ? 'No tasks due on this date.' : 'No tasks or events on this date.')}
+          </>} /> : <section className="panel calendar" aria-label="Study calendar">
           <FullCalendar plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-            initialView={matchMedia('(max-width: 650px)').matches ? 'listWeek' : 'dayGridMonth'}
+            initialView="dayGridMonth" initialDate={selectedDay}
             headerToolbar={{ start: 'prev,next today', center: 'title', end: 'dayGridMonth,timeGridWeek,listWeek' }}
             buttonText={{ today: 'Today', month: 'Month', week: 'Week', list: 'Agenda' }}
             firstDay={1} height="auto" dayMaxEvents={3} nowIndicator events={calendarEvents}
             dateClick={info => setDraft({ kind: 'event', start: info.dateStr, allDay: info.allDay })}
             eventClick={info => {
-              const [kind, id] = info.event.id.split(':')
+              const separator = info.event.id.indexOf(':')
+              const kind = info.event.id.slice(0, separator)
+              const id = info.event.id.slice(separator + 1)
               if (kind === 'task') {
                 const task = tasks.find(item => item.id === id)
                 if (task) setDraft({ kind: 'task', item: task })
@@ -370,9 +421,10 @@ function StudyWorkspace({ active, workspaces, select }: {
               }
             }}
           />
-        </section>
+        </section>}
       </>}
     </main>
+    {focus && <FocusSession {...focus} close={() => setFocus(undefined)} />}
     {draft && <Editor workspaceId={workspaceId} draft={draft} subjects={subjects} close={() => setDraft(undefined)} />}
   </>
 }

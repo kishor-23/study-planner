@@ -4,7 +4,7 @@
   color: var(--text);
   background: var(--canvas);
   font-synthesis: none;
-  --canvas: light-dark(#f8f9fc, #10111a);
+  --canvas: light-dark(#faf8f6, #10111a);
   --surface: light-dark(#fff, #191b26);
   --surface-muted: light-dark(#f5f5fa, #222432);
   --text: light-dark(#202133, #f0efff);
@@ -20,7 +20,7 @@
   --success: light-dark(#14694f, #98e2c3);
   --success-soft: light-dark(#edf8f3, #193930);
   --sidebar-width: 248px;
-  --radius: 12px;
+  --radius: 16px;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -373,4 +373,55 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .app-update p { font-size: .88rem; font-weight: 650; }
 @media (max-width: 760px) {
   .app-update { bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+.today-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.today-metric { display: flex; align-items: center; gap: 12px; min-width: 0; padding: clamp(12px, 3vw, 20px); border-radius: var(--radius); }
+.today-metric svg { flex-shrink: 0; }
+.today-metric span { display: grid; gap: 2px; font-size: .83rem; }
+.today-metric strong { font-size: 1.8rem; line-height: 1; }
+.metric-tasks { background: light-dark(#dceefb, #20394f); }
+.metric-cards { background: light-dark(#dff5e7, #223e35); }
+.today-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 16px; }
+.today-week button { display: grid; place-content: center; gap: 3px; min-height: 51px; padding: 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); }
+.today-week button span { color: var(--muted); font-size: .7rem; }
+.today-week button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: white; }
+.today-week button[aria-pressed="true"] span { color: white; }
+.today-feature { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-bottom: 12px; padding: clamp(12px, 3vw, 20px); }
+.today-feature h2 { margin: 2px 0; overflow-wrap: anywhere; }
+.today-icon { display: grid; place-items: center; width: 42px; height: 42px; color: var(--accent); border-radius: 12px; background: var(--accent-soft); }
+.today-focus { margin-bottom: 18px; border-radius: var(--radius); background: light-dark(#fcebd9, #433023); }
+.today-focus .today-icon { background: light-dark(#f8dbc0, #5b412d); color: var(--text); }
+.plan-month { padding: 14px; border-radius: 20px; background: light-dark(#e4f1ea, #20372f); }
+.plan-month-actions { display: flex; gap: 5px; }
+.plan-month-actions .icon-button { min-width: 44px; min-height: 44px; color: var(--text); border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
+.plan-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.plan-weekday { text-align: center; color: var(--muted); font-size: .72rem; }
+.plan-day { position: relative; justify-self: center; width: 100%; max-width: 46px; min-height: 36px; padding: 4px 0; border: 1px solid transparent; border-radius: 50%; background: var(--surface); color: var(--text); font-size: .84rem; }
+.plan-day[data-outside] { background: transparent; color: var(--muted); }
+.plan-day[data-populated] { background: var(--accent-soft); }
+.plan-day[data-populated]::after { content: ''; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.plan-day[aria-current="date"] { border-color: var(--accent); }
+.plan-day[aria-pressed="true"] { background: var(--primary); color: white; }
+.day-agenda { margin-top: 16px; }
+.focus-session { max-width: none; width: min(460px, calc(100% - 24px)); border-radius: 24px; background: var(--accent-soft); }
+.focus-content { display: grid; gap: 14px; padding: 18px; }
+.focus-content > h1 { overflow-wrap: anywhere; font-size: clamp(1.7rem, 6vw, 2.4rem); }
+.focus-timer { display: grid; justify-items: center; gap: 18px; padding: 24px 12px; border-radius: 20px; background: var(--surface); }
+.focus-ring { display: grid; place-items: center; width: min(62vw, 220px); aspect-ratio: 1; border-radius: 50%; padding: 9px; }
+.focus-ring span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--surface); font-size: clamp(2rem, 10vw, 3.75rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+.focus-actions, .focus-durations { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.focus-actions .button { min-height: 46px; padding-inline: 18px; }
+.focus-durations [aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 760px) {
+  .dashboard-tasks { order: -1; }
+  .bottom-nav { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-radius: 18px; padding: 4px; box-shadow: 0 4px 20px #17152919; }
+  .bottom-nav a, .bottom-nav button { border-radius: 12px; }
+  .focus-session { inset: 0; width: 100%; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .focus-content { min-height: 100%; align-content: start; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 400px) {
+  .today-feature { grid-template-columns: auto minmax(0, 1fr); }
+  .today-feature > .button, .today-feature > .text-button { grid-column: 2; justify-self: start; }
+  .today-week button span { font-size: .63rem; }
 }
