@@ -363,3 +363,14 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .sync-conflict summary { cursor: pointer; overflow-wrap: anywhere; }
 .conflict-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; margin-block: 8px; }
 .conflict-versions pre { max-height: 150px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-muted); padding: 6px; }
+
+.app-update {
+  position: fixed; z-index: 5; right: 16px; bottom: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+  max-width: calc(100% - 32px); padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface); box-shadow: 0 4px 20px #16152a24;
+}
+.app-update p { font-size: .88rem; font-weight: 650; }
+@media (max-width: 760px) {
+  .app-update { bottom: calc(68px + env(safe-area-inset-bottom)); }
+}

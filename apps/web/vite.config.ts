@@ -6,9 +6,10 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      injectRegister: false,
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}'],
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/api(?:\/|$)/],
       },
       manifest: {
