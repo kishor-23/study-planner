@@ -16,9 +16,47 @@ const syllabus = [
 ] as const
 
 const studyPacks = [
-  { code: 'V26PCA102', title: 'Operating System', notes: osNotes, questions: osQuestions },
-  { code: 'V26PCA103', title: 'Database Technology', notes: databaseNotes, questions: databaseQuestions },
+  {
+    code: 'V26PCA102', title: 'Operating System', notes: osNotes, questions: osQuestions,
+    cards: [
+      { front: 'What does an operating system do?', back: 'It manages hardware resources such as the CPU, memory, and I/O devices, and provides services that applications use to access them.' },
+      { front: 'How does multiprogramming keep the CPU busy?', back: 'When one program waits for I/O, the operating system can give the CPU to another ready program.' },
+      { front: 'What is the difference between a program and a process?', back: 'A program is a set of instructions. A process is a running instance of a program with its own execution state and resources.' },
+      { front: 'What does the CPU scheduler select?', back: 'It selects a process or thread from the ready queue to run on a CPU.' },
+      { front: 'What does POSIX fork() return on success?', back: 'It returns 0 in the new child process and the child’s process ID in the parent. Both resume after the fork() call.' },
+    ],
+  },
+  {
+    code: 'V26PCA103', title: 'Database Technology', notes: databaseNotes, questions: databaseQuestions,
+    cards: [
+      { front: 'What is the purpose of a database management system (DBMS)?', back: 'A DBMS lets users and applications define, store, query, and update data while enforcing rules such as access controls and integrity constraints.' },
+      { front: 'How does the relational model organize data?', back: 'It represents data as relations (tables) made up of tuples (rows) and attributes (columns). Keys identify rows and can link tables.' },
+      { front: 'In the relational model, what are a relation, tuple, and attribute?', back: 'A relation corresponds to a table, a tuple to a row, and an attribute to a named column.' },
+      { front: 'What is the difference between a database schema and a database instance?', back: 'The schema defines the structure and constraints of the database. The instance is the data stored in it at a particular time.' },
+      { front: 'Why are SQL, relational algebra, and relational calculus used with relational databases?', back: 'All three express queries on relations. SQL is a practical language, relational algebra combines operations on relations, and relational calculus describes the conditions results must satisfy.' },
+    ],
+  },
 ]
+
+function sampleCardId(code: string, index: number) {
+  return sampleWorkspaceId + ':' + code + ':card:' + index
+}
+
+export async function refreshMcaFlashcards(db: StudyDb) {
+  await write(db, ['flashcards'], async () => {
+    for (const pack of studyPacks) {
+      for (const [index, content] of pack.cards.entries()) {
+        const id = sampleCardId(pack.code, index)
+        const card = await db.flashcards.get(id)
+        const old = pack.questions[index]
+        if (card?.deckId === sampleWorkspaceId + ':' + pack.code + ':deck' &&
+          card.front === old.prompt && card.back === old.options[old.answer]) {
+          await db.flashcards.update(id, content)
+        }
+      }
+    }
+  })
+}
 
 export async function loadMcaSample(db: StudyDb) {
   const workspaceId = sampleWorkspaceId
@@ -45,9 +83,8 @@ export async function loadMcaSample(db: StudyDb) {
       await db.quizzes.add({ id: identifier(pack.code + ':quiz'), workspaceId, subjectId, materialId,
         title: pack.title + ' practice', questions: pack.questions })
       await db.decks.add({ id: deckId, workspaceId, subjectId, title: pack.title + ' review' })
-      await db.flashcards.bulkAdd(pack.questions.slice(0, 5).map((question, index) => ({
-        id: identifier(pack.code + ':card:' + index), deckId, front: question.prompt,
-        back: question.options[question.answer], schedule: createEmptyCard(),
+      await db.flashcards.bulkAdd(pack.cards.map((content, index) => ({
+        id: sampleCardId(pack.code, index), deckId, ...content, schedule: createEmptyCard(),
       })))
     }
   })

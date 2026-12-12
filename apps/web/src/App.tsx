@@ -85,6 +85,11 @@ function StudyWorkspace({ active, workspaces, select }: {
 }) {
   const db = useStudyDb()
   const workspaceId = active.id
+  useEffect(() => {
+    if (workspaceId !== sampleWorkspaceId) return
+    void import('./samples/mca').then(({ refreshMcaFlashcards }) => refreshMcaFlashcards(db))
+      .catch(error => console.error('Could not refresh MCA sample flashcards', error))
+  }, [db, workspaceId])
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches)
   const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
