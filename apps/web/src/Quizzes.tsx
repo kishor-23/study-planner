@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Brain, CheckCircle2, ListChecks, Play, Plus, Trash2 } from 'lucide-react'
+import { Brain, ChevronRight, ListChecks, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { db, shortDate, type Quiz, type Subject } from './data'
+import QuizPractice from './QuizPractice'
 
 const newQuestion = () => ({ prompt: '', options: ['', '', '', ''], answer: 0 })
 
@@ -16,8 +17,6 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
   }), [workspaceId])
   const [editing, setEditing] = useState<Quiz>()
   const [playing, setPlaying] = useState<Quiz>()
-  const [choices, setChoices] = useState<Record<number, number>>({})
-  const [score, setScore] = useState<number>()
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -25,13 +24,6 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
   function edit(quiz?: Quiz) {
     setEditing(quiz ?? { id: crypto.randomUUID(), workspaceId, title: '', subjectId: '', materialId: '', questions: [newQuestion()] })
     setConfirm(false)
-    setNotice('')
-  }
-
-  function start(quiz: Quiz) {
-    setPlaying(quiz)
-    setChoices({})
-    setScore(undefined)
     setNotice('')
   }
 
@@ -84,28 +76,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
     }
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    if (!playing || busy || score !== undefined) return
-    if (Object.keys(choices).length !== playing.questions.length) {
-      setNotice('Answer every question before submitting.')
-      return
-    }
-    const result = playing.questions.filter((question, index) => question.answer === choices[index]).length
-    setBusy(true)
-    try {
-      await db.attempts.add({
-        id: crypto.randomUUID(), quizId: playing.id, completedAt: new Date().toISOString(),
-        score: result, total: playing.questions.length,
-      })
-      setScore(result)
-      setNotice('')
-    } catch {
-      setNotice('Could not save your result. Try submitting again.')
-    } finally {
-      setBusy(false)
-    }
-  }
+  if (playing) return <QuizPractice quiz={playing} onExit={() => setPlaying(undefined)} />
 
   return <>
     <div className="page-heading"><h1>Quizzes</h1><p>Practice what you’ve learned and track your scores.</p></div>
@@ -149,43 +120,35 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
           onClick={() => confirm ? void remove() : setConfirm(true)}>{confirm ? 'Delete quiz and attempts?' : 'Delete quiz'}</button>}
         <button className="button primary" disabled={busy}>Save quiz</button>
       </div>
-    </form> : playing ? <form className="panel study-form" onSubmit={submit}>
-      <div className="section-title"><h2>{playing.title}</h2><button type="button" className="text-button" disabled={busy}
-        onClick={() => { setPlaying(undefined); setNotice('') }}>Back to quizzes</button></div>
-      {score !== undefined && <p className="notice" role="status"><CheckCircle2 size={20} /><strong>{score} of {playing.questions.length} correct</strong></p>}
-      {playing.questions.map((question, index) => <fieldset className="question" key={index} disabled={busy || score !== undefined}>
-        <legend>{index + 1}. {question.prompt}</legend>
-        {question.options.map((option, position) => <label className="quiz-option" key={position}>
-          <input type="radio" name={'question-' + index} checked={choices[index] === position}
-            onChange={() => setChoices({ ...choices, [index]: position })} />
-          {option}{score !== undefined && question.answer === position && <strong className="correct">Correct answer</strong>}
-        </label>)}
-      </fieldset>)}
-      <div className="form-actions">{score === undefined
-        ? <button className="button primary" disabled={busy}>Submit quiz</button>
-        : <button type="button" className="button primary" onClick={() => start(playing)}>Try again</button>}</div>
     </form> : <>
       <div className="study-toolbar"><button className="button primary" onClick={() => edit()}><Plus size={18} /> New quiz</button></div>
       {data?.quizzes.length ? <div className="study-grid">{data.quizzes.map(quiz => {
         const attempts = data.attempts.filter(attempt => attempt.quizId === quiz.id)
           .sort((first, second) => second.completedAt.localeCompare(first.completedAt))
         const material = data.materials.find(item => item.id === quiz.materialId)
-        return <article className="panel study-card" key={quiz.id}>
-          <div className="card-icon"><ListChecks size={21} /></div>
+        const subject = subjects.find(item => item.id === quiz.subjectId)
+        const latest = attempts[0]
+        return <article className="panel study-card quiz-set" key={quiz.id}>
+          <div className="section-title">
+            <div className="card-icon"><ListChecks size={21} /></div>
+            <button className="icon-button" aria-label={'Edit quiz: ' + quiz.title} title="Edit quiz" onClick={() => edit(quiz)}><Pencil size={17} /></button>
+          </div>
           <h2>{quiz.title}</h2>
           <p className="muted">{quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'}
-            {subjects.find(subject => subject.id === quiz.subjectId) && ' · ' + subjects.find(subject => subject.id === quiz.subjectId)?.name}</p>
+            {subject && ' · ' + subject.name}</p>
           {material && <p className="muted">Material: {material.title}</p>}
-          <p>{attempts.length ? 'Latest score: ' + attempts[0].score + '/' + attempts[0].total : 'No attempts yet'}</p>
+          {latest && <div className="quiz-set-score">
+            <span>Latest score</span><strong>{latest.score}/{latest.total}</strong>
+            <progress value={latest.score} max={latest.total} aria-label="Latest quiz score" />
+          </div>}
           {attempts.length > 0 && <details><summary>Attempt history</summary>
             <ul className="attempts">{attempts.map(attempt => <li key={attempt.id}>
               {shortDate(attempt.completedAt, { dateStyle: 'medium', timeStyle: 'short' })} · {attempt.score}/{attempt.total}
             </li>)}</ul>
           </details>}
-          <div className="study-toolbar">
-            <button className="button primary" onClick={() => start(quiz)}><Play size={15} /> Start quiz</button>
-            <button className="text-button" onClick={() => edit(quiz)}>Edit quiz</button>
-          </div>
+          <button className="button secondary quiz-start" onClick={() => { setNotice(''); setPlaying(quiz) }}>
+            <Play size={15} /> Start quiz <ChevronRight size={16} />
+          </button>
         </article>
       })}</div> : <div className="panel study-empty"><Brain size={28} /><h2>No quizzes yet</h2><p>Create a multiple-choice quiz to start practicing.</p></div>}
     </>}
