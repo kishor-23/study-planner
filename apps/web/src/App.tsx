@@ -1,0 +1,238 @@
+import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowRight, BarChart3, CalendarDays, Check, CircleCheck, ClipboardList, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
+import FullCalendar from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import timeGridPlugin from '@fullcalendar/timegrid'
+import listPlugin from '@fullcalendar/list'
+import interactionPlugin from '@fullcalendar/interaction'
+import { dateKey, db, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task } from './data'
+import Editor, { type Draft } from './Editor'
+
+const pages = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'tasks', label: 'Tasks', icon: ClipboardList },
+  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+] as const
+type Page = typeof pages[number]['id']
+const filters = ['Today', 'Upcoming', 'Completed'] as const
+
+function activePage(): Page {
+  return pages.find(page => '#' + page.id === location.hash)?.id ?? 'dashboard'
+}
+
+function SubjectTag({ subject }: { subject?: Subject }) {
+  if (!subject) return null
+  return <span className="subject" style={{ color: subject.color }}>{subject.name}</span>
+}
+
+export default function App() {
+  const [page, setPage] = useState(activePage)
+  const [draft, setDraft] = useState<Draft>()
+  const [filter, setFilter] = useState<typeof filters[number]>('Today')
+  const [online, setOnline] = useState(navigator.onLine)
+  const [message, setMessage] = useState('')
+  const [sampleBusy, setSampleBusy] = useState(false)
+  const [storageError, setStorageError] = useState(false)
+  const data = useLiveQuery(async () => {
+    try {
+      return await db.transaction('r', db.subjects, db.tasks, db.events, async () => ({
+        subjects: await db.subjects.toArray(), tasks: await db.tasks.toArray(), events: await db.events.toArray(),
+      }))
+    } catch {
+      setStorageError(true)
+      return undefined
+    }
+  }, [])
+  const { subjects = [], tasks = [], events = [] } = data ?? {}
+  const getSubject = (id: string) => subjects.find(subject => subject.id === id)
+
+  useEffect(() => {
+    const updatePage = () => setPage(activePage())
+    const updateOnline = () => setOnline(navigator.onLine)
+    window.addEventListener('hashchange', updatePage)
+    window.addEventListener('online', updateOnline)
+    window.addEventListener('offline', updateOnline)
+    return () => {
+      window.removeEventListener('hashchange', updatePage)
+      window.removeEventListener('online', updateOnline)
+      window.removeEventListener('offline', updateOnline)
+    }
+  }, [])
+
+  const today = new Date()
+  const todayKey = dateKey(today)
+  const weekStart = dateKey(shiftDate(today, -((today.getDay() + 6) % 7)))
+  const weekEnd = dateKey(shiftDate(new Date(weekStart + 'T00:00'), 6))
+  const dailyActivity = Array.from({ length: 7 }, (_, index) => {
+    const day = dateKey(shiftDate(today, index - 6))
+    const count = tasks.filter(task => task.completedAt && dateKey(new Date(task.completedAt)) === day).length
+    return { day, count }
+  })
+  const chartMax = Math.max(1, ...dailyActivity.map(point => point.count))
+  const pendingToday = tasks.filter(task => !task.completedAt && task.due && task.due <= todayKey)
+  const upcomingEvents = events.filter(event => event.allDay ? event.end >= todayKey : new Date(event.end) >= today)
+    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4)
+  const filteredTasks = tasks.filter(task => {
+    if (filter === 'Completed') return Boolean(task.completedAt)
+    if (filter === 'Today') return !task.completedAt && Boolean(task.due) && task.due <= todayKey
+    return !task.completedAt && (!task.due || task.due > todayKey)
+  }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
+
+  async function toggleTask(task: Task) {
+    try {
+      await db.tasks.update(task.id, current => {
+        current.completedAt = current.completedAt ? undefined : new Date().toISOString()
+      })
+    } catch {
+      setMessage('Could not update the task. Try again.')
+    }
+  }
+
+  function taskList(items: Task[], empty: string) {
+    return items.length ? <ul className="item-list">
+      {items.map(task => <li key={task.id}>
+        <button className={'task-check' + (task.completedAt ? ' checked' : '')} aria-pressed={!!task.completedAt}
+          aria-label={(task.completedAt ? 'Reopen ' : 'Complete ') + task.title} onClick={() => void toggleTask(task)}>
+          {task.completedAt && <Check size={14} />}
+        </button>
+        <button className="item-main" onClick={() => setDraft({ kind: 'task', item: task })}>
+          <strong>{task.title}</strong>
+          <span className="item-meta"><SubjectTag subject={getSubject(task.subjectId)} />{task.due ? shortDate(task.due) : 'No due date'}</span>
+        </button>
+      </li>)}
+    </ul> : <p className="empty">{empty}</p>
+  }
+
+  function scheduleItem(event: StudyEvent) {
+    return <li key={event.id}>
+      <span className="date-tile"><b>{shortDate(event.start, { day: 'numeric' })}</b>{shortDate(event.start, { month: 'short' })}</span>
+      <button className="item-main" onClick={() => setDraft({ kind: 'event', item: event })}>
+        <strong>{event.title}</strong>
+        <span className="item-meta"><SubjectTag subject={getSubject(event.subjectId)} />
+          {event.allDay ? 'All day' : shortDate(event.start, { hour: 'numeric', minute: '2-digit' })}</span>
+      </button>
+    </li>
+  }
+
+  const calendarEvents = [
+    ...events.map(event => ({
+      id: 'event:' + event.id, title: event.title, start: event.start, allDay: event.allDay,
+      end: event.allDay ? dateKey(shiftDate(new Date(event.end + 'T00:00'), 1)) : event.end,
+      color: getSubject(event.subjectId)?.color ?? '#7055db', interactive: true,
+    })),
+    ...tasks.filter(task => task.due).map(task => ({
+      id: 'task:' + task.id, title: (task.completedAt ? '✓ ' : 'Due: ') + task.title,
+      start: task.due, allDay: true, color: getSubject(task.subjectId)?.color ?? '#56627b', interactive: true,
+    })),
+  ]
+
+  return <>
+    <a className="skip" href="#content" onClick={event => {
+      event.preventDefault()
+      document.getElementById('content')?.focus()
+    }}>Skip to content</a>
+    <aside className="sidebar">
+      <a href="#dashboard" className="brand"><span><Send size={21} /></span>StudyPilot</a>
+      <nav aria-label="Main navigation">
+        {pages.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} aria-current={id === page ? 'page' : undefined}>
+          <Icon size={19} />{label}
+        </a>)}
+      </nav>
+      <div className="sidebar-footer"><span />{online ? 'Saved on this device' : 'Working offline'}</div>
+    </aside>
+
+    <main id="content" tabIndex={-1}>
+      <header className="topbar">
+        <div><span className="mobile-brand"><Send size={16} /> StudyPilot</span><span className="date-label">{shortDate(todayKey, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
+        <div className="top-actions">
+          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={17} /> New event</button>
+          <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
+        </div>
+      </header>
+      {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
+      {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
+      {!data && !storageError && <p role="status">Opening your planner…</p>}
+      {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
+      {data && page === 'dashboard' && <>
+        <section className="hero">
+          <div><h1>Your study dashboard</h1><p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p>
+            {!tasks.length && !events.length && <button className="button sample" disabled={sampleBusy} onClick={async () => {
+              setSampleBusy(true)
+              try { await loadSamples() } catch { setMessage('Could not load sample data. Try again.') }
+              finally { setSampleBusy(false) }
+            }}>Load sample data <ArrowRight size={16} /></button>}
+          </div>
+          <div className="hero-art" aria-hidden="true"><Send size={52} strokeWidth={1.4} /></div>
+        </section>
+        <div className="dashboard-grid">
+          <section className="panel">
+            <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2><span className="muted">Last 7 days</span></div>
+            <p className="chart-total"><strong>{dailyActivity.reduce((sum, point) => sum + point.count, 0)}</strong> tasks completed</p>
+            <ul className="chart" aria-label="Tasks completed per day">
+              {dailyActivity.map(({ day, count }) => <li key={day} aria-label={shortDate(day) + ': ' + count + ' completed'}>
+                <div className="bar-track"><div className={'bar' + (day === todayKey ? ' today' : '')} style={{ height: (count ? count / chartMax * 100 : 2) + '%' }}><span>{count}</span></div></div>
+                <span>{shortDate(day, { weekday: 'short' })}</span>
+              </li>)}
+            </ul>
+          </section>
+          <section className="panel">
+            <div className="section-title"><h2><CircleCheck size={20} /> Subject progress</h2><button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Subject</button></div>
+            <p className="muted">Tasks due this week</p>
+            {subjects.length ? <ul className="progress-list">{subjects.map(subject => {
+              const due = tasks.filter(task => task.subjectId === subject.id && task.due >= weekStart && task.due <= weekEnd)
+              const done = due.filter(task => task.completedAt).length
+              return <li key={subject.id}>
+                <div><span><i style={{ background: subject.color }} />{subject.name}</span><small>{done}/{due.length} done</small></div>
+                <progress value={done} max={due.length || 1} aria-label={subject.name + ' tasks completed'} style={{ accentColor: subject.color }} />
+              </li>
+            })}</ul> : <p className="empty">Add a subject to track your progress.</p>}
+          </section>
+          <section className="panel">
+            <div className="section-title"><h2><ClipboardList size={20} /> Today’s tasks</h2><a className="text-button" href="#tasks">All tasks <ArrowRight size={16} /></a></div>
+            {taskList(pendingToday, 'No tasks due today.')}
+          </section>
+          <section className="panel">
+            <div className="section-title"><h2><CalendarDays size={20} /> Upcoming events</h2><a className="text-button" href="#calendar">Calendar <ArrowRight size={16} /></a></div>
+            {upcomingEvents.length ? <ul className="item-list">{upcomingEvents.map(scheduleItem)}</ul> : <p className="empty">No upcoming events.</p>}
+          </section>
+        </div>
+      </>}
+      {data && page === 'tasks' && <>
+        <div className="page-heading"><h1>Tasks</h1><p>Plan what to study and keep track of what you finish.</p></div>
+        <section className="panel">
+          <div className="section-title">
+            <div className="filters" aria-label="Task filters">
+              {filters.map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}
+            </div>
+            <button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Subject</button>
+          </div>
+          {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
+        </section>
+      </>}
+      {data && page === 'calendar' && <>
+        <div className="page-heading"><h1>Calendar</h1><p>See study sessions, deadlines, and events in one place.</p></div>
+        <section className="panel calendar" aria-label="Study calendar">
+          <FullCalendar plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+            initialView={matchMedia('(max-width: 650px)').matches ? 'listWeek' : 'dayGridMonth'}
+            headerToolbar={{ start: 'prev,next today', center: 'title', end: 'dayGridMonth,timeGridWeek,listWeek' }}
+            buttonText={{ today: 'Today', month: 'Month', week: 'Week', list: 'Agenda' }}
+            firstDay={1} height="auto" dayMaxEvents={3} nowIndicator events={calendarEvents}
+            dateClick={info => setDraft({ kind: 'event', start: info.dateStr, allDay: info.allDay })}
+            eventClick={info => {
+              const [kind, id] = info.event.id.split(':')
+              if (kind === 'task') {
+                const task = tasks.find(item => item.id === id)
+                if (task) setDraft({ kind: 'task', item: task })
+              } else {
+                const event = events.find(item => item.id === id)
+                if (event) setDraft({ kind: 'event', item: event })
+              }
+            }}
+          />
+        </section>
+      </>}
+    </main>
+    {draft && <Editor draft={draft} subjects={subjects} close={() => setDraft(undefined)} />}
+  </>
+}
