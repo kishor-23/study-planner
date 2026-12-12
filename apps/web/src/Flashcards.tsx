@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Layers, Plus, RotateCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Layers, Plus, RotateCw, Shuffle } from 'lucide-react'
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
 import { db, shortDate, type Deck, type Flashcard, type Subject } from './data'
 
@@ -17,7 +17,7 @@ type Edit = { kind: 'deck'; value: Deck } | { kind: 'card'; value: Flashcard }
 export default function Flashcards({ workspaceId, subjects }: { workspaceId: string; subjects: Subject[] }) {
   const [deckId, setDeckId] = useState('')
   const [editing, setEditing] = useState<Edit>()
-  const [session, setSession] = useState<{ cards: Flashcard[]; index: number }>()
+  const [session, setSession] = useState<{ cards: Flashcard[]; index: number; mode: 'study' | 'review' }>()
   const [revealed, setRevealed] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -48,11 +48,29 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
     setMessage('')
   }
 
-  function start(cards: Flashcard[]) {
-    setSession({ cards: cards.filter(card => card.schedule.due.getTime() <= Date.now())
-      .sort((a, b) => a.schedule.due.getTime() - b.schedule.due.getTime()), index: 0 })
+  function start(cards: Flashcard[], mode: 'study' | 'review' = 'review') {
+    const queue = mode === 'study' ? cards : cards.filter(card => card.schedule.due.getTime() <= Date.now())
+      .sort((a, b) => a.schedule.due.getTime() - b.schedule.due.getTime())
+    setSession({ cards: queue, index: 0, mode })
     setRevealed(false)
     setMessage('')
+  }
+
+  function move(index: number) {
+    setSession(previous => previous && { ...previous, index })
+    setRevealed(false)
+  }
+
+  function shuffle() {
+    if (!session) return
+    const cards = [...session.cards]
+    for (let index = cards.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1))
+      const card = cards[index]
+      cards[index] = cards[other]
+      cards[other] = card
+    }
+    start(cards, 'study')
   }
 
   async function save(event: FormEvent) {
@@ -179,13 +197,24 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
         <button className="button primary" disabled={busy}>Save {editing.kind}</button>
       </div>
     </form> : session ? <section className="panel review-panel">
-      <div className="section-title"><h2>{current ? 'Review cards' : 'Review complete'}</h2>
-        <button className="text-button" disabled={busy} onClick={() => { setSession(undefined); setMessage('') }}>End review</button></div>
+      <div className="section-title"><h2>{session.mode === 'study' ? deck?.title ?? 'Study cards' : current ? 'Review cards' : 'Review complete'}</h2>
+        <button className="text-button" disabled={busy} onClick={() => { setSession(undefined); setMessage('') }}>{session.mode === 'study' ? 'Back to deck' : 'End review'}</button></div>
       {current ? <>
         <p className="muted">Card {session.index + 1} of {session.cards.length}</p>
         <progress value={session.index} max={session.cards.length} aria-label="Review progress" />
         <button className="review-card" ref={flipButton} data-revealed={revealed} disabled={busy}
-          onClick={() => setRevealed(!revealed)}>
+          onClick={() => setRevealed(!revealed)}
+          onKeyDown={event => {
+            if (session.mode !== 'study') return
+            if (event.key === 'ArrowLeft' && session.index > 0) {
+              event.preventDefault()
+              move(session.index - 1)
+            }
+            if (event.key === 'ArrowRight' && session.index + 1 < session.cards.length) {
+              event.preventDefault()
+              move(session.index + 1)
+            }
+          }}>
           <span className="review-card-inner">
             <span className="review-face" aria-hidden={revealed}>
               <span className="review-side">Front</span>
@@ -199,7 +228,15 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
             </span>
           </span>
         </button>
-        {revealed && <div className="review-ratings" role="group" aria-label="How well did you remember?">
+        {session.mode === 'study' && <div className="study-card-controls">
+          <button className="button secondary" disabled={session.index === 0}
+            onClick={() => move(session.index - 1)}><ChevronLeft size={17} /> Previous</button>
+          <button className="icon-button" aria-label="Shuffle cards" title="Shuffle cards" disabled={session.cards.length < 2}
+            onClick={shuffle}><Shuffle size={18} /></button>
+          <button className="button secondary" disabled={session.index + 1 === session.cards.length}
+            onClick={() => move(session.index + 1)}>Next <ChevronRight size={17} /></button>
+        </div>}
+        {session.mode === 'review' && revealed && <div className="review-ratings" role="group" aria-label="How well did you remember?">
           {ratings.map(rating => <button key={rating.value} className={rating.value === Rating.Good ? 'button primary' : 'button secondary'}
             disabled={busy} onClick={() => void grade(rating.value)}>{rating.label}</button>)}
         </div>}
@@ -215,8 +252,12 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
       </div>
       <section className="panel deck-panel">
         <div className="section-title"><h2>{deck.title}</h2>
-          <button className="button secondary" disabled={!deckCards.some(card => card.schedule.due.getTime() <= now)}
-            onClick={() => start(deckCards)}>Review due cards</button></div>
+          <div className="deck-actions">
+            <button className="button secondary" disabled={!deckCards.some(card => card.schedule.due.getTime() <= now)}
+              onClick={() => start(deckCards)}>Review due cards</button>
+            <button className="button primary" disabled={!deckCards.length} onClick={() => start(deckCards, 'study')}>Study cards</button>
+          </div>
+        </div>
         {deckCards.length ? <ul className="flashcard-grid">{deckCards.map(card => <li key={card.id}>
           <button className="flashcard-preview" onClick={() => open({ kind: 'card', value: card })}>
             <strong>{card.front}</strong><span className="muted">{card.schedule.due.getTime() <= now

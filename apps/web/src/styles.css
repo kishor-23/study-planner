@@ -297,3 +297,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 760px) {
   .theme-options button, .review-ratings .button { min-height: 44px; }
 }
+
+.deck-actions, .study-card-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.study-card-controls { justify-content: space-between; }
+.study-card-controls .icon-button { min-width: 44px; min-height: 44px; }
