@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
 
 const themes = [
@@ -9,11 +9,26 @@ const themes = [
 
 type Theme = typeof themes[number]['value']
 
+const defaultAccent = '#5548cf'
+const preferenceEvent = 'studypilot:appearance'
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(preferenceEvent, onChange)
+  return () => window.removeEventListener(preferenceEvent, onChange)
+}
+
+function getTheme(): Theme {
+  const theme = document.documentElement.dataset.theme
+  return theme === 'light' || theme === 'dark' ? theme : 'system'
+}
+
+function getAccent() {
+  return document.documentElement.style.getPropertyValue('--picked-accent')
+}
+
 export default function ThemePicker() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = document.documentElement.dataset.theme
-    return saved === 'light' || saved === 'dark' ? saved : 'system'
-  })
+  const theme = useSyncExternalStore(subscribe, getTheme)
+  const accent = useSyncExternalStore(subscribe, getAccent)
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)')
@@ -28,11 +43,24 @@ export default function ThemePicker() {
   }, [theme])
 
   function change(next: Theme) {
-    setTheme(next)
     if (next === 'system') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = next
     try { localStorage.setItem('studypilot-theme', next) }
     catch { /* The current choice still applies without storage. */ }
+    window.dispatchEvent(new Event(preferenceEvent))
+  }
+
+  function changeAccent(next: string) {
+    const root = document.documentElement
+    root.toggleAttribute('data-custom-accent', Boolean(next))
+    if (next) root.style.setProperty('--picked-accent', next)
+    else root.style.removeProperty('--picked-accent')
+
+    try {
+      if (next) localStorage.setItem('studypilot-accent', next)
+      else localStorage.removeItem('studypilot-accent')
+    } catch { /* The current choice still applies without storage. */ }
+    window.dispatchEvent(new Event(preferenceEvent))
   }
 
   return <div className="theme-picker">
@@ -42,6 +70,13 @@ export default function ThemePicker() {
         aria-pressed={theme === value} onClick={() => change(value)}>
         <Icon size={15} aria-hidden="true" />{label}
       </button>)}
+    </div>
+    <div className="theme-accent">
+      <label>
+        Accent color
+        <input type="color" value={accent || defaultAccent} onChange={event => changeAccent(event.currentTarget.value)} />
+      </label>
+      {accent && <button type="button" onClick={() => changeAccent('')}>Reset</button>}
     </div>
   </div>
 }

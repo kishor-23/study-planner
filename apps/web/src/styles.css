@@ -29,6 +29,7 @@
   --calendar-surface: light-dark(#e4f1ea, #1b2928);
   --focus-surface: light-dark(#eeebff, #231d34);
   --focus-track: light-dark(#eeebff, #35304a);
+  --focus-outline: #927cff;
   --focus-progress: light-dark(#5548cf, #b49aff);
   --backdrop: light-dark(#1d193887, #080810b8);
   --floating-shadow: light-dark(#17152919, #0007);
@@ -37,6 +38,18 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+/* Keep accent text and white button labels legible even at the picker’s extremes. */
+:root[data-custom-accent] {
+  --primary: color-mix(in srgb, var(--picked-accent) 40%, #151223);
+  --primary-hover: color-mix(in srgb, var(--primary) 90%, black);
+  --primary-active: color-mix(in srgb, var(--primary) 80%, black);
+  --accent: light-dark(var(--primary), color-mix(in srgb, var(--picked-accent) 35%, #efeaff));
+  --accent-soft: color-mix(in srgb, var(--picked-accent) 12%, var(--surface));
+  --focus-outline: var(--accent);
+  --focus-surface: var(--accent-soft);
+  --focus-track: color-mix(in srgb, var(--picked-accent) 20%, var(--surface));
+  --focus-progress: var(--accent);
+}
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 button, input, select { font: inherit; }
@@ -44,7 +57,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .65; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 3px solid #927cff; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus-outline); outline-offset: 3px; }
 h1, h2, p, ul { margin: 0; }
 h1 { font-size: clamp(1.85rem, 4vw, 2.9rem); letter-spacing: -.06em; line-height: 1.1; }
 h2 { font-size: 1.1rem; letter-spacing: -.025em; }
@@ -304,7 +317,13 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .theme-options button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 33px; padding: 3px 2px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: .73rem; font-weight: 650; }
 .theme-options button:hover { color: var(--text); }
 .theme-options button[aria-pressed="true"] { border-color: var(--line); background: var(--surface); color: var(--accent); }
+.theme-accent { display: flex; align-items: center; gap: 8px; }
+.theme-accent label { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; }
+.theme-accent input { width: 36px; height: 28px; padding: 2px; border: 0; background: transparent; cursor: pointer; }
+.theme-accent button { min-height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); }
+.theme-accent button:hover { background: var(--accent-soft); }
 @media (max-width: 760px) {
+  .theme-accent label, .theme-accent button { min-height: 44px; }
   .theme-options button, .review-ratings .button { min-height: 44px; }
 }
 

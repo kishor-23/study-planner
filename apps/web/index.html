@@ -10,6 +10,11 @@
       try {
         const theme = localStorage.getItem('studypilot-theme')
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+        const accent = localStorage.getItem('studypilot-accent')
+        if (/^#[0-9a-f]{6}$/i.test(accent ?? '')) {
+          document.documentElement.setAttribute('data-custom-accent', '')
+          document.documentElement.style.setProperty('--picked-accent', accent)
+        }
       } catch {
         // The system preference remains available when storage is unavailable.
       }
