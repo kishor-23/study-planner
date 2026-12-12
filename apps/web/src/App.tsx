@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, CalendarDays, Check, CircleCheck, ClipboardList, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import { dateKey, db, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task } from './data'
+import Materials from './Materials'
+import Quizzes from './Quizzes'
 import Editor, { type Draft } from './Editor'
 
 const pages = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'tasks', label: 'Tasks', icon: ClipboardList },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'materials', label: 'Materials', icon: BookOpen },
+  { id: 'quizzes', label: 'Quizzes', icon: Brain },
 ] as const
 type Page = typeof pages[number]['id']
 const filters = ['Today', 'Upcoming', 'Completed'] as const
@@ -145,10 +149,10 @@ export default function App() {
     <main id="content" tabIndex={-1}>
       <header className="topbar">
         <div><span className="mobile-brand"><Send size={16} /> StudyPilot</span><span className="date-label">{shortDate(todayKey, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
-        <div className="top-actions">
+        {page !== 'materials' && page !== 'quizzes' && <div className="top-actions">
           <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={17} /> New event</button>
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
-        </div>
+        </div>}
       </header>
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
@@ -210,6 +214,8 @@ export default function App() {
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
       </>}
+      {data && page === 'materials' && <Materials subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
+      {data && page === 'quizzes' && <Quizzes subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'calendar' && <>
         <div className="page-heading"><h1>Calendar</h1><p>See study sessions, deadlines, and events in one place.</p></div>
         <section className="panel calendar" aria-label="Study calendar">

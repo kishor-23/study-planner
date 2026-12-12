@@ -21,12 +21,48 @@ export interface StudyEvent {
   allDay: boolean
 }
 
+export interface Material {
+  id: string
+  title: string
+  subjectId: string
+  text: string
+  updatedAt: string
+  file?: File
+}
+
+export interface Question {
+  prompt: string
+  options: string[]
+  answer: number
+}
+
+export interface Quiz {
+  id: string
+  title: string
+  subjectId: string
+  materialId: string
+  questions: Question[]
+}
+
+export interface Attempt {
+  id: string
+  quizId: string
+  completedAt: string
+  score: number
+  total: number
+}
+
 export const db = new Dexie('StudyPilot') as Dexie & {
+  materials: EntityTable<Material, 'id'>
+  quizzes: EntityTable<Quiz, 'id'>
+  attempts: EntityTable<Attempt, 'id'>
   subjects: EntityTable<Subject, 'id'>
   tasks: EntityTable<Task, 'id'>
   events: EntityTable<StudyEvent, 'id'>
 }
 db.version(1).stores({ subjects: 'id', tasks: 'id', events: 'id' })
+
+db.version(2).stores({ materials: 'id', quizzes: 'id', attempts: 'id, quizId' })
 
 export const colors = ['#7055db', '#14816b', '#bc5b26', '#3269ba', '#c33b79']
 
