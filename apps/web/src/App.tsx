@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, Layers, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Menu, Plus, WifiOff } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import { dateKey, db, defaultWorkspace, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
+import { dateKey, db, defaultWorkspace, sampleWorkspaceId, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
 import Materials from './Materials'
 import Quizzes from './Quizzes'
 import Flashcards from './Flashcards'
@@ -14,14 +14,22 @@ import ThemePicker from './ThemePicker'
 import WorkspacePicker from './WorkspacePicker'
 import Editor, { type Draft } from './Editor'
 
-const pages = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'tasks', label: 'Tasks', icon: ClipboardList },
-  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-  { id: 'materials', label: 'Materials', icon: BookOpen },
-  { id: 'quizzes', label: 'Quizzes', icon: Brain },
-  { id: 'flashcards', label: 'Flashcards', icon: Layers },
+const navigation = [
+  { label: 'Workspace', items: [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'subjects', label: 'Subjects', icon: Library },
+    { id: 'tasks', label: 'Tasks', icon: ClipboardList },
+    { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  ] },
+  { label: 'Learning', items: [
+    { id: 'quizzes', label: 'Quizzes', icon: Brain },
+    { id: 'flashcards', label: 'Flashcards', icon: Layers },
+  ] },
+  { label: 'Knowledge', items: [
+    { id: 'materials', label: 'Study materials', icon: BookOpen },
+  ] },
 ] as const
+const pages = navigation.flatMap(group => [...group.items])
 type Page = typeof pages[number]['id']
 const filters = ['Today', 'Upcoming', 'Completed'] as const
 
@@ -55,6 +63,7 @@ function StudyWorkspace({ active, workspaces, select }: {
   active: Workspace; workspaces: Workspace[]; select: (id: string) => void
 }) {
   const workspaceId = active.id
+  const [menuOpen, setMenuOpen] = useState(false)
   const [page, setPage] = useState(activePage)
   const [draft, setDraft] = useState<Draft>()
   const [filter, setFilter] = useState<typeof filters[number]>('Today')
@@ -76,7 +85,10 @@ function StudyWorkspace({ active, workspaces, select }: {
   const getSubject = (id: string) => subjects.find(subject => subject.id === id)
 
   useEffect(() => {
-    const updatePage = () => setPage(activePage())
+    const updatePage = () => {
+      setPage(activePage())
+      setMenuOpen(false)
+    }
     const updateOnline = () => setOnline(navigator.onLine)
     window.addEventListener('hashchange', updatePage)
     window.addEventListener('online', updateOnline)
@@ -100,7 +112,7 @@ function StudyWorkspace({ active, workspaces, select }: {
   const chartMax = Math.max(1, ...dailyActivity.map(point => point.count))
   const pendingToday = tasks.filter(task => !task.completedAt && task.due && task.due <= todayKey)
   const upcomingEvents = events.filter(event => event.allDay ? event.end >= todayKey : new Date(event.end) >= today)
-    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4)
+    .sort((a, b) => a.start.localeCompare(b.start))
   const filteredTasks = tasks.filter(task => {
     if (filter === 'Completed') return Boolean(task.completedAt)
     if (filter === 'Today') return !task.completedAt && Boolean(task.due) && task.due <= todayKey
@@ -161,42 +173,54 @@ function StudyWorkspace({ active, workspaces, select }: {
       document.getElementById('content')?.focus()
     }}>Skip to content</a>
     <aside className="sidebar">
-      <a href="#dashboard" className="brand"><span><Send size={21} /></span>StudyPilot</a>
-      <nav aria-label="Main navigation">
-        {pages.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} aria-current={id === page ? 'page' : undefined}>
-          <Icon size={19} />{label}
-        </a>)}
-      </nav>
-      <div className="sidebar-footer"><span />{online ? 'Saved on this device' : 'Working offline'}</div>
+      <div className="sidebar-heading">
+        <a href="#dashboard" onClick={() => setMenuOpen(false)} className="brand"><span><Library size={19} /></span>StudyPilot</a>
+        <button className="icon-button menu-toggle" aria-label="Menu" aria-expanded={menuOpen}
+          aria-controls="sidebar-content" onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>
+      </div>
+      <div id="sidebar-content" className={'sidebar-content' + (menuOpen ? ' is-open' : '')}>
+        <WorkspacePicker active={active} workspaces={workspaces} select={select} />
+        <nav aria-label="Main navigation">
+          {navigation.map(group => <div className="nav-group" key={group.label}>
+            <p>{group.label}</p>
+            {group.items.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
+              onClick={() => setMenuOpen(false)} aria-current={id === page ? 'page' : undefined}>
+              <Icon size={17} />{label}
+            </a>)}
+          </div>)}
+        </nav>
+        <div className="sidebar-footer"><ThemePicker /><div><span />{online ? 'Saved on this device' : 'Working offline'}</div></div>
+      </div>
     </aside>
 
     <main id="content" tabIndex={-1}>
       <header className="topbar">
-        <div><span className="mobile-brand"><Send size={16} /> StudyPilot</span><span className="date-label">{shortDate(todayKey, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
+        <span className="current-section">{pages.find(item => item.id === page)?.label}</span>
         {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">
-          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={17} /> New event</button>
-          <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
+          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={16} /> New event</button>
+          <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
         </div>}
       </header>
-      <div className="workspace-toolbar">
-        <WorkspacePicker active={active} workspaces={workspaces} select={select} />
-        <ThemePicker />
-      </div>
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
       {!data && !storageError && <p role="status">Opening your planner…</p>}
       {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
       {data && page === 'dashboard' && <>
-        <section className="hero">
-          <div><h1>Your study dashboard</h1>{active.category && <p>{active.category}</p>}<p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p>
-            {!tasks.length && !events.length && <button className="button sample" disabled={sampleBusy} onClick={async () => {
-              setSampleBusy(true)
-              try { await loadSamples(workspaceId) } catch { setMessage('Could not load sample data. Try again.') }
-              finally { setSampleBusy(false) }
-            }}>Load sample data <ArrowRight size={16} /></button>}
-          </div>
-          <div className="hero-art" aria-hidden="true"><Send size={52} strokeWidth={1.4} /></div>
-        </section>
+        <div className="page-heading dashboard-heading">
+          <div><h1>Your study dashboard</h1><p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p></div>
+          {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
+            setSampleBusy(true)
+            try {
+              const { loadMcaSample } = await import('./samples/mca')
+              await loadMcaSample()
+              select(sampleWorkspaceId)
+            } catch {
+              setMessage('Could not load the MCA sample workspace. Try again.')
+            } finally {
+              setSampleBusy(false)
+            }
+          }}>{sampleBusy ? 'Loading…' : 'Load MCA sample'} <ArrowRight size={15} /></button>}
+        </div>
         <div className="dashboard-grid">
           <section className="panel">
             <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2><span className="muted">Last 7 days</span></div>
@@ -226,9 +250,30 @@ function StudyWorkspace({ active, workspaces, select }: {
           </section>
           <section className="panel">
             <div className="section-title"><h2><CalendarDays size={20} /> Upcoming events</h2><a className="text-button" href="#calendar">Calendar <ArrowRight size={16} /></a></div>
-            {upcomingEvents.length ? <ul className="item-list">{upcomingEvents.map(scheduleItem)}</ul> : <p className="empty">No upcoming events.</p>}
+            {upcomingEvents.length ? <ul className="item-list">{upcomingEvents.slice(0, 4).map(scheduleItem)}</ul> : <p className="empty">No upcoming events.</p>}
           </section>
         </div>
+      </>}
+      {data && page === 'subjects' && <>
+        <div className="page-heading dashboard-heading">
+          <div><h1>Subjects</h1><p>Track tasks and upcoming events for each subject.</p></div>
+          <button className="button primary" onClick={() => setDraft({ kind: 'subject' })}><Plus size={17} /> New subject</button>
+        </div>
+        {subjects.length ? <div className="study-grid subjects-grid">{subjects.map(subject => {
+          const subjectTasks = tasks.filter(task => task.subjectId === subject.id)
+          const completed = subjectTasks.filter(task => task.completedAt).length
+          const next = upcomingEvents.find(event => event.subjectId === subject.id)
+          return <article className="panel study-card" key={subject.id}>
+            <h2>{subject.name}</h2>
+            {subjectTasks.length ? <>
+              <progress value={completed} max={subjectTasks.length} aria-label={subject.name + ' task completion'} style={{ accentColor: subject.color }} />
+              <p className="muted">{completed} of {subjectTasks.length} tasks complete</p>
+            </> : <p className="muted">No tasks assigned</p>}
+            {next && <button className="item-main" onClick={() => setDraft({ kind: 'event', item: next })}>
+              <strong>{next.title}</strong><span className="muted">{shortDate(next.start, { dateStyle: 'medium', ...(next.allDay ? {} : { timeStyle: 'short' }) })}</span>
+            </button>}
+          </article>
+        })}</div> : <p className="panel empty">Add a subject to organize your study plan.</p>}
       </>}
       {data && page === 'tasks' && <>
         <div className="page-heading"><h1>Tasks</h1><p>Plan what to study and keep track of what you finish.</p></div>

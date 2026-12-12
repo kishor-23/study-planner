@@ -1,0 +1,102 @@
+[
+  {
+    "prompt": "A database management system (DBMS) is primarily used to:",
+    "options": [
+      "Design operating systems",
+      "Store and manage data efficiently",
+      "Compile high-level languages",
+      "Manage computer networks"
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which of the following is a logical data model?",
+    "options": [
+      "Network model",
+      "Hierarchical model",
+      "Relational model",
+      "File model"
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "In a relational database, a table is also called a:",
+    "options": [
+      "Tuple",
+      "Attribute",
+      "Relation",
+      "Schema"
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "The overall logical structure of a database is described by:",
+    "options": [
+      "Instance",
+      "Schema",
+      "Attribute",
+      "Record"
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which of the following is not a relational query language?",
+    "options": [
+      "SQL",
+      "Relational algebra",
+      "Relational calculus",
+      "HTML"
+    ],
+    "answer": 3
+  },
+  {
+    "prompt": "A primary key in a relation:",
+    "options": [
+      "Can have duplicate values",
+      "Can be NULL",
+      "Uniquely identifies each tuple",
+      "Must be a foreign key"
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "A foreign key is used to:",
+    "options": [
+      "Enforce entity integrity",
+      "Enforce referential integrity",
+      "Remove redundancy",
+      "Improve performance only"
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "In ER modeling, a property that describes an entity is called:",
+    "options": [
+      "Relation",
+      "Attribute",
+      "Tuple",
+      "Degree"
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "A functional dependency X → Y means:",
+    "options": [
+      "X functionally determines Y",
+      "Y functionally determines X",
+      "X and Y are independent",
+      "X and Y are always keys"
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A relation is in Third Normal Form (3NF) if:",
+    "options": [
+      "It has no transitive dependency for non-key attributes on the primary key",
+      "It has no multi-valued dependency",
+      "Every attribute is a candidate key",
+      "It has no foreign key"
+    ],
+    "answer": 0
+  }
+]

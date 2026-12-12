@@ -1,0 +1,102 @@
+[
+  {
+    "prompt": "Which statement best describes the role of an operating system?",
+    "options": [
+      "It manages hardware resources and provides services for application programs.",
+      "It replaces hardware resources and performs all processing without them.",
+      "It serves as an application program dedicated to editing documents.",
+      "It allows application programs to operate without resource management."
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "During the evolution of operating systems, multiprogramming allowed several programs to remain in memory so that another could run when one was waiting for input or output. What was the main benefit of this change?",
+    "options": [
+      "It eliminated the need to schedule programs.",
+      "It reduced the time the processor remained idle.",
+      "It ensured that every program finished at the same time.",
+      "It removed the need for an operating system."
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "Which statement correctly distinguishes a process from a program?",
+    "options": [
+      "A process is a stored set of instructions, while a program is an executing instance.",
+      "A process is a hardware component, while a program is an operating system service.",
+      "A process is an executing instance of a program, while a program is a set of instructions.",
+      "A process is a collection of operating systems, while a program is a collection of processors."
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "Several processes are ready to execute, but only one can use the processor at a time. What is the role of process scheduling in this situation?",
+    "options": [
+      "To terminate every process that is not currently executing.",
+      "To combine all ready processes into a single process.",
+      "To prevent ready processes from receiving processor time.",
+      "To select a ready process to receive processor time."
+    ],
+    "answer": 3
+  },
+  {
+    "prompt": "When a process successfully calls fork(), what is the result?",
+    "options": [
+      "A child process is created, and both parent and child continue after the fork() call.",
+      "The parent process terminates, and no child process is created.",
+      "The parent process waits until all existing processes terminate.",
+      "The parent process restarts its execution from the beginning without creating a child."
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A parent process has one child that is still running, and no child has yet terminated. What normally happens when the parent calls wait()?",
+    "options": [
+      "The parent immediately creates another child process.",
+      "The parent immediately terminates the running child process.",
+      "The parent waits until the child terminates and then obtains its termination status.",
+      "The parent restarts the child process and discards its termination status."
+    ],
+    "answer": 2
+  },
+  {
+    "prompt": "What is the purpose of the exit() system call in process management?",
+    "options": [
+      "To create a child process with a new execution context.",
+      "To terminate the calling process and make its termination status available to its parent.",
+      "To suspend the calling process until a child process terminates.",
+      "To select the next ready process for execution."
+    ],
+    "answer": 1
+  },
+  {
+    "prompt": "In a layered operating system architecture, the system is divided into levels, with each level using services provided by lower levels. What is a main advantage of this organization?",
+    "options": [
+      "It allows every level to operate without interacting with any other level.",
+      "It requires every level to perform exactly the same functions.",
+      "It removes the need to define responsibilities within the operating system.",
+      "It makes the system easier to understand and maintain by separating responsibilities."
+    ],
+    "answer": 3
+  },
+  {
+    "prompt": "Which statement correctly distinguishes shared-memory communication from message-passing communication between processes?",
+    "options": [
+      "Shared-memory communication uses a common memory region, while message-passing communication uses send and receive operations.",
+      "Shared-memory communication requires processes to terminate, while message-passing communication requires processes to restart.",
+      "Shared-memory communication creates a new process for each exchange, while message-passing communication removes the receiving process.",
+      "Shared-memory communication prevents data exchange, while message-passing communication permits only processor scheduling."
+    ],
+    "answer": 0
+  },
+  {
+    "prompt": "A parent process creates a child process. Which statement correctly describes their relationship?",
+    "options": [
+      "The parent and child must always execute the same instruction at the same time.",
+      "The child replaces the parent, so only one process can exist after creation.",
+      "The parent and child are distinct processes whose execution is managed by the operating system.",
+      "The child is only a stored program and cannot be scheduled for execution."
+    ],
+    "answer": 2
+  }
+]

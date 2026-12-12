@@ -79,6 +79,7 @@ export interface Workspace {
   category: string
 }
 
+export const sampleWorkspaceId = 'sample-mca-semester-1'
 export const defaultWorkspace: Workspace = { id: 'personal', name: 'Personal study', category: '' }
 
 export const db = new Dexie('StudyPilot') as Dexie & {
@@ -126,48 +127,4 @@ export function shiftDate(date: Date, days: number) {
 
 export function shortDate(value: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) {
   return new Intl.DateTimeFormat(undefined, options).format(new Date(value.length === 10 ? value + 'T00:00' : value))
-}
-
-export async function loadSamples(workspaceId: string) {
-  const prefix = workspaceId === defaultWorkspace.id ? '' : workspaceId + ':'
-  const now = new Date()
-  const day = (offset: number) => dateKey(shiftDate(now, offset))
-  const subjects = ['Mathematics', 'Computer Science', 'Physics'].map((name, index) => ({
-    workspaceId, id: prefix + 'sample-subject-' + index, name, color: colors[index],
-  }))
-  const tasks: Task[] = [
-    ['Practice integration problems', 0, 0],
-    ['Review sorting algorithms', 1, 0],
-    ['Prepare physics lab notes', 2, 1],
-    ['Summarize lecture notes', 0, 0, -1],
-    ['Review binary search', 1, -2, -2],
-    ['Finish vectors worksheet', 2, -3, -3],
-    ['Practice derivatives', 0, -3, -3],
-    ['Work through recursion', 1, -5, -5],
-  ].map(([title, subject, due, completed], index) => ({
-    workspaceId, id: prefix + 'sample-task-' + index,
-    title: String(title),
-    subjectId: subjects[Number(subject)].id,
-    due: day(Number(due)),
-    completedAt: completed === undefined ? undefined : new Date(day(Number(completed)) + 'T12:00').toISOString(),
-  }))
-  const events: StudyEvent[] = [
-    { workspaceId, id: prefix + 'sample-event-0', title: 'Calculus study group', subjectId: subjects[0].id,
-      start: day(1) + 'T16:00', end: day(1) + 'T17:00', allDay: false },
-    { workspaceId, id: prefix + 'sample-event-1', title: 'Physics lab', subjectId: subjects[2].id,
-      start: day(3) + 'T10:00', end: day(3) + 'T11:30', allDay: false },
-    { workspaceId, id: prefix + 'sample-event-2', title: 'Algorithms quiz', subjectId: subjects[1].id,
-      start: day(5), end: day(5), allDay: true },
-  ]
-  await db.transaction('rw', db.subjects, db.tasks, db.events, async () => {
-    for (const subject of subjects) {
-      if (!await db.subjects.get(subject.id)) await db.subjects.add(subject)
-    }
-    for (const task of tasks) {
-      if (!await db.tasks.get(task.id)) await db.tasks.add(task)
-    }
-    for (const event of events) {
-      if (!await db.events.get(event.id)) await db.events.add(event)
-    }
-  })
 }
