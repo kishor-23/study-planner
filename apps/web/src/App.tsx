@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, Layers, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -9,6 +9,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 import { dateKey, db, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task } from './data'
 import Materials from './Materials'
 import Quizzes from './Quizzes'
+import Flashcards from './Flashcards'
 import Editor, { type Draft } from './Editor'
 
 const pages = [
@@ -17,6 +18,7 @@ const pages = [
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'materials', label: 'Materials', icon: BookOpen },
   { id: 'quizzes', label: 'Quizzes', icon: Brain },
+  { id: 'flashcards', label: 'Flashcards', icon: Layers },
 ] as const
 type Page = typeof pages[number]['id']
 const filters = ['Today', 'Upcoming', 'Completed'] as const
@@ -149,7 +151,7 @@ export default function App() {
     <main id="content" tabIndex={-1}>
       <header className="topbar">
         <div><span className="mobile-brand"><Send size={16} /> StudyPilot</span><span className="date-label">{shortDate(todayKey, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
-        {page !== 'materials' && page !== 'quizzes' && <div className="top-actions">
+        {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">
           <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event' })}><CalendarDays size={17} /> New event</button>
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
         </div>}
@@ -216,6 +218,7 @@ export default function App() {
       </>}
       {data && page === 'materials' && <Materials subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'quizzes' && <Quizzes subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
+      {data && page === 'flashcards' && <Flashcards subjects={subjects} />}
       {data && page === 'calendar' && <>
         <div className="page-heading"><h1>Calendar</h1><p>See study sessions, deadlines, and events in one place.</p></div>
         <section className="panel calendar" aria-label="Study calendar">

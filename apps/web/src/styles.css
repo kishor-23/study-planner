@@ -193,3 +193,19 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .study-fields { grid-template-columns: 1fr; }
   .search { flex: 1 1 100%; }
 }
+
+.deck-panel { margin-top: 16px; }
+.deck-panel h2 { overflow-wrap: anywhere; }
+.review-panel { display: grid; gap: 14px; max-width: 700px; }
+.review-panel > .button { justify-self: start; }
+.review-face { padding: clamp(15px, 3vw, 24px); background: #f4efff; border: 1px solid #e3daf8; border-radius: 12px; }
+.review-face small { color: var(--muted); display: block; margin-bottom: 6px; font-weight: 700; }
+.review-face p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer-face { background: #edf8f3; border-color: #d4e9df; }
+.review-ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 420px) {
+  .sidebar nav { gap: 2px; }
+  .sidebar nav a { font-size: .64rem; }
+  .review-ratings .button { padding-inline: 3px; }
+  .deck-panel .section-title { flex-wrap: wrap; }
+}

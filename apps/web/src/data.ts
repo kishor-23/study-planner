@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { Card } from 'ts-fsrs'
 
 export interface Subject {
   id: string
@@ -52,7 +53,23 @@ export interface Attempt {
   total: number
 }
 
+export interface Deck {
+  id: string
+  title: string
+  subjectId: string
+}
+
+export interface Flashcard {
+  id: string
+  deckId: string
+  front: string
+  back: string
+  schedule: Card
+}
+
 export const db = new Dexie('StudyPilot') as Dexie & {
+  decks: EntityTable<Deck, 'id'>
+  flashcards: EntityTable<Flashcard, 'id'>
   materials: EntityTable<Material, 'id'>
   quizzes: EntityTable<Quiz, 'id'>
   attempts: EntityTable<Attempt, 'id'>
@@ -63,6 +80,8 @@ export const db = new Dexie('StudyPilot') as Dexie & {
 db.version(1).stores({ subjects: 'id', tasks: 'id', events: 'id' })
 
 db.version(2).stores({ materials: 'id', quizzes: 'id', attempts: 'id, quizId' })
+
+db.version(3).stores({ decks: 'id', flashcards: 'id, deckId' })
 
 export const colors = ['#7055db', '#14816b', '#bc5b26', '#3269ba', '#c33b79']
 
