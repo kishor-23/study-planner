@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, Layers, LayoutDashboard, Plus, Send, WifiOff } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
@@ -10,6 +10,7 @@ import { dateKey, db, defaultWorkspace, loadSamples, shiftDate, shortDate, type 
 import Materials from './Materials'
 import Quizzes from './Quizzes'
 import Flashcards from './Flashcards'
+import ThemePicker from './ThemePicker'
 import WorkspacePicker from './WorkspacePicker'
 import Editor, { type Draft } from './Editor'
 
@@ -30,7 +31,7 @@ function activePage(): Page {
 
 function SubjectTag({ subject }: { subject?: Subject }) {
   if (!subject) return null
-  return <span className="subject" style={{ color: subject.color }}>{subject.name}</span>
+  return <span className="subject" style={{ '--subject-color': subject.color } as CSSProperties}>{subject.name}</span>
 }
 
 export default function App() {
@@ -177,7 +178,10 @@ function StudyWorkspace({ active, workspaces, select }: {
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
         </div>}
       </header>
-      <WorkspacePicker active={active} workspaces={workspaces} select={select} />
+      <div className="workspace-toolbar">
+        <WorkspacePicker active={active} workspaces={workspaces} select={select} />
+        <ThemePicker />
+      </div>
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
       {!data && !storageError && <p role="status">Opening your planner…</p>}

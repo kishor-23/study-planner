@@ -6,6 +6,14 @@
     <meta name="theme-color" content="#1d1938" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>StudyPilot</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('studypilot-theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {
+        // The system preference remains available when storage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
