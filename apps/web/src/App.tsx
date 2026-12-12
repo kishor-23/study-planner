@@ -6,7 +6,9 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import { dateKey, db, defaultWorkspace, sampleWorkspaceId, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
+import { dateKey, write, defaultWorkspace, sampleWorkspaceId, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
+import { AccountControls } from './AccountShell'
+import { useStudyDb } from './StudyStorage'
 import Materials from './Materials'
 import Quizzes from './Quizzes'
 import Flashcards from './Flashcards'
@@ -51,16 +53,25 @@ function SubjectTag({ subject }: { subject?: Subject }) {
 }
 
 export default function App() {
+  const db = useStudyDb()
   const [workspaceId, setWorkspaceId] = useState(() => {
-    try { return localStorage.getItem('studypilot-workspace') ?? defaultWorkspace.id }
+    try { return localStorage.getItem(db.name === 'StudyPilot' ? 'studypilot-workspace' : db.name + ':workspace') ?? defaultWorkspace.id }
     catch { return defaultWorkspace.id }
   })
-  const workspaces = useLiveQuery(() => db.workspaces.toArray().catch(() => [defaultWorkspace]), [], [defaultWorkspace])
+  const initialWorkspaceResolved = useRef(false)
+  const savedWorkspaces = useLiveQuery(() => db.workspaces.toArray().catch(() => [defaultWorkspace]), [db])
+  const workspaces = savedWorkspaces ?? [defaultWorkspace]
   const active = workspaces.find(workspace => workspace.id === workspaceId) ?? workspaces[0] ?? defaultWorkspace
+
+  useEffect(() => {
+    if (initialWorkspaceResolved.current || !savedWorkspaces?.length) return
+    initialWorkspaceResolved.current = true
+    if (active.id !== workspaceId) setWorkspaceId(active.id)
+  }, [savedWorkspaces, active.id, workspaceId])
 
   function select(id: string) {
     setWorkspaceId(id)
-    try { localStorage.setItem('studypilot-workspace', id) }
+    try { localStorage.setItem(db.name === 'StudyPilot' ? 'studypilot-workspace' : db.name + ':workspace', id) }
     catch { /* Switching still works for the current session. */ }
   }
 
@@ -70,6 +81,7 @@ export default function App() {
 function StudyWorkspace({ active, workspaces, select }: {
   active: Workspace; workspaces: Workspace[]; select: (id: string) => void
 }) {
+  const db = useStudyDb()
   const workspaceId = active.id
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches)
   const more = useRef<HTMLDialogElement>(null)
@@ -138,9 +150,9 @@ function StudyWorkspace({ active, workspaces, select }: {
 
   async function toggleTask(task: Task) {
     try {
-      await db.tasks.update(task.id, current => {
+      await write(db, ['tasks'], () => db.tasks.update(task.id, current => {
         current.completedAt = current.completedAt ? undefined : new Date().toISOString()
-      })
+      }))
     } catch {
       setMessage('Could not update the task. Try again.')
     }
@@ -227,6 +239,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {workspaceControls}
           {groupedLinks}
           <ThemePicker />
+          <AccountControls />
         </div>
       </dialog>
     </> : <aside className="sidebar">
@@ -236,7 +249,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       <div className="sidebar-content">
         {workspaceControls}
         {groupedLinks}
-        <div className="sidebar-footer"><ThemePicker /><div><span />{online ? 'Saved on this device' : 'Working offline'}</div></div>
+        <div className="sidebar-footer"><ThemePicker /><AccountControls /><div><span />{online ? 'Saved on this device' : 'Working offline'}</div></div>
       </div>
     </aside>}
 
@@ -259,7 +272,7 @@ function StudyWorkspace({ active, workspaces, select }: {
             setSampleBusy(true)
             try {
               const { loadMcaSample } = await import('./samples/mca')
-              await loadMcaSample()
+              await loadMcaSample(db)
               select(sampleWorkspaceId)
             } catch {
               setMessage('Could not load the MCA sample workspace. Try again.')

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Layers, Plus, RotateCw, Shuffle } from 'lucide-react'
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
-import { db, shortDate, type Deck, type Flashcard, type Subject } from './data'
+import { write, shortDate, type Deck, type Flashcard, type Subject } from './data'
+import { useStudyDb } from './StudyStorage'
 
 const scheduler = fsrs()
 const ratings = [
@@ -15,6 +16,7 @@ const ratings = [
 type Edit = { kind: 'deck'; value: Deck } | { kind: 'card'; value: Flashcard }
 
 export default function Flashcards({ workspaceId, subjects }: { workspaceId: string; subjects: Subject[] }) {
+  const db = useStudyDb()
   const [deckId, setDeckId] = useState('')
   const [editing, setEditing] = useState<Edit>()
   const [session, setSession] = useState<{ cards: Flashcard[]; index: number; mode: 'study' | 'review' }>()
@@ -84,10 +86,10 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
     setBusy(true)
     try {
       if ('title' in value) {
-        await db.decks.put({ ...value, title: value.title.trim() })
+        await write(db, ['decks'], () => db.decks.put({ ...value, title: value.title.trim() }))
         setDeckId(value.id)
       } else {
-        await db.transaction('rw', db.decks, db.flashcards, async () => {
+        await write(db, ['decks', 'flashcards'], async () => {
           if (!await db.decks.get(value.deckId)) throw new Error('Deck no longer exists')
           const saved = await db.flashcards.get(value.id)
           await db.flashcards.put({ ...value, front: value.front.trim(), back: value.back.trim(),
@@ -110,13 +112,13 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
     try {
       const id = editing.value.id
       if (editing.kind === 'deck') {
-        await db.transaction('rw', db.decks, db.flashcards, async () => {
+        await write(db, ['decks', 'flashcards'], async () => {
           await db.flashcards.where('deckId').equals(id).delete()
           await db.decks.delete(id)
         })
         setDeckId('')
       } else {
-        await db.flashcards.delete(id)
+        await write(db, ['flashcards'], () => db.flashcards.delete(id))
       }
       setEditing(undefined)
       setMessage('')
@@ -132,7 +134,7 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
     setBusy(true)
     try {
       const reviewedAt = new Date()
-      const saved = await db.transaction('rw', db.flashcards, async () => {
+      const saved = await write(db, ['flashcards'], async () => {
         const latest = await db.flashcards.get(current.id)
         if (!latest || latest.schedule.reps !== current.schedule.reps ||
           latest.schedule.due.getTime() !== current.schedule.due.getTime() ||

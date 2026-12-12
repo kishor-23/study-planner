@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Download, FileText, Plus, Search } from 'lucide-react'
-import { db, shortDate, type Material, type Subject } from './data'
+import { write, shortDate, type Material, type Subject } from './data'
+import { useStudyDb } from './StudyStorage'
 import { extractText } from './extract'
 
 export default function Materials({ workspaceId, subjects, addSubject }: { workspaceId: string; subjects: Subject[]; addSubject: () => void }) {
+  const db = useStudyDb()
   const materials = useLiveQuery(() => db.materials.where('workspaceId').equals(workspaceId).toArray())
   const [query, setQuery] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('')
@@ -49,7 +51,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
     }
     setBusy(true)
     try {
-      await db.materials.put({ ...editing, title, updatedAt: new Date().toISOString() })
+      await write(db, ['materials'], () => db.materials.put({ ...editing, title, updatedAt: new Date().toISOString() }))
       setEditing(undefined)
       setNotice('Material saved.')
     } catch {
@@ -63,7 +65,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
     if (!editing) return
     setBusy(true)
     try {
-      await db.transaction('rw', db.materials, db.quizzes, async () => {
+      await write(db, ['materials', 'quizzes'], async () => {
         await db.materials.delete(editing.id)
         await db.quizzes.filter(quiz => quiz.materialId === editing.id).modify({ materialId: '' })
       })

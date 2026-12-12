@@ -349,3 +349,17 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .quiz-next { width: 100%; }
   .quiz-choice { font-size: .9rem; }
 }
+
+.account-loading { max-width: 480px; margin: 30px auto; }
+.account-controls { display: grid; gap: 6px; margin-block: 8px; min-width: 0; }
+.account-trigger { justify-content: flex-start; min-width: 0; }
+.account-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.account-dialog { width: min(540px, calc(100% - 24px)); }
+.account-content { display: grid; gap: 12px; padding: 18px; }
+.account-content > .button, .account-content > .text-button { justify-self: start; }
+.import-workspaces { display: grid; gap: 8px; padding: 10px; }
+.import-workspaces .button { justify-self: start; }
+.sync-conflict { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.sync-conflict summary { cursor: pointer; overflow-wrap: anywhere; }
+.conflict-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; margin-block: 8px; }
+.conflict-versions pre { max-height: 150px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-muted); padding: 6px; }

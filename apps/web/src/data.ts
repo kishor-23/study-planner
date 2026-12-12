@@ -1,4 +1,5 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Transaction } from 'dexie'
+import { kinds, recordKey, type CloudRecord, type Kind, type Mutation } from '../shared/sync'
 import type { Card } from 'ts-fsrs'
 
 export interface Subject {
@@ -82,7 +83,20 @@ export interface Workspace {
 export const sampleWorkspaceId = 'sample-mca-semester-1'
 export const defaultWorkspace: Workspace = { id: 'personal', name: 'Personal study', category: '' }
 
-export const db = new Dexie('StudyPilot') as Dexie & {
+export interface PendingChange {
+  key: string
+  kind: Kind
+  id: string
+  token: string
+  flight?: Mutation
+  conflict?: CloudRecord
+  blocked?: boolean
+}
+
+export type StudyDb = Dexie & {
+  pending: EntityTable<PendingChange, 'key'>
+  revisions: EntityTable<{ key: string; revision: number }, 'key'>
+  syncMeta: EntityTable<{ key: string; value: number | boolean | string }, 'key'>
   workspaces: EntityTable<Workspace, 'id'>
   decks: EntityTable<Deck, 'id'>
   flashcards: EntityTable<Flashcard, 'id'>
@@ -93,24 +107,58 @@ export const db = new Dexie('StudyPilot') as Dexie & {
   tasks: EntityTable<Task, 'id'>
   events: EntityTable<StudyEvent, 'id'>
 }
-db.version(1).stores({ subjects: 'id', tasks: 'id', events: 'id' })
+const tracked = new WeakSet<Transaction>()
 
-db.version(2).stores({ materials: 'id', quizzes: 'id', attempts: 'id, quizId' })
+function queue(transaction: Transaction, kind: Kind, rawId: unknown) {
+  if (!tracked.has(transaction) || typeof rawId !== 'string') return
+  const id = rawId
+  const key = recordKey(kind, id)
+  const pending = transaction.table<PendingChange, string>('pending')
+  void pending.get(key).then(previous => pending.put({
+    ...previous, key, kind, id, token: crypto.randomUUID(), blocked: false,
+  })).catch(() => transaction.abort())
+}
 
-db.version(3).stores({ decks: 'id', flashcards: 'id, deckId' })
+export function openStudyDb(name: string): StudyDb {
+  const db = new Dexie(name) as StudyDb
+  db.version(1).stores({ subjects: 'id', tasks: 'id', events: 'id' })
 
-const scopedTables = ['subjects', 'tasks', 'events', 'materials', 'quizzes', 'decks'] as const
-db.version(4).stores({
-  workspaces: 'id',
-  subjects: 'id, workspaceId', tasks: 'id, workspaceId', events: 'id, workspaceId',
-  materials: 'id, workspaceId', quizzes: 'id, workspaceId', decks: 'id, workspaceId',
-}).upgrade(async transaction => {
-  await transaction.table('workspaces').add(defaultWorkspace)
-  for (const table of scopedTables) {
-    await transaction.table(table).toCollection().modify({ workspaceId: defaultWorkspace.id })
+  db.version(2).stores({ materials: 'id', quizzes: 'id', attempts: 'id, quizId' })
+
+  db.version(3).stores({ decks: 'id', flashcards: 'id, deckId' })
+
+  const scopedTables = ['subjects', 'tasks', 'events', 'materials', 'quizzes', 'decks'] as const
+  db.version(4).stores({
+    workspaces: 'id',
+    subjects: 'id, workspaceId', tasks: 'id, workspaceId', events: 'id, workspaceId',
+    materials: 'id, workspaceId', quizzes: 'id, workspaceId', decks: 'id, workspaceId',
+  }).upgrade(async transaction => {
+    await transaction.table('workspaces').add(defaultWorkspace)
+    for (const table of scopedTables) {
+      await transaction.table(table).toCollection().modify({ workspaceId: defaultWorkspace.id })
+    }
+  })
+  db.version(5).stores({ pending: 'key', revisions: 'key', syncMeta: 'key' })
+  if (name === 'StudyPilot') db.on('populate', () => db.workspaces.add(defaultWorkspace))
+  else {
+    for (const kind of kinds) {
+      const table = db.table(kind)
+      table.hook('creating', (id, _, transaction) => queue(transaction, kind, id))
+      table.hook('updating', (_, id, __, transaction) => queue(transaction, kind, id))
+      table.hook('deleting', (id, _, transaction) => queue(transaction, kind, id))
+    }
   }
-})
-db.on('populate', () => db.workspaces.add(defaultWorkspace))
+  return db
+}
+
+export const guestDb = openStudyDb('StudyPilot')
+
+export function write<T>(db: StudyDb, tables: Kind[], action: () => Promise<T>): Promise<T> {
+  return db.transaction('rw', [...tables.map(table => db.table(table)), db.pending], transaction => {
+    tracked.add(transaction)
+    return action()
+  })
+}
 
 export const colors = ['#7055db', '#14816b', '#bc5b26', '#3269ba', '#c33b79']
 

@@ -1,12 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
-import { db, type Workspace } from './data'
+import { write, type Workspace } from './data'
+import { useStudyDb } from './StudyStorage'
 
 export default function WorkspacePicker({ workspaces, active, select }: {
   workspaces: Workspace[]
   active: Workspace
   select: (id: string) => void
 }) {
+  const db = useStudyDb()
   const dialog = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
@@ -29,7 +31,7 @@ export default function WorkspacePicker({ workspaces, active, select }: {
     setBusy(true)
     try {
       const id = editing ? active.id : crypto.randomUUID()
-      await db.workspaces.put({ id, name: name.trim(), category: category.trim() })
+      await write(db, ['workspaces'], () => db.workspaces.put({ id, name: name.trim(), category: category.trim() }))
       select(id)
       dialog.current?.close()
     } catch {

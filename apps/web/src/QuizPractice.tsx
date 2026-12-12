@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleCheck, CircleX, RotateCcw } from 'lucide-react'
-import { db, type Quiz } from './data'
+import { write, type Quiz } from './data'
+import { useStudyDb } from './StudyStorage'
 
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
 export default function QuizPractice({ quiz, onExit }: { quiz: Quiz; onExit: () => void }) {
+  const db = useStudyDb()
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<number>()
   const [answers, setAnswers] = useState<number[]>([])
@@ -43,7 +45,7 @@ export default function QuizPractice({ quiz, onExit }: { quiz: Quiz; onExit: () 
     setSaving(true)
     setError('')
     try {
-      await db.attempts.put({ id: attemptId, quizId: quiz.id, completedAt: new Date().toISOString(), score, total })
+      await write(db, ['attempts'], () => db.attempts.put({ id: attemptId, quizId: quiz.id, completedAt: new Date().toISOString(), score, total }))
       setComplete(true)
     } catch {
       setError('Could not save your result. Try again.')

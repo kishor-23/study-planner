@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Brain, ChevronRight, ListChecks, Pencil, Play, Plus, Trash2 } from 'lucide-react'
-import { db, shortDate, type Quiz, type Subject } from './data'
+import { write, shortDate, type Quiz, type Subject } from './data'
+import { useStudyDb } from './StudyStorage'
 import QuizPractice from './QuizPractice'
 
 const newQuestion = () => ({ prompt: '', options: ['', '', '', ''], answer: 0 })
 
 export default function Quizzes({ workspaceId, subjects, addSubject }: { workspaceId: string; subjects: Subject[]; addSubject: () => void }) {
+  const db = useStudyDb()
   const data = useLiveQuery(() => db.transaction('r', db.quizzes, db.materials, db.attempts, async () => {
     const quizzes = await db.quizzes.where('workspaceId').equals(workspaceId).toArray()
     return {
@@ -49,7 +51,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
     }
     setBusy(true)
     try {
-      await db.quizzes.put({ ...editing, title, questions })
+      await write(db, ['quizzes'], () => db.quizzes.put({ ...editing, title, questions }))
       setEditing(undefined)
       setNotice('Quiz saved.')
     } catch {
@@ -63,7 +65,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
     if (!editing || busy) return
     setBusy(true)
     try {
-      await db.transaction('rw', db.quizzes, db.attempts, async () => {
+      await write(db, ['quizzes', 'attempts'], async () => {
         await db.quizzes.delete(editing.id)
         await db.attempts.where('quizId').equals(editing.id).delete()
       })

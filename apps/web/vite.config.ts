@@ -7,7 +7,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}'],
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
+      },
       manifest: {
         name: 'StudyPilot',
         short_name: 'StudyPilot',

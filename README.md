@@ -14,17 +14,34 @@ npm run dev
 
 For offline testing, run `npm run build` and `npm run preview`. Load the app once online and allow the service worker to activate before going offline.
 
-Tasks, subjects, and events are saved in the browser's IndexedDB. Dashboard sample data is available from **Load sample data** on an empty dashboard.
+## Accounts and offline storage
 
-## Cloudflare Pages
+Guests can continue using the app in IndexedDB. A signed-in account has its own browser database and syncs study records to Cloudflare D1. Use **Account → Import from this device** to copy guest workspaces and **Export study data** to download a JSON backup. Original files remain available through Study Materials on the device where they were added.
 
-Connect the GitHub repository in Cloudflare Pages and configure:
+## Run the Worker locally
 
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Root directory | `apps/web` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
+From `apps/web`, build the app and create the local database.
 
-The app uses hash navigation, so each view can be bookmarked without configuring server-side routes.
+```sh
+npm run build
+npx wrangler d1 migrations apply studypilot --local --config wrangler.accounts.jsonc
+npm run dev:worker
+```
+
+Guest mode is available at `http://localhost:8787` without credentials. To test real Google OAuth locally, use a Google OAuth web client authorized for `http://localhost:8787/api/auth/callback/google`. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and a strong `BETTER_AUTH_SECRET` to your ignored `.dev.vars` file.
+
+## Enable accounts on Cloudflare
+
+1. Create the D1 database `studypilot` on the Cloudflare account that owns the existing Worker. In `apps/web/wrangler.accounts.jsonc`, replace the all-zero database ID with the assigned ID. The database ID is configuration, while OAuth and authentication secrets belong in Worker secrets.
+2. Create a Google OAuth **Web application** client. Set the OAuth audience to Testing and add the initial test users. Register this exact callback for the current Worker:
+
+   ```text
+   https://study-planner.kishorkishor2003.workers.dev/api/auth/callback/google
+   ```
+
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to the `study-planner` Worker. Keep the Better Auth secret stable so existing sessions can be verified.
+4. From `apps/web`, run `npm run check:worker` and apply the migration once with `npx wrangler d1 migrations apply studypilot --remote --config wrangler.accounts.jsonc`.
+5. In Workers Builds, keep the root at `apps/web`, set the build command to `npm run check:worker && npm run build`, and set the deployment command to `npm run deploy:accounts`. This uses the single Worker for both assets and `/api/*`. The older static-assets deployment command should be replaced when the D1 binding is ready.
+6. Test first-time sign-in and restore on a second device with Google test users. Check Worker CPU and D1 rows read and written during a representative sync before moving the OAuth audience to production.
+
+D1 keeps synced records across devices. An export gives you a copy independent of the account or Cloudflare deployment. Open the Account panel for pending changes and conflicts. Guest mode works with account credentials absent.

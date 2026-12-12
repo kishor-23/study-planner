@@ -1,5 +1,5 @@
 import { createEmptyCard } from 'ts-fsrs'
-import { colors, db, sampleWorkspaceId, type StudyEvent, type Subject } from '../data'
+import { colors, write, sampleWorkspaceId, type StudyDb, type StudyEvent, type Subject } from '../data'
 import databaseNotes from './database-technology.txt?raw'
 import databaseQuestions from './database-technology.json'
 import osNotes from './operating-system.txt?raw'
@@ -20,7 +20,7 @@ const studyPacks = [
   { code: 'V26PCA103', title: 'Database Technology', notes: databaseNotes, questions: databaseQuestions },
 ]
 
-export async function loadMcaSample() {
+export async function loadMcaSample(db: StudyDb) {
   const workspaceId = sampleWorkspaceId
   const identifier = (suffix: string) => workspaceId + ':' + suffix
   const subjects: Subject[] = syllabus.map(([code, name], index) => ({
@@ -31,7 +31,7 @@ export async function loadMcaSample() {
     subjectId: identifier(code), start: date + 'T10:00', end: date + 'T12:30', allDay: false,
   }] : [])
 
-  await db.transaction('rw', [db.workspaces, db.subjects, db.events, db.materials, db.quizzes, db.decks, db.flashcards], async () => {
+  await write(db, ['workspaces', 'subjects', 'events', 'materials', 'quizzes', 'decks', 'flashcards'], async () => {
     if (await db.workspaces.get(workspaceId)) return
     await db.workspaces.add({ id: workspaceId, name: 'MCA · Semester 1', category: 'Exam preparation' })
     await db.subjects.bulkAdd(subjects)

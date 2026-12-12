@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X, Trash2 } from 'lucide-react'
-import { colors, dateKey, db, type StudyEvent, type Subject, type Task } from './data'
+import { colors, dateKey, write, type StudyEvent, type Subject, type Task } from './data'
+import { useStudyDb } from './StudyStorage'
 
 export type Draft =
   | { kind: 'task'; item?: Task }
@@ -10,6 +11,7 @@ export type Draft =
 export default function Editor({ draft, subjects, workspaceId, close }: {
   draft: Draft; subjects: Subject[]; workspaceId: string; close: () => void
 }) {
+  const db = useStudyDb()
   const dialog = useRef<HTMLDialogElement>(null)
   const item = draft.kind === 'subject' ? undefined : draft.item
   const initialStart = draft.kind === 'event' ? draft.item?.start ?? draft.start : undefined
@@ -45,7 +47,7 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
     setBusy(true)
     try {
       if (draft.kind === 'task') {
-        await db.tasks.put({ id, workspaceId, title: name, subjectId: subject, due, completedAt: draft.item?.completedAt })
+        await write(db, ['tasks'], () => db.tasks.put({ id, workspaceId, title: name, subjectId: subject, due, completedAt: draft.item?.completedAt }))
       } else if (draft.kind === 'event') {
         const start = allDay ? startDate : startDate + 'T' + startTime
         const end = allDay ? endDate : endDate + 'T' + endTime
@@ -53,9 +55,9 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
           setError('Choose an end after the start.')
           return
         }
-        await db.events.put({ id, workspaceId, title: name, subjectId: subject, start, end, allDay })
+        await write(db, ['events'], () => db.events.put({ id, workspaceId, title: name, subjectId: subject, start, end, allDay }))
       } else {
-        await db.subjects.add({ id, workspaceId, name, color })
+        await write(db, ['subjects'], () => db.subjects.add({ id, workspaceId, name, color }))
       }
       close()
     } catch {
@@ -69,8 +71,8 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
     if (!item) return
     setBusy(true)
     try {
-      if (draft.kind === 'task') await db.tasks.delete(item.id)
-      if (draft.kind === 'event') await db.events.delete(item.id)
+      if (draft.kind === 'task') await write(db, ['tasks'], () => db.tasks.delete(item.id))
+      if (draft.kind === 'event') await write(db, ['events'], () => db.events.delete(item.id))
       close()
     } catch {
       setError('Could not delete this item. Try again.')
