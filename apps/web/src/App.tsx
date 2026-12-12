@@ -37,7 +37,7 @@ const pages = navigation.flatMap(group => [...group.items])
 type Page = typeof pages[number]['id']
 const mobileTabs = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-  { id: 'tasks', label: 'Tasks', icon: ClipboardList },
+  { id: 'materials', label: 'Materials', icon: BookOpen },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'quizzes', label: 'Quizzes', icon: Brain },
   { id: 'flashcards', label: 'Cards', icon: Layers },
@@ -248,9 +248,13 @@ function StudyWorkspace({ active, workspaces, select }: {
       </header>
       <nav className="bottom-nav" aria-label="Main navigation">
         {mobileTabs.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
-          aria-current={id === page ? 'page' : undefined}><Icon size={19} />{label}</a>)}
+          aria-current={id === page ? 'page' : undefined}>
+          <span className="tab-icon"><Icon size={19} aria-hidden="true" /></span>{label}
+        </a>)}
         <button aria-haspopup="dialog" data-current={!mobileTabs.some(tab => tab.id === page) || undefined}
-          onClick={() => more.current?.showModal()}><Ellipsis size={21} />More</button>
+          onClick={() => more.current?.showModal()}>
+          <span className="tab-icon"><Ellipsis size={21} aria-hidden="true" /></span>More
+        </button>
       </nav>
       <dialog className="more-sheet" ref={more} aria-labelledby="more-heading"
         onClick={event => { if (event.target === event.currentTarget) more.current?.close() }}>
