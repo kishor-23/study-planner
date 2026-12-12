@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Layers, Plus } from 'lucide-react'
+import { ChevronLeft, Layers, Plus, RotateCw } from 'lucide-react'
 import { createEmptyCard, fsrs, Rating } from 'ts-fsrs'
 import { db, shortDate, type Deck, type Flashcard, type Subject } from './data'
 
@@ -31,6 +31,11 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
   const deck = data?.decks.find(item => item.id === deckId)
   const deckCards = data?.cards.filter(card => card.deckId === deckId) ?? []
   const current = session?.cards[session.index]
+  const flipButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (current) flipButton.current?.focus({ preventScroll: true })
+  }, [current])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15_000)
@@ -179,14 +184,25 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
       {current ? <>
         <p className="muted">Card {session.index + 1} of {session.cards.length}</p>
         <progress value={session.index} max={session.cards.length} aria-label="Review progress" />
-        <div className="review-face"><small>Front</small><p>{current.front}</p></div>
-        {revealed ? <>
-          <div className="review-face answer-face"><small>Back</small><p>{current.back}</p></div>
-          <div className="review-ratings" aria-label="How well did you remember?">
-            {ratings.map(rating => <button key={rating.value} className={rating.value === Rating.Good ? 'button primary' : 'button secondary'}
-              disabled={busy} onClick={() => void grade(rating.value)}>{rating.label}</button>)}
-          </div>
-        </> : <button className="button primary" onClick={() => setRevealed(true)}>Show answer</button>}
+        <button className="review-card" ref={flipButton} data-revealed={revealed} disabled={busy}
+          onClick={() => setRevealed(!revealed)}>
+          <span className="review-card-inner">
+            <span className="review-face" aria-hidden={revealed}>
+              <span className="review-side">Front</span>
+              <span className="review-copy">{current.front}</span>
+              <span className="review-hint"><RotateCw size={16} aria-hidden="true" /> Show answer</span>
+            </span>
+            <span className="review-face answer-face" aria-hidden={!revealed}>
+              <span className="review-side">Back</span>
+              <span className="review-copy">{current.back}</span>
+              <span className="review-hint"><RotateCw size={16} aria-hidden="true" /> Show question</span>
+            </span>
+          </span>
+        </button>
+        {revealed && <div className="review-ratings" role="group" aria-label="How well did you remember?">
+          {ratings.map(rating => <button key={rating.value} className={rating.value === Rating.Good ? 'button primary' : 'button secondary'}
+            disabled={busy} onClick={() => void grade(rating.value)}>{rating.label}</button>)}
+        </div>}
       </> : <>
         <p>{session.cards.length ? 'You reached the end of this review session.' : 'No cards are due right now.'}</p>
         <button className="button primary" onClick={() => { setSession(undefined); setMessage('') }}>Done</button>
@@ -201,8 +217,8 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
         <div className="section-title"><h2>{deck.title}</h2>
           <button className="button secondary" disabled={!deckCards.some(card => card.schedule.due.getTime() <= now)}
             onClick={() => start(deckCards)}>Review due cards</button></div>
-        {deckCards.length ? <ul className="item-list">{deckCards.map(card => <li key={card.id}>
-          <button className="item-main" onClick={() => open({ kind: 'card', value: card })}>
+        {deckCards.length ? <ul className="flashcard-grid">{deckCards.map(card => <li key={card.id}>
+          <button className="flashcard-preview" onClick={() => open({ kind: 'card', value: card })}>
             <strong>{card.front}</strong><span className="muted">{card.schedule.due.getTime() <= now
               ? 'Due now' : 'Next review ' + shortDate(card.schedule.due.toISOString(), { dateStyle: 'medium', timeStyle: 'short' })}</span>
           </button>

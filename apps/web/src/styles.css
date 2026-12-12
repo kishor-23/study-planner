@@ -207,7 +207,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .more-content .icon-button, .more-content .grouped-navigation a { min-height: 44px; }
   .more-content .grouped-navigation { gap: 12px; }
   .more-content .theme-picker { margin: 0; }
-  .more-content .workspace-picker > label select, .more-content .theme-picker select { min-height: 44px; }
+  .more-content .workspace-picker > label select { min-height: 44px; }
 }
 @media (max-width: 580px) {
   .dashboard-grid { grid-template-columns: 1fr; }
@@ -258,10 +258,25 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .deck-panel h2 { overflow-wrap: anywhere; }
 .review-panel { display: grid; gap: 14px; max-width: 700px; }
 .review-panel > .button { justify-self: start; }
-.review-face { padding: clamp(15px, 3vw, 24px); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; }
-.review-face small { color: var(--muted); display: block; margin-bottom: 6px; font-weight: 700; }
-.review-face p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.answer-face { background: var(--success-soft); border-color: var(--line); }
+.flashcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; padding: 0; margin: 14px 0 0; list-style: none; }
+.flashcard-preview { display: grid; align-content: space-between; gap: 8px; width: 100%; height: 100%; min-height: 90px; text-align: left; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-muted); color: var(--text); overflow-wrap: anywhere; }
+.flashcard-preview:hover { border-color: var(--accent); }
+.review-card { display: block; width: 100%; padding: 0; border: 0; border-radius: 16px; background: transparent; color: var(--text); perspective: 1200px; }
+.review-card-inner { display: grid; transform-style: preserve-3d; transition: transform 260ms ease; }
+.review-card[data-revealed="true"] .review-card-inner { transform: rotateY(180deg); }
+.review-face {
+  grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center;
+  gap: 14px; min-height: clamp(200px, 40dvh, 330px); padding: clamp(16px, 4vw, 32px); border: 1px solid var(--line);
+  border-radius: 16px; background: var(--accent-soft); backface-visibility: hidden;
+}
+.review-side { justify-self: start; color: var(--muted); font-size: .75rem; font-weight: 700; }
+.review-copy { font-size: clamp(1.1rem, 3vw, 1.55rem); font-weight: 700; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.review-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: .82rem; font-weight: 650; }
+.answer-face { background: var(--success-soft); transform: rotateY(180deg); }
+.answer-face .review-hint { color: var(--success); }
+@media (prefers-reduced-motion: reduce) {
+  .review-card-inner { transition: none; }
+}
 .review-ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 @media (max-width: 420px) {
   .review-ratings .button { padding-inline: 3px; }
@@ -271,6 +286,14 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .workspace-picker { display: flex; align-items: end; gap: 4px; }
 .workspace-picker > label, .theme-picker { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: .76rem; font-weight: 700; }
 .workspace-picker > label { flex: 1; }
-.workspace-picker > label select, .theme-picker select { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--control-border); border-radius: 7px; background: var(--surface); color: var(--text); }
+.workspace-picker > label select { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--control-border); border-radius: 7px; background: var(--surface); color: var(--text); }
 .workspace-picker .icon-button { min-width: 28px; padding: 0 4px; }
 .theme-picker { margin-bottom: 9px; }
+
+.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-muted); }
+.theme-options button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 33px; padding: 3px 2px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: .73rem; font-weight: 650; }
+.theme-options button:hover { color: var(--text); }
+.theme-options button[aria-pressed="true"] { border-color: var(--line); background: var(--surface); color: var(--accent); }
+@media (max-width: 760px) {
+  .theme-options button, .review-ratings .button { min-height: 44px; }
+}
