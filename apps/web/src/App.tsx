@@ -230,6 +230,11 @@ function StudyWorkspace({ active, workspaces, select }: {
     </div>)}
   </nav>
 
+  const brand = <a href="#dashboard" className="brand">
+    <img src="/brand-mark.svg" width="34" height="34" alt="" />
+    <span>Study<span className="brand-pilot">Pilot</span></span>
+  </a>
+
   return <>
     <a className="skip" href="#content" onClick={event => {
       event.preventDefault()
@@ -237,7 +242,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     }}>Skip to content</a>
     {mobile ? <>
       <header className="app-header">
-        <a href="#dashboard" className="brand"><span><Library size={17} /></span>StudyPilot</a>
+        {brand}
         <button className="workspace-shortcut" aria-label={'Switch workspace: ' + active.name} aria-haspopup="dialog"
           onClick={() => more.current?.showModal()}><span>{active.name}</span><ChevronDown size={15} /></button>
       </header>
@@ -261,7 +266,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       </dialog>
     </> : <aside className="sidebar">
       <div className="sidebar-heading">
-        <a href="#dashboard" className="brand"><span><Library size={19} /></span>StudyPilot</a>
+        {brand}
       </div>
       <div className="sidebar-content">
         {workspaceControls}
