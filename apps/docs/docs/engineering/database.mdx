@@ -1,0 +1,103 @@
+---
+title: Database schema and ER diagrams
+---
+
+StudyPilot uses **IndexedDB object stores** for the local model and **D1, a relational SQLite database**, for authentication and cloud sync. The logical study entities below are individual object stores in the browser. On the Worker they are typed JSON records in a shared SQL table.
+
+## Logical study model
+
+A workspace contains subjects and study records. The subject and quiz source links are optional. Each card belongs to one deck and each attempt belongs to one quiz. The Worker checks these links using the IDs in the payload.
+
+<div className="diagram-scroll" role="region" tabIndex={0} aria-label="Scrollable logical study model ER diagram">
+
+```mermaid
+erDiagram
+    USER ||--o{ WORKSPACE : owns
+    WORKSPACE ||--o{ SUBJECT : contains
+    WORKSPACE ||--o{ TASK : contains
+    WORKSPACE ||--o{ EVENT : contains
+    WORKSPACE ||--o{ MATERIAL : contains
+    WORKSPACE ||--o{ QUIZ : contains
+    WORKSPACE ||--o{ DECK : contains
+    SUBJECT |o--o{ TASK : classifies
+    SUBJECT |o--o{ EVENT : classifies
+    SUBJECT |o--o{ MATERIAL : classifies
+    SUBJECT |o--o{ QUIZ : classifies
+    SUBJECT |o--o{ DECK : classifies
+    MATERIAL |o--o{ QUIZ : supplies
+    QUIZ ||--o{ ATTEMPT : has
+    DECK ||--o{ FLASHCARD : holds
+```
+
+</div>
+
+| Kind | Data beyond the record ID |
+|---|---|
+| `workspaces` | Name and category |
+| `subjects` | Workspace ID, name, color |
+| `tasks` | Workspace, optional subject, title, due date, optional completion timestamp |
+| `events` | Workspace, optional subject, title, start, end, and all-day flag |
+| `materials` | Workspace, optional subject, title, text, optional URL, and update timestamp |
+| `quizzes` | Workspace, optional subject, optional material, title, and embedded questions with four choices and an answer index |
+| `attempts` | Quiz ID, score, total, and completion timestamp |
+| `decks` | Workspace, optional subject, and title |
+| `flashcards` | Deck ID, front, back, and FSRS review state such as due date, difficulty, stability, and repetitions |
+
+The local database also tracks pending changes, revisions, and sync metadata. IndexedDB can hold the original File with a material. Cloud sync and JSON export carry the fields listed above and omit that blob.
+
+## Physical D1 schema
+
+<div className="diagram-scroll" role="region" tabIndex={0} aria-label="Scrollable physical D1 ER diagram">
+
+```mermaid
+erDiagram
+    user ||--o{ account : links
+    user ||--o{ session : opens
+    user ||--o{ sync_records : owns
+    user ||--o{ sync_receipts : owns
+    user {
+        text id PK
+        text email UK
+        text name
+    }
+    account {
+        text id PK
+        text user_id FK
+        text provider_id
+        text account_id
+    }
+    session {
+        text id PK
+        text user_id FK
+        text token UK
+        integer expires_at
+    }
+    verification {
+        text id PK
+        text identifier
+        text value
+        integer expires_at
+    }
+    sync_records {
+        text owner PK,FK
+        text kind PK
+        text id PK
+        integer revision
+        text mutation_id
+        integer seq
+        text value "JSON TEXT or SQL NULL"
+    }
+    sync_receipts {
+        integer seq PK
+        text owner FK
+        text mutation_id
+        integer revision
+    }
+```
+
+</div>
+
+- `account`, `session`, and `verification` are managed by Better Auth. A provider and its account ID form a unique pair. The independent `verification` table stores expiring verification values.
+- `sync_records` uses the composite key `(owner, kind, id)`. Its `value` stores the current payload or a SQL NULL deletion marker. An owner/sequence index supports incremental pull. JSON expression indexes support selected relationship checks.
+- `sync_receipts` enforces uniqueness of `(owner, mutation_id)`. SQL triggers write receipts for accepted mutations and assign their sequence to the current record. There is no SQL foreign key between sync receipts and study records.
+- The ERD shows key columns. The migration also defines auth timestamps, profile fields, and provider token/session metadata. [D1 migration](https://github.com/kishor-23/study-planner/blob/main/apps/web/worker/migrations/0001_accounts_and_sync.sql) · [Record validators](https://github.com/kishor-23/study-planner/blob/main/apps/web/shared/sync.ts) · [Local database](https://github.com/kishor-23/study-planner/blob/main/apps/web/src/data.ts)

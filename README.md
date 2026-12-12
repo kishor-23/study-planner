@@ -2,6 +2,10 @@
 
 StudyPilot is an offline study planner with a task dashboard, progress charts, and month, week, and agenda calendar views.
 
+## Documentation
+
+The [StudyPilot guides](apps/docs/docs/index.mdx) cover the app, architecture, database ER diagrams, API, and deployment. Run the Docusaurus site locally with `cd apps/docs`, `npm ci`, and `npm start`. See the [deployment guide](apps/docs/docs/engineering/deployment.md) for Cloudflare Pages settings.
+
 ## Run locally
 
 Use Node.js 22.12 or newer.
