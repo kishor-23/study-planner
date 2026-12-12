@@ -6,10 +6,11 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import { dateKey, db, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task } from './data'
+import { dateKey, db, defaultWorkspace, loadSamples, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
 import Materials from './Materials'
 import Quizzes from './Quizzes'
 import Flashcards from './Flashcards'
+import WorkspacePicker from './WorkspacePicker'
 import Editor, { type Draft } from './Editor'
 
 const pages = [
@@ -33,6 +34,26 @@ function SubjectTag({ subject }: { subject?: Subject }) {
 }
 
 export default function App() {
+  const [workspaceId, setWorkspaceId] = useState(() => {
+    try { return localStorage.getItem('studypilot-workspace') ?? defaultWorkspace.id }
+    catch { return defaultWorkspace.id }
+  })
+  const workspaces = useLiveQuery(() => db.workspaces.toArray().catch(() => [defaultWorkspace]), [], [defaultWorkspace])
+  const active = workspaces.find(workspace => workspace.id === workspaceId) ?? workspaces[0] ?? defaultWorkspace
+
+  function select(id: string) {
+    setWorkspaceId(id)
+    try { localStorage.setItem('studypilot-workspace', id) }
+    catch { /* Switching still works for the current session. */ }
+  }
+
+  return <StudyWorkspace key={active.id} active={active} workspaces={workspaces} select={select} />
+}
+
+function StudyWorkspace({ active, workspaces, select }: {
+  active: Workspace; workspaces: Workspace[]; select: (id: string) => void
+}) {
+  const workspaceId = active.id
   const [page, setPage] = useState(activePage)
   const [draft, setDraft] = useState<Draft>()
   const [filter, setFilter] = useState<typeof filters[number]>('Today')
@@ -43,7 +64,7 @@ export default function App() {
   const data = useLiveQuery(async () => {
     try {
       return await db.transaction('r', db.subjects, db.tasks, db.events, async () => ({
-        subjects: await db.subjects.toArray(), tasks: await db.tasks.toArray(), events: await db.events.toArray(),
+        subjects: await db.subjects.where('workspaceId').equals(workspaceId).toArray(), tasks: await db.tasks.where('workspaceId').equals(workspaceId).toArray(), events: await db.events.where('workspaceId').equals(workspaceId).toArray(),
       }))
     } catch {
       setStorageError(true)
@@ -156,16 +177,17 @@ export default function App() {
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={19} /> New task</button>
         </div>}
       </header>
+      <WorkspacePicker active={active} workspaces={workspaces} select={select} />
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
       {!data && !storageError && <p role="status">Opening your planner…</p>}
       {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
       {data && page === 'dashboard' && <>
         <section className="hero">
-          <div><h1>Your study dashboard</h1><p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p>
+          <div><h1>Your study dashboard</h1>{active.category && <p>{active.category}</p>}<p>{pendingToday.length ? pendingToday.length + ' tasks to work on today.' : 'You’re caught up on today’s tasks.'}</p>
             {!tasks.length && !events.length && <button className="button sample" disabled={sampleBusy} onClick={async () => {
               setSampleBusy(true)
-              try { await loadSamples() } catch { setMessage('Could not load sample data. Try again.') }
+              try { await loadSamples(workspaceId) } catch { setMessage('Could not load sample data. Try again.') }
               finally { setSampleBusy(false) }
             }}>Load sample data <ArrowRight size={16} /></button>}
           </div>
@@ -216,9 +238,9 @@ export default function App() {
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
       </>}
-      {data && page === 'materials' && <Materials subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
-      {data && page === 'quizzes' && <Quizzes subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
-      {data && page === 'flashcards' && <Flashcards subjects={subjects} />}
+      {data && page === 'materials' && <Materials workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
+      {data && page === 'quizzes' && <Quizzes workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
+      {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}
       {data && page === 'calendar' && <>
         <div className="page-heading"><h1>Calendar</h1><p>See study sessions, deadlines, and events in one place.</p></div>
         <section className="panel calendar" aria-label="Study calendar">
@@ -242,6 +264,6 @@ export default function App() {
         </section>
       </>}
     </main>
-    {draft && <Editor draft={draft} subjects={subjects} close={() => setDraft(undefined)} />}
+    {draft && <Editor workspaceId={workspaceId} draft={draft} subjects={subjects} close={() => setDraft(undefined)} />}
   </>
 }

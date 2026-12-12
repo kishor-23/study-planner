@@ -7,8 +7,8 @@ export type Draft =
   | { kind: 'event'; item?: StudyEvent; start?: string; allDay?: boolean }
   | { kind: 'subject' }
 
-export default function Editor({ draft, subjects, close }: {
-  draft: Draft; subjects: Subject[]; close: () => void
+export default function Editor({ draft, subjects, workspaceId, close }: {
+  draft: Draft; subjects: Subject[]; workspaceId: string; close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const item = draft.kind === 'subject' ? undefined : draft.item
@@ -45,7 +45,7 @@ export default function Editor({ draft, subjects, close }: {
     setBusy(true)
     try {
       if (draft.kind === 'task') {
-        await db.tasks.put({ id, title: name, subjectId: subject, due, completedAt: draft.item?.completedAt })
+        await db.tasks.put({ id, workspaceId, title: name, subjectId: subject, due, completedAt: draft.item?.completedAt })
       } else if (draft.kind === 'event') {
         const start = allDay ? startDate : startDate + 'T' + startTime
         const end = allDay ? endDate : endDate + 'T' + endTime
@@ -53,9 +53,9 @@ export default function Editor({ draft, subjects, close }: {
           setError('Choose an end after the start.')
           return
         }
-        await db.events.put({ id, title: name, subjectId: subject, start, end, allDay })
+        await db.events.put({ id, workspaceId, title: name, subjectId: subject, start, end, allDay })
       } else {
-        await db.subjects.add({ id, name, color })
+        await db.subjects.add({ id, workspaceId, name, color })
       }
       close()
     } catch {

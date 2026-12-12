@@ -4,8 +4,8 @@ import { BookOpen, Download, FileText, Plus, Search } from 'lucide-react'
 import { db, shortDate, type Material, type Subject } from './data'
 import { extractText } from './extract'
 
-export default function Materials({ subjects, addSubject }: { subjects: Subject[]; addSubject: () => void }) {
-  const materials = useLiveQuery(() => db.materials.toArray())
+export default function Materials({ workspaceId, subjects, addSubject }: { workspaceId: string; subjects: Subject[]; addSubject: () => void }) {
+  const materials = useLiveQuery(() => db.materials.where('workspaceId').equals(workspaceId).toArray())
   const [query, setQuery] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('')
   const [editing, setEditing] = useState<Material>()
@@ -20,7 +20,7 @@ export default function Materials({ subjects, addSubject }: { subjects: Subject[
   function open(item?: Material) {
     setNotice('')
     setConfirm(false)
-    setEditing(item ?? { id: crypto.randomUUID(), title: '', text: '', subjectId: '', updatedAt: '' })
+    setEditing(item ?? { id: crypto.randomUUID(), workspaceId, title: '', text: '', subjectId: '', updatedAt: '' })
   }
 
   async function importFile(file: File) {

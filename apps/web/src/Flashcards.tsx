@@ -14,7 +14,7 @@ const ratings = [
 
 type Edit = { kind: 'deck'; value: Deck } | { kind: 'card'; value: Flashcard }
 
-export default function Flashcards({ subjects }: { subjects: Subject[] }) {
+export default function Flashcards({ workspaceId, subjects }: { workspaceId: string; subjects: Subject[] }) {
   const [deckId, setDeckId] = useState('')
   const [editing, setEditing] = useState<Edit>()
   const [session, setSession] = useState<{ cards: Flashcard[]; index: number }>()
@@ -23,9 +23,11 @@ export default function Flashcards({ subjects }: { subjects: Subject[] }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [now, setNow] = useState(() => Date.now())
-  const data = useLiveQuery(() => db.transaction('r', db.decks, db.flashcards, async () => ({
-    decks: await db.decks.toArray(), cards: await db.flashcards.toArray(),
-  })), [])
+  const data = useLiveQuery(() => db.transaction('r', db.decks, db.flashcards, async () => {
+    const decks = await db.decks.where('workspaceId').equals(workspaceId).toArray()
+    const cards = await db.flashcards.where('deckId').anyOf(decks.map(deck => deck.id)).toArray()
+    return { decks, cards }
+  }), [workspaceId])
   const deck = data?.decks.find(item => item.id === deckId)
   const deckCards = data?.cards.filter(card => card.deckId === deckId) ?? []
   const current = session?.cards[session.index]
@@ -128,7 +130,7 @@ export default function Flashcards({ subjects }: { subjects: Subject[] }) {
   }
 
   function newDeck() {
-    open({ kind: 'deck', value: { id: crypto.randomUUID(), title: '', subjectId: '' } })
+    open({ kind: 'deck', value: { id: crypto.randomUUID(), workspaceId, title: '', subjectId: '' } })
   }
 
   function newCard(id: string) {

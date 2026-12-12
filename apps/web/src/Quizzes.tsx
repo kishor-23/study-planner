@@ -5,12 +5,15 @@ import { db, shortDate, type Quiz, type Subject } from './data'
 
 const newQuestion = () => ({ prompt: '', options: ['', '', '', ''], answer: 0 })
 
-export default function Quizzes({ subjects, addSubject }: { subjects: Subject[]; addSubject: () => void }) {
-  const data = useLiveQuery(async () => ({
-    quizzes: await db.quizzes.toArray(),
-    materials: await db.materials.toArray(),
-    attempts: await db.attempts.orderBy('quizId').toArray(),
-  }))
+export default function Quizzes({ workspaceId, subjects, addSubject }: { workspaceId: string; subjects: Subject[]; addSubject: () => void }) {
+  const data = useLiveQuery(() => db.transaction('r', db.quizzes, db.materials, db.attempts, async () => {
+    const quizzes = await db.quizzes.where('workspaceId').equals(workspaceId).toArray()
+    return {
+      quizzes,
+      materials: await db.materials.where('workspaceId').equals(workspaceId).toArray(),
+      attempts: await db.attempts.where('quizId').anyOf(quizzes.map(quiz => quiz.id)).toArray(),
+    }
+  }), [workspaceId])
   const [editing, setEditing] = useState<Quiz>()
   const [playing, setPlaying] = useState<Quiz>()
   const [choices, setChoices] = useState<Record<number, number>>({})
@@ -20,7 +23,7 @@ export default function Quizzes({ subjects, addSubject }: { subjects: Subject[];
   const [confirm, setConfirm] = useState(false)
 
   function edit(quiz?: Quiz) {
-    setEditing(quiz ?? { id: crypto.randomUUID(), title: '', subjectId: '', materialId: '', questions: [newQuestion()] })
+    setEditing(quiz ?? { id: crypto.randomUUID(), workspaceId, title: '', subjectId: '', materialId: '', questions: [newQuestion()] })
     setConfirm(false)
     setNotice('')
   }
