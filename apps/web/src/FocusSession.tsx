@@ -49,7 +49,7 @@ export default function FocusSession({ title, subject, close }: { title: string;
       <h1 id="focus-title">{title}</h1>
       {subject && <p className="muted">{subject}</p>}
       <div className="focus-timer">
-        <div className="focus-ring" style={{ background: `conic-gradient(var(--primary) ${remaining / (duration * 60) * 100}%, var(--accent-soft) 0)` }}>
+        <div className="focus-ring" style={{ background: `conic-gradient(var(--focus-progress) ${remaining / (duration * 60) * 100}%, var(--focus-track) 0)` }}>
           <span role="timer" aria-label="Time remaining">{display}</span>
         </div>
         {!started && <div className="focus-durations" role="group" aria-label="Session length">

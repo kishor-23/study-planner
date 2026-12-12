@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
 
 const themes = [
@@ -14,6 +14,18 @@ export default function ThemePicker() {
     const saved = document.documentElement.dataset.theme
     return saved === 'light' || saved === 'dark' ? saved : 'system'
   })
+
+  useEffect(() => {
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const updateChrome = () => {
+      const canvas = getComputedStyle(document.documentElement).backgroundColor
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
+    }
+    updateChrome()
+    if (theme !== 'system') return
+    media.addEventListener('change', updateChrome)
+    return () => media.removeEventListener('change', updateChrome)
+  }, [theme])
 
   function change(next: Theme) {
     setTheme(next)
