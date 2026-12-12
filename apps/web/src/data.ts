@@ -33,6 +33,7 @@ export interface Material {
   subjectId: string
   text: string
   updatedAt: string
+  url?: string
   file?: File
 }
 

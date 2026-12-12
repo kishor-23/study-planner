@@ -9,6 +9,7 @@ const stamp = z.iso.datetime()
 const wallTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
 const label = z.string().min(1).max(120)
 const text = z.string().max(200_000)
+export const materialUrl = z.string().max(2048).url({ protocol: /^https?$/ })
 const question = z.strictObject({
   prompt: text.min(1),
   options: z.array(text.min(1)).length(4),
@@ -18,7 +19,7 @@ const inWorkspace = { id, workspaceId: id, subjectId: optionalId }
 const schemas = {
   workspaces: z.strictObject({ id, name: label, category: z.string().max(80) }),
   subjects: z.strictObject({ id, workspaceId: id, name: label, color: z.string().regex(/^#[\da-fA-F]{6}$/) }),
-  materials: z.strictObject({ ...inWorkspace, title: label, text, updatedAt: stamp }),
+  materials: z.strictObject({ ...inWorkspace, title: label, text, url: materialUrl.optional(), updatedAt: stamp }),
   tasks: z.strictObject({ ...inWorkspace, title: label, due: date.or(z.literal('')), completedAt: stamp.optional() }),
   events: z.strictObject({ ...inWorkspace, title: label, start: date.or(wallTime), end: date.or(wallTime), allDay: z.boolean() })
     .refine(value => value.allDay ? date.safeParse(value.start).success && date.safeParse(value.end).success && value.end >= value.start
