@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Menu, Plus, WifiOff } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -31,6 +31,14 @@ const navigation = [
 ] as const
 const pages = navigation.flatMap(group => [...group.items])
 type Page = typeof pages[number]['id']
+const mobileTabs = [
+  { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+  { id: 'tasks', label: 'Tasks', icon: ClipboardList },
+  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'quizzes', label: 'Quizzes', icon: Brain },
+  { id: 'flashcards', label: 'Cards', icon: Layers },
+] as const
+const mobileLayout = '(max-width: 760px)'
 const filters = ['Today', 'Upcoming', 'Completed'] as const
 
 function activePage(): Page {
@@ -63,7 +71,8 @@ function StudyWorkspace({ active, workspaces, select }: {
   active: Workspace; workspaces: Workspace[]; select: (id: string) => void
 }) {
   const workspaceId = active.id
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches)
+  const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
   const [draft, setDraft] = useState<Draft>()
   const [filter, setFilter] = useState<typeof filters[number]>('Today')
@@ -87,13 +96,21 @@ function StudyWorkspace({ active, workspaces, select }: {
   useEffect(() => {
     const updatePage = () => {
       setPage(activePage())
-      setMenuOpen(false)
+      more.current?.close()
+      if (matchMedia(mobileLayout).matches) window.scrollTo(0, 0)
     }
     const updateOnline = () => setOnline(navigator.onLine)
+    const media = matchMedia(mobileLayout)
+    const updateLayout = () => {
+      if (!media.matches) more.current?.close()
+      setMobile(media.matches)
+    }
+    media.addEventListener('change', updateLayout)
     window.addEventListener('hashchange', updatePage)
     window.addEventListener('online', updateOnline)
     window.addEventListener('offline', updateOnline)
     return () => {
+      media.removeEventListener('change', updateLayout)
       window.removeEventListener('hashchange', updatePage)
       window.removeEventListener('online', updateOnline)
       window.removeEventListener('offline', updateOnline)
@@ -167,31 +184,61 @@ function StudyWorkspace({ active, workspaces, select }: {
     })),
   ]
 
+  const workspaceControls = <WorkspacePicker active={active} workspaces={workspaces} select={id => {
+    select(id)
+    if (id !== active.id) more.current?.close()
+  }} />
+  const sections = (mobile ? navigation.map(group => ({
+    ...group, items: group.items.filter(item => !mobileTabs.some(tab => tab.id === item.id)),
+  })).filter(group => group.items.length) : navigation)
+  const groupedLinks = <nav className="grouped-navigation" aria-label={mobile ? 'More destinations' : 'Main navigation'}>
+    {sections.map(group => <div className="nav-group" key={group.label}>
+      <p>{group.label}</p>
+      {group.items.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
+        onClick={() => more.current?.close()} aria-current={id === page ? 'page' : undefined}>
+        <Icon size={17} />{label}
+      </a>)}
+    </div>)}
+  </nav>
+
   return <>
     <a className="skip" href="#content" onClick={event => {
       event.preventDefault()
       document.getElementById('content')?.focus()
     }}>Skip to content</a>
-    <aside className="sidebar">
+    {mobile ? <>
+      <header className="app-header">
+        <a href="#dashboard" className="brand"><span><Library size={17} /></span>StudyPilot</a>
+        <button className="workspace-shortcut" aria-label={'Switch workspace: ' + active.name} aria-haspopup="dialog"
+          onClick={() => more.current?.showModal()}><span>{active.name}</span><ChevronDown size={15} /></button>
+      </header>
+      <nav className="bottom-nav" aria-label="Main navigation">
+        {mobileTabs.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
+          aria-current={id === page ? 'page' : undefined}><Icon size={19} />{label}</a>)}
+        <button aria-haspopup="dialog" data-current={!mobileTabs.some(tab => tab.id === page) || undefined}
+          onClick={() => more.current?.showModal()}><Ellipsis size={21} />More</button>
+      </nav>
+      <dialog className="more-sheet" ref={more} aria-labelledby="more-heading"
+        onClick={event => { if (event.target === event.currentTarget) more.current?.close() }}>
+        <div className="more-content">
+          <div className="section-title"><h2 id="more-heading">More</h2>
+            <button className="icon-button" aria-label="Close menu" autoFocus onClick={() => more.current?.close()}><X size={20} /></button>
+          </div>
+          {workspaceControls}
+          {groupedLinks}
+          <ThemePicker />
+        </div>
+      </dialog>
+    </> : <aside className="sidebar">
       <div className="sidebar-heading">
-        <a href="#dashboard" onClick={() => setMenuOpen(false)} className="brand"><span><Library size={19} /></span>StudyPilot</a>
-        <button className="icon-button menu-toggle" aria-label="Menu" aria-expanded={menuOpen}
-          aria-controls="sidebar-content" onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>
+        <a href="#dashboard" className="brand"><span><Library size={19} /></span>StudyPilot</a>
       </div>
-      <div id="sidebar-content" className={'sidebar-content' + (menuOpen ? ' is-open' : '')}>
-        <WorkspacePicker active={active} workspaces={workspaces} select={select} />
-        <nav aria-label="Main navigation">
-          {navigation.map(group => <div className="nav-group" key={group.label}>
-            <p>{group.label}</p>
-            {group.items.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
-              onClick={() => setMenuOpen(false)} aria-current={id === page ? 'page' : undefined}>
-              <Icon size={17} />{label}
-            </a>)}
-          </div>)}
-        </nav>
+      <div className="sidebar-content">
+        {workspaceControls}
+        {groupedLinks}
         <div className="sidebar-footer"><ThemePicker /><div><span />{online ? 'Saved on this device' : 'Working offline'}</div></div>
       </div>
-    </aside>
+    </aside>}
 
     <main id="content" tabIndex={-1}>
       <header className="topbar">
