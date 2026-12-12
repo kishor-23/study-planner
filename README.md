@@ -32,7 +32,7 @@ Guest mode is available at `http://localhost:8787` without credentials. To test 
 
 ## Enable accounts on Cloudflare
 
-1. Create the D1 database `studypilot` on the Cloudflare account that owns the existing Worker. In `apps/web/wrangler.accounts.jsonc`, replace the all-zero database ID with the assigned ID. The database ID is configuration, while OAuth and authentication secrets belong in Worker secrets.
+1. Verify that the D1 database `studypilot` configured in `apps/web/wrangler.accounts.jsonc` belongs to the same Cloudflare account as the existing Worker. The database ID is configuration, while OAuth and authentication secrets belong in Worker secrets.
 2. Create a Google OAuth **Web application** client. Set the OAuth audience to Testing and add the initial test users. Register this exact callback for the current Worker:
 
    ```text

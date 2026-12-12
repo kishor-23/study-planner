@@ -9,7 +9,7 @@
   "d1_databases": [{
     "binding": "DB",
     "database_name": "studypilot",
-    "database_id": "00000000-0000-0000-0000-000000000000",
+    "database_id": "fafd6084-f6ad-4d69-91f8-135789d3ed6a",
     "migrations_dir": "worker/migrations"
   }]
 }
