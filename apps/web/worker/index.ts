@@ -16,8 +16,14 @@ interface Bindings {
   BETTER_AUTH_SECRET?: string
 }
 
+const requiredAccountBindings = ['DB', 'APP_ORIGIN', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'BETTER_AUTH_SECRET'] as const
+
+function missingAccountBindings(env: Bindings) {
+  return requiredAccountBindings.filter(name => !env[name])
+}
+
 function configured(env: Bindings) {
-  return !!(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.BETTER_AUTH_SECRET && env.APP_ORIGIN)
+  return missingAccountBindings(env).length === 0
 }
 
 function authentication(env: Bindings) {
@@ -47,7 +53,8 @@ app.use('/api/*', async (context, next) => {
 })
 
 app.get('/api/account', async context => {
-  if (!configured(context.env)) return context.json({ enabled: false, account: null })
+  const missingBindings = missingAccountBindings(context.env)
+  if (missingBindings.length) return context.json({ enabled: false, account: null, missingBindings })
   const session = await authentication(context.env).api.getSession({ headers: context.req.raw.headers })
   return context.json({
     enabled: true,
