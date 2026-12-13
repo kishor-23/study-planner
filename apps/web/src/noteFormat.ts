@@ -6,8 +6,8 @@ export function noteTargets(body: string) {
   return [...new Set(Array.from(body.matchAll(noteLink), match => match[1]))]
 }
 
-export function remapNoteLinks(body: string, prefix: string, noteIds: Set<string>) {
-  return body.replace(noteLink, (link, id: string) => noteIds.has(id) ? '](#note-' + prefix + id + ')' : link)
+export function remapNoteLinks(body: string, noteIds: Map<string, string>) {
+  return body.replace(noteLink, (link, id: string) => noteIds.has(id) ? '](#note-' + noteIds.get(id) + ')' : link)
 }
 
 export function noteMarkdown(note: Note) {

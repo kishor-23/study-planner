@@ -20,7 +20,7 @@ For offline testing, run `npm run build` and `npm run preview`. Load the app onc
 
 ## Accounts and offline storage
 
-Guests can continue using the app in IndexedDB. A signed-in account has its own browser database and syncs study records to Cloudflare D1. Use **Account → Import from this device** to copy guest workspaces and **Export study data** to download a JSON backup. Original files remain available through Study Materials on the device where they were added.
+Guests can continue using the app in IndexedDB. A signed-in account has its own browser database and syncs study records to Cloudflare D1. Guests and signed-in users can use **Account → Backup local** to download selected workspaces and **Import / restore data** to restore selected workspaces from a JSON backup. Original files remain available through Study Materials on the device where they were added.
 
 ## Run the Worker locally
 

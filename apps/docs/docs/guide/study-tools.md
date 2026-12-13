@@ -28,6 +28,6 @@ New entries save link metadata. If you previously uploaded a file, open the item
 
 Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **View** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by subject or tag.
 
-Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or export study data from Account to include your local notes.
+Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or back up a workspace from Account to include your local notes.
 
 Notes save locally in the current browser. If the deployment has configured Google Drive, choose **Connect Drive** to publish and retrieve Markdown snapshots in your own Drive. Google Drive is optional for local use.

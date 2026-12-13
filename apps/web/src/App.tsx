@@ -295,7 +295,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {workspaceControls}
           {groupedLinks}
           <ThemePicker />
-          <AccountControls />
+          <AccountControls workspaceId={workspaceId} />
         </div>
       </dialog>
     </> : <aside className="sidebar">
@@ -307,7 +307,7 @@ function StudyWorkspace({ active, workspaces, select }: {
         {groupedLinks}
         <div className="sidebar-footer">
           <ThemePicker />
-          <AccountControls />
+          <AccountControls workspaceId={workspaceId} />
           <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
         </div>
       </div>

@@ -16,7 +16,7 @@ const question = z.strictObject({
   answer: z.number().int().min(0).max(3),
 })
 const inWorkspace = { id, workspaceId: id, subjectId: optionalId }
-const schemas = {
+export const schemas = {
   workspaces: z.strictObject({ id, name: label, category: z.string().max(80) }),
   subjects: z.strictObject({ id, workspaceId: id, name: label, color: z.string().regex(/^#[\da-fA-F]{6}$/) }),
   materials: z.strictObject({ ...inWorkspace, title: label, text, url: materialUrl.optional(), updatedAt: stamp }),

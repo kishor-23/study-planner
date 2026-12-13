@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Cloud, Download, LogIn, LogOut, RefreshCw, X } from 'lucide-react'
-import { exportStudyData, importGuestWorkspaces, resolveConflict, SessionExpired, sync, type Account } from './cloudSync'
-import { guestDb, openStudyDb, type PendingChange, type Workspace } from './data'
+import { Cloud, Download, LogIn, LogOut, RefreshCw, Upload, X } from 'lucide-react'
+import { resolveConflict, SessionExpired, sync, type Account } from './cloudSync'
+import { guestDb, openStudyDb, type PendingChange } from './data'
+import { backupStudyWorkspaces, readStudyBackup, restoreStudyWorkspaces } from './studyBackup'
+import { downloadText } from './noteFormat'
 import PlannerLoading from './PlannerLoading'
 import { StudyStorage, useStudyDb } from './StudyStorage'
 
@@ -255,7 +257,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
         ? <main className="account-loading">
           <PlannerLoading label={checking ? 'Checking your account…' : status || 'Restoring your study data…'}
             actions={account && <div className="study-toolbar">
-              <button className="button secondary" onClick={() => setRequested(value => value + 1)}><RefreshCw size={16} /> Sync now</button>
+              <button className="button secondary" onClick={() => setRequested(value => value + 1)}><RefreshCw size={16} /> Sync to cloud</button>
               <button className="text-button" onClick={() => void signout()}><LogOut size={16} /> Sign out</button>
             </div>} />
         </main>
@@ -264,13 +266,20 @@ export default function AccountShell({ children }: { children: ReactNode }) {
   </AccountSettings.Provider>
 }
 
-export function AccountControls() {
+export function AccountControls({ workspaceId }: { workspaceId: string }) {
   const settings = useContext(AccountSettings)!
   const { account, status, pending } = settings
   const db = useStudyDb()
   const dialog = useRef<HTMLDialogElement>(null)
-  const workspaces = useLiveQuery(async (): Promise<Workspace[]> => account ? guestDb.workspaces.toArray() : [], [account?.id], [])
-  const [selected, setSelected] = useState<string[]>([])
+  const workspaces = useLiveQuery(() => db.workspaces.toArray(), [db], [])
+  const [backupIds, setBackupIds] = useState<string[]>([workspaceId])
+  const [restoreIds, setRestoreIds] = useState<string[]>([])
+  const [backup, setBackup] = useState<Awaited<ReturnType<typeof readStudyBackup>>>()
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  function selectWorkspace(setter: typeof setBackupIds, id: string, checked: boolean) {
+    setter(previous => checked ? [...previous, id] : previous.filter(value => value !== id))
+  }
   const [working, setWorking] = useState(false)
   const [feedback, setFeedback] = useState('')
   const conflicts = pending.filter(item => item.conflict)
@@ -283,20 +292,25 @@ export function AccountControls() {
     setWorking(true)
     setFeedback('')
     try { await action(); setFeedback(success) }
-    catch { setFeedback('This action could not be completed. Try again.') }
+    catch (error) { setFeedback(error instanceof Error ? error.message : 'This action could not be completed. Try again.') }
     finally { setWorking(false) }
   }
 
   function download() {
     return perform(async () => {
-      const data = await exportStudyData(db)
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'studypilot-study-data.json'
-      link.click()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    }, 'Study data exported.')
+      const data = await backupStudyWorkspaces(db, backupIds)
+      downloadText('studypilot-study-data.json', JSON.stringify(data, null, 2), 'application/json')
+    }, 'Local backup downloaded.')
+  }
+
+  function chooseBackup(file: File) {
+    setBackup(undefined)
+    setRestoreIds([])
+    return perform(async () => {
+      const data = await readStudyBackup(file)
+      setBackup(data)
+      setRestoreIds(data.data.workspaces.map(workspace => String(workspace.id)))
+    }, 'Choose which workspaces to restore.')
   }
 
   return <div className="account-controls">
@@ -312,8 +326,8 @@ export function AccountControls() {
         <p>{account ? account.name : 'You’re studying as a guest.'}</p>
         {account ? <>
           <p className="muted" role="status">{summary}</p>
-          <button className="button secondary" onClick={settings.syncNow}><RefreshCw size={16} /> Sync now</button>
-          {blocked > 0 && <p className="notice">Some records depend on an unsynced item or exceed the sync size limit. Check related records, shorten very large notes, then use Sync now.</p>}
+          <button className="button secondary" onClick={settings.syncNow}><RefreshCw size={16} /> Sync to cloud</button>
+          {blocked > 0 && <p className="notice">Some records depend on an unsynced item or exceed the sync size limit. Check related records, shorten very large notes, then use Sync to cloud.</p>}
           {conflicts.map(item => <details className="sync-conflict" key={item.key}>
             <summary>{item.kind} · {item.id}</summary>
             <ConflictDetails item={item} />
@@ -324,27 +338,40 @@ export function AccountControls() {
                 onClick={() => void perform(() => resolveConflict(db, item.key, true), 'Cloud version applied.')}>Use cloud version</button>
             </div>
           </details>)}
-          {workspaces.length > 0 && <fieldset className="import-workspaces"><legend>Import from this device</legend>
-            <p className="muted">Copies guest workspaces into your account. Original attachments stay on this device.</p>
-            {workspaces.map(workspace => <label key={workspace.id}>
-              <input type="checkbox" checked={selected.includes(workspace.id)} onChange={event => setSelected(previous =>
-                event.target.checked ? [...previous, workspace.id] : previous.filter(id => id !== workspace.id),
-              )} /> {workspace.name}
-            </label>)}
-            <button className="button secondary" disabled={working || !selected.length}
-              onClick={() => void perform(async () => {
-                await importGuestWorkspaces(db, workspaces.filter(workspace => selected.includes(workspace.id)))
-                setSelected([])
-              }, 'Workspaces copied. Changes will sync when online.')}>Import selected</button>
-          </fieldset>}
         </> : <>
           {settings.enabled
             ? <button className="button primary" disabled={settings.busy} onClick={() => void settings.signin()}><LogIn size={16} /> Continue with Google</button>
             : <p className="muted">Google sign-in is unavailable on this deployment.</p>}
           {status && <p className="notice" role="status">{status}</p>}
         </>}
-        <p className="muted">Exports include study records and extracted text. Original files can be downloaded from Study Materials.</p>
-        <button className="button secondary" disabled={working} onClick={() => void download()}><Download size={16} /> Export study data</button>
+        <fieldset className="import-workspaces"><legend>Backup local</legend>
+          <p className="muted">Download selected workspaces as JSON. Download original attachments separately in Study Materials.</p>
+          {workspaces.map(workspace => <label key={workspace.id}>
+            <input type="checkbox" checked={backupIds.includes(workspace.id)} onChange={event => selectWorkspace(setBackupIds, workspace.id, event.target.checked)} /> {workspace.name}
+          </label>)}
+          <button className="button secondary" disabled={working || !backupIds.some(id => workspaces.some(workspace => workspace.id === id))}
+            onClick={() => void download()}><Download size={16} /> Download backup</button>
+        </fieldset>
+        <fieldset className="import-workspaces"><legend>Import / restore data</legend>
+          <p className="muted">Open a StudyPilot JSON backup and choose what to restore as new workspace copies.</p>
+          <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={event => {
+            const file = event.target.files?.[0]
+            if (file) void chooseBackup(file)
+            event.target.value = ''
+          }} />
+          <button className="button secondary" disabled={working} onClick={() => fileInput.current?.click()}><Upload size={16} /> Choose backup file</button>
+          {backup && <>
+            {backup.data.workspaces.map(workspace => <label key={String(workspace.id)}>
+              <input type="checkbox" checked={restoreIds.includes(String(workspace.id))}
+                onChange={event => selectWorkspace(setRestoreIds, String(workspace.id), event.target.checked)} /> {String(workspace.name)}
+            </label>)}
+            <button className="button primary" disabled={working || !restoreIds.length} onClick={() => void perform(async () => {
+              await restoreStudyWorkspaces(db, backup, restoreIds)
+              setBackup(undefined)
+              setRestoreIds([])
+            }, account ? 'Workspaces restored. Study records sync when online.' : 'Workspaces restored on this device.')}>Restore selected</button>
+          </>}
+        </fieldset>
         {account && <button className="text-button" disabled={working} onClick={() => {
           dialog.current?.close()
           void settings.signout()
