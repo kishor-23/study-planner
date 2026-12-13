@@ -1,10 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import type { Note } from './data'
 import { noteTargets } from './noteFormat'
 
 export default function NoteGraph({ notes, selected, open }: { notes: Note[]; selected?: string; open: (id: string) => void }) {
-  const [local, setLocal] = useState(Boolean(selected))
+  const [local, setLocal] = useState(false)
+  const scroll = useRef<HTMLDivElement>(null)
+  const [viewport, setViewport] = useState(300)
+  const hasNotes = notes.length > 0
+
+  useEffect(() => {
+    const element = scroll.current
+    if (!element) return
+    const update = () => setViewport(element.clientWidth)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [hasNotes])
   const [zoom, setZoom] = useState(1)
   const eligible = new Set(notes.map(note => note.id))
   const links = notes.flatMap(note => noteTargets(note.body)
@@ -14,14 +27,18 @@ export default function NoteGraph({ notes, selected, open }: { notes: Note[]; se
     edge.from === selected ? [edge.to] : edge.to === selected ? [edge.from] : [],
   )])
   const matching = local && selected ? notes.filter(note => neighbors.has(note.id)) : notes
-  const visible = matching.slice(0, 36)
-  const width = Math.max(420, Math.min(880, visible.length * 34))
-  const height = Math.max(310, Math.min(720, visible.length * 26))
-  const points = visible.map((note, index) => {
-    const angle = (index / visible.length) * Math.PI * 2 - Math.PI / 2
-    const center = visible.length === 1 || (local && note.id === selected)
-    return { note, x: width / 2 + (center ? 0 : Math.cos(angle) * (width / 2 - 77)),
-      y: height / 2 + (center ? 0 : Math.sin(angle) * (height / 2 - 42)) }
+  const width = Math.max(180, viewport)
+  const columns = Math.min(matching.length || 1, Math.max(1, Math.floor(width / 155)))
+  const rows = Math.ceil(matching.length / columns)
+  const height = Math.max(230, rows * 84 + 36)
+  const points = matching.map((note, index) => {
+    const row = Math.floor(index / columns)
+    const inRow = Math.min(columns, matching.length - row * columns)
+    return {
+      note,
+      x: width / 2 + (index % columns - (inRow - 1) / 2) * (width / columns),
+      y: (row + 0.5) / rows * height,
+    }
   })
   const byId = new Map(points.map(point => [point.note.id, point]))
   const edges = links.flatMap(edge => {
@@ -38,9 +55,9 @@ export default function NoteGraph({ notes, selected, open }: { notes: Note[]; se
         <button className="icon-button" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(value => Math.min(2, value + .25))}><Plus size={18} /></button>
       </div>
     </div>
-    {!matching.length ? <p className="empty">No notes match the current filters.</p> : <>
-      <p className="muted">{matching.length > visible.length ? 'Showing 36 of ' : ''}{matching.length} {matching.length === 1 ? 'note' : 'notes'} · {edges.length} visible {edges.length === 1 ? 'link' : 'links'}</p>
-      <div className="note-graph-scroll">
+    {!matching.length ? <p className="empty">Create a note to start your workspace graph.</p> : <>
+      <p className="muted">{matching.length} {matching.length === 1 ? 'note' : 'notes'} · {edges.length} visible {edges.length === 1 ? 'link' : 'links'}</p>
+      <div className="note-graph-scroll" ref={scroll}>
         <div className="note-graph-canvas" style={{ width: width * zoom, height: height * zoom }}>
           <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
             {edges.map(({ from, to }) => <line key={from.note.id + '/' + to.note.id} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}

@@ -13,7 +13,7 @@ import { useStudyDb } from './StudyStorage'
 const noteTitle = (note: Note) => note.title.trim() || 'Untitled note'
 const markdownPlugins = [remarkGfm]
 
-function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, close, expanded, toggleExpand }: {
+function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, close, expanded, toggleExpand, showGraph }: {
   note: Note
   notes: Note[]
   subjects: Subject[]
@@ -24,6 +24,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   close: () => void
   expanded: boolean
   toggleExpand: () => void
+  showGraph: () => void
 }) {
   const db = useStudyDb()
   const [draft, setDraft] = useState(note)
@@ -136,6 +137,8 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
 
   const header = <div className="note-editor-header">
     {!focused && <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>}
+    {!focused && <button type="button" className="icon-button" aria-label="Open workspace graph" title="Open workspace graph"
+      onClick={showGraph}><Network size={18} aria-hidden="true" /></button>}
     <div className="note-view-switch" role="group" aria-label="Note mode">
       <button type="button" aria-pressed={preview} onClick={() => {
         setPreview(true)
@@ -348,7 +351,7 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
         {driveClientId && <button className="button secondary" disabled={driveBusy} onClick={() => void syncDrive()}>
           {driveConnected ? 'Sync Drive' : 'Connect Drive'}
         </button>}
-        <button className="button secondary" aria-pressed={graph} onClick={() => setGraph(!graph)}><Network size={18} /> Graph</button>
+        <button className="button secondary" aria-pressed={graph} onClick={() => setGraph(!graph)}><Network size={18} /> {graph ? 'Notes list' : 'Graph'}</button>
         <button className="button primary" disabled={creating} onClick={() => void create()}><Plus size={18} /> New note</button>
       </div>
     </div>
@@ -376,9 +379,9 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
           </button>
         </li>)}</ul> : <p className="empty">{notes.length ? 'No matching notes.' : 'Create your first note.'}</p>}
       </aside>
-      {graph ? <NoteGraph notes={matching} selected={activeId} open={open} />
+      {graph ? <NoteGraph notes={notes} selected={activeId} open={open} />
         : active ? <NoteEditor key={active.id} note={active} notes={notes} subjects={subjects} tasks={tasks} materials={materials}
-          open={open} openTask={openTask} expanded={expanded} toggleExpand={() => setExpanded(value => !value)}
+          open={open} openTask={openTask} expanded={expanded} toggleExpand={() => setExpanded(value => !value)} showGraph={() => setGraph(true)}
           close={() => { setActiveId(undefined); setExpanded(false) }} />
         : <div className="panel note-placeholder"><BookOpen size={29} aria-hidden="true" />
           <h2>{notes.length ? 'Open a note' : 'Your study notebook'}</h2>

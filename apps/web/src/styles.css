@@ -705,3 +705,12 @@ body:has(.note-editor[data-focus="true"]) :is(.skip, .sidebar, .app-header, .bot
 .notes-main:has(.note-editor[data-focus="true"]) > :not(.notes-page),
 .notes-page:has(.note-editor[data-focus="true"]) > :not(.notes-layout),
 .notes-layout:has(.note-editor[data-focus="true"]) > .notes-list { visibility: hidden; }
+
+.notes-layout[data-graph="true"] { grid-template-columns: minmax(0, 1fr); }
+.notes-layout[data-graph="true"] > .notes-list { display: none; }
+.note-graph .section-title { flex-wrap: wrap; }
+.note-graph-scroll { max-height: min(58dvh, 600px); }
+.note-node { width: min(140px, 90%); }
+@media (max-width: 760px) {
+  .note-node { min-height: 44px; }
+}
