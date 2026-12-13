@@ -25,7 +25,7 @@ export default {
       logo: { alt: '', src: 'img/studypilot.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Documentation', position: 'left' },
-        { href: 'https://study-planner.kishorkishor2003.workers.dev/', label: 'Open StudyPilot', position: 'right' },
+        { href: 'https://study-planner.itskishor.workers.dev/', label: 'Open StudyPilot', position: 'right' },
         { href: 'https://github.com/kishor-23/study-planner', label: 'GitHub', position: 'right' },
       ],
     },

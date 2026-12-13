@@ -40,7 +40,7 @@ Guest mode is available at `http://localhost:8787` without credentials. To test 
 2. Create a Google OAuth **Web application** client. Set the OAuth audience to Testing and add the initial test users. Register this exact callback for the current Worker:
 
    ```text
-   https://study-planner.kishorkishor2003.workers.dev/api/auth/callback/google
+   https://study-planner.itskishor.workers.dev/api/auth/callback/google
    ```
 
 3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to the `study-planner` Worker. Keep the Better Auth secret stable so existing sessions can be verified. If all three entries are supplied through Workers Builds, the deploy command uploads them as encrypted runtime bindings. Rotate the values in the same place you configured them.
