@@ -26,7 +26,7 @@ New entries save link metadata. If you previously uploaded a file, open the item
 
 ## Write and link notes
 
-Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **Preview** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by subject or tag.
+Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **View** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by subject or tag.
 
 Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or export study data from Account to include your local notes.
 

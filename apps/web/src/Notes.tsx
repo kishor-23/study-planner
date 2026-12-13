@@ -90,9 +90,41 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   const linkedMaterials = materials.filter(item => draft.materialIds?.includes(item.id))
   const linkOptions = notes.filter(other => other.id !== note.id && noteTitle(other).toLowerCase().includes(linkSearch.toLowerCase()))
 
+  const header = <div className="note-editor-header">
+    <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>
+    <div className="note-view-switch" role="group" aria-label="Note mode">
+      <button type="button" aria-pressed={preview} onClick={() => {
+        setPreview(true)
+        setPicker(false)
+        setConfirm(false)
+      }}>View</button>
+      <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
+    </div>
+  </div>
+
+  if (preview) return <article className="panel note-editor note-reader">
+    {header}
+    <header className="note-reader-title">
+      <h2>{noteTitle(draft)}</h2>
+      <p className="muted">{subjects.find(subject => subject.id === draft.subjectId)?.name ?? 'General'} · {shortDate(draft.updatedAt)}</p>
+      {!!draft.tags.length && <ul className="note-tags">{draft.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
+    </header>
+    <div className="note-markdown">
+      <Markdown remarkPlugins={markdownPlugins} skipHtml components={{ img: ({ alt }) => <span>{alt || 'Image'}</span>, a: ({ href, children }) => {
+        if (href?.startsWith('#note-')) {
+          const target = notes.find(other => other.id === href.slice(6))
+          return target
+            ? <button className="note-inline-link" onClick={() => open(target.id)}>{noteTitle(target)}</button>
+            : <span className="muted">{children} (unavailable)</span>
+        }
+        return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>
+      } }}>{draft.body || 'This note is empty.'}</Markdown>
+    </div>
+  </article>
+
   return <article className="panel note-editor">
-    <div className="note-editor-header">
-      <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>
+    {header}
+    <div className="note-tools note-save-row">
       <span className="muted" role="status">{saveStatus === 'saved' ? 'Saved on this device' : saveStatus === 'saving' ? 'Saving…' : 'Could not save changes'}</span>
       {saveStatus === 'error' && <button className="text-button" onClick={() => save(draft)}>Retry save</button>}
       <button className="icon-button" aria-label="Pin note" aria-pressed={draft.pinned} onClick={() => save({ pinned: !draft.pinned })}><Pin size={18} /></button>
@@ -114,14 +146,13 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
     {!!draft.tags.length && <div className="note-tags">{draft.tags.map(tag => <button key={tag} className="secondary"
       aria-label={'Remove tag ' + tag} onClick={() => save({ tags: draft.tags.filter(item => item !== tag) })}>{tag} ×</button>)}</div>}
     <div className="note-tools note-format" role="group" aria-label="Note formatting">
-      <button className="text-button" disabled={preview} onClick={() => format('**', '**')}><b>Bold</b></button>
-      <button className="text-button" disabled={preview} onClick={() => format('*', '*')}><i>Italic</i></button>
-      <button className="text-button" disabled={preview} onClick={() => format('## ')}>Heading</button>
-      <button className="text-button" disabled={preview} onClick={() => format('- ')}>List</button>
-      <button className="text-button" disabled={preview} onClick={() => format('- [ ] ')}>Checklist</button>
-      <button className="text-button" disabled={preview} onClick={() => format('`', '`')}>Code</button>
+      <button className="text-button" onClick={() => format('**', '**')}><b>Bold</b></button>
+      <button className="text-button" onClick={() => format('*', '*')}><i>Italic</i></button>
+      <button className="text-button" onClick={() => format('## ')}>Heading</button>
+      <button className="text-button" onClick={() => format('- ')}>List</button>
+      <button className="text-button" onClick={() => format('- [ ] ')}>Checklist</button>
+      <button className="text-button" onClick={() => format('`', '`')}>Code</button>
       <button className="text-button" aria-expanded={picker} onClick={() => { setPicker(!picker); setLinkSearch('') }}>Link note</button>
-      <button className="button secondary" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Edit Markdown' : 'Preview'}</button>
     </div>
     {picker && <section className="note-link-picker" aria-label="Choose a linked note">
       <input autoFocus aria-label="Find a note to link" placeholder="Find a note to link" value={linkSearch} onChange={event => setLinkSearch(event.target.value)} />
@@ -129,17 +160,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
         <button className="item-main" onClick={() => insertNoteLink(target)}>{noteTitle(target)}</button>
       </li>)}</ul> : <p className="empty">No matching notes.</p>}
     </section>}
-    {preview ? <div className="note-markdown">
-      <Markdown remarkPlugins={markdownPlugins} skipHtml components={{ img: ({ alt }) => <span>{alt || 'Image'}</span>, a: ({ href, children }) => {
-        if (href?.startsWith('#note-')) {
-          const target = notes.find(other => other.id === href.slice(6))
-          return target
-            ? <button className="note-inline-link" onClick={() => open(target.id)}>{noteTitle(target)}</button>
-            : <span className="muted">{children} (unavailable)</span>
-        }
-        return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>
-      } }}>{draft.body || 'Start writing to preview this note.'}</Markdown>
-    </div> : <textarea ref={textArea} className="note-body" aria-label="Note body" rows={13} maxLength={200_000} value={draft.body}
+    <textarea ref={textArea} className="note-body" aria-label="Note body" rows={13} maxLength={200_000} value={draft.body}
       placeholder="Write a thought, checklist, or study guide…"
       onChange={event => {
         const body = event.target.value
@@ -148,7 +169,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
           setLinkSearch('')
           setPicker(true)
         }
-      }} />}
+      }} />
     <div className="note-tools">
       <button className="text-button" aria-expanded={connections} onClick={() => setConnections(!connections)}>Outline & links</button>
       <button className="text-button" onClick={() => downloadText(noteTitle(draft).replace(/[^\p{L}\p{N} _-]/gu, '') + '.md', noteMarkdown(draft), 'text/markdown;charset=utf-8')}>
