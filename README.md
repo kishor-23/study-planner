@@ -28,7 +28,7 @@ From `apps/web`, build the app and create the local database.
 
 ```sh
 npm run build
-npx wrangler d1 migrations apply studypilot --local --config wrangler.accounts.jsonc
+npx wrangler d1 migrations apply DB --local --config wrangler.accounts.jsonc
 npm run dev:worker
 ```
 
@@ -36,15 +36,15 @@ Guest mode is available at `http://localhost:8787` without credentials. To test 
 
 ## Enable accounts on Cloudflare
 
-1. Verify that the D1 database `studypilot` configured in `apps/web/wrangler.accounts.jsonc` belongs to the same Cloudflare account as the existing Worker. The database ID is configuration, while OAuth and authentication secrets belong in Worker secrets.
-2. Create a Google OAuth **Web application** client. Set the OAuth audience to Testing and add the initial test users. Register this exact callback for the current Worker:
+1. In `apps/web/wrangler.accounts.jsonc`, set the name of your Worker, set `APP_ORIGIN` to your deployment origin without a trailing slash, and configure the `DB` binding with the name and ID of your D1 database. Use a database in the same Cloudflare account as your Worker.
+2. Create a Google OAuth **Web application** client. Set the OAuth audience to Testing and add the initial test users. Register the following callback using your own Worker name and Cloudflare subdomain:
 
    ```text
-   https://study-planner.itskishor.workers.dev/api/auth/callback/google
+   https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/api/auth/callback/google
    ```
 
-3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to the `study-planner` Worker. Keep the Better Auth secret stable so existing sessions can be verified. If all three entries are supplied through Workers Builds, the deploy command uploads them as encrypted runtime bindings. Rotate the values in the same place you configured them.
-4. From `apps/web`, run `npm run check:worker` and apply the migration once with `npx wrangler d1 migrations apply studypilot --remote --config wrangler.accounts.jsonc`.
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_SECRET` to your Worker. Keep the Better Auth secret stable so existing sessions can be verified. If all three entries are supplied through Workers Builds, the deploy command uploads them as encrypted runtime bindings. Rotate the values in the same place you configured them.
+4. From `apps/web`, run `npm run check:worker` and apply the migration once with `npx wrangler d1 migrations apply DB --remote --config wrangler.accounts.jsonc`.
 5. In Workers Builds, keep the root at `apps/web`, set the build command to `npm run check:worker && npm run build`, and set the deployment command to `npm run deploy:accounts`. This uses the single Worker for both assets and `/api/*`. The older static-assets deployment command should be replaced when the D1 binding is ready.
 6. Test first-time sign-in and restore on a second device with Google test users. Check Worker CPU and D1 rows read and written during a representative sync before moving the OAuth audience to production.
 
