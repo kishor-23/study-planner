@@ -352,11 +352,14 @@ function StudyWorkspace({ active, workspaces, select }: {
             </button>
           })}
         </div>
-        {featured && <section className="panel today-feature">
-          <span className="today-icon"><CalendarDays size={22} /></span>
-          <div><div className="event-kicker"><span className="muted">{nextExam ? 'Next exam' : 'Next event'}</span>
-            <span className="event-countdown">{countdown(featured)}</span></div><h2>{featured.title}</h2>
-            <span className="muted">{shortDate(featured.start, { dateStyle: 'medium', ...(featured.allDay ? {} : { timeStyle: 'short' }) })}</span></div>
+        {featured && <section className="panel today-feature featured-event">
+          <span className="today-icon"><CalendarDays size={22} aria-hidden="true" /></span>
+          <div className="featured-event-details">
+            <p className="muted">{nextExam ? 'Next exam' : 'Next event'}</p>
+            <h2>{featured.title}</h2>
+            <span className="muted">{shortDate(featured.start, { dateStyle: 'medium', ...(featured.allDay ? {} : { timeStyle: 'short' }) })}</span>
+          </div>
+          <span className="event-countdown">{countdown(featured)}</span>
           <a className="text-button" href="#calendar" onClick={() => setSelectedDay(featured.start.slice(0, 10))}>View calendar <ArrowRight size={16} /></a>
         </section>}
         <section className="today-feature today-focus">

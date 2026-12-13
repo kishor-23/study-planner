@@ -522,9 +522,28 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .planner-slow h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
 .planner-slow p { margin-top: 8px; }
 .planner-slow .button { border-radius: 999px; min-width: 100px; }
-.event-kicker { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .event-countdown {
   display: inline-flex; align-items: center; justify-self: start; padding: 4px 8px; border-radius: 999px;
   color: var(--accent); background: var(--accent-soft); font-size: .73rem; font-weight: 750; white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) { .planner-skeleton span { animation: none; } }
+
+.featured-event {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon details calendar" "icon details countdown";
+  row-gap: 4px;
+}
+.featured-event > .today-icon { grid-area: icon; }
+.featured-event-details { grid-area: details; }
+.featured-event > .event-countdown {
+  grid-area: countdown; place-self: end; min-height: 34px; padding: 6px 13px;
+  background: var(--primary); color: white; font-size: .94rem; font-variant-numeric: tabular-nums;
+}
+.featured-event > .text-button { grid-area: calendar; justify-self: end; }
+@media (max-width: 540px) {
+  .featured-event {
+    grid-template-areas: "icon details details" "calendar calendar countdown";
+    row-gap: 8px;
+  }
+  .featured-event > .text-button { justify-self: start; padding-inline-start: 0; }
+}
