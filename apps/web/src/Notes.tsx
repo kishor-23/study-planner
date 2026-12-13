@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowLeft, BookOpen, Download, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
+import { ArrowLeft, BookOpen, Download, Scan, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
 import { shortDate, type Material, type Note, type Subject, type Task } from './data'
 import { downloadText, noteMarkdown, noteTargets } from './noteFormat'
 import NoteGraph from './NoteGraph'
@@ -35,6 +35,47 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   const [confirm, setConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const editVersion = useRef(0)
+  const [focused, setFocused] = useState(false)
+  const article = useRef<HTMLElement>(null)
+  const nativeFullscreen = useRef(false)
+
+  useEffect(() => {
+    if (!focused) return
+    const element = article.current
+    function onFullscreenChange() {
+      if (document.fullscreenElement === element) nativeFullscreen.current = true
+      else if (nativeFullscreen.current) {
+        nativeFullscreen.current = false
+        setFocused(false)
+      }
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.fullscreenElement) {
+        event.preventDefault()
+        setFocused(false)
+      }
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    document.addEventListener('keydown', onKey)
+    onFullscreenChange()
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+      document.removeEventListener('keydown', onKey)
+      nativeFullscreen.current = false
+      if (element && document.fullscreenElement === element) void document.exitFullscreen().catch(() => {})
+    }
+  }, [focused])
+
+  function toggleFocus() {
+    if (focused) {
+      setFocused(false)
+      return
+    }
+    setFocused(true)
+    // The viewport layout also works when the browser declines native fullscreen.
+    void article.current?.requestFullscreen?.().catch(() => {})
+  }
+
   const tagInput = useRef<HTMLInputElement>(null)
   const textArea = useRef<HTMLTextAreaElement>(null)
 
@@ -94,7 +135,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   const linkOptions = notes.filter(other => other.id !== note.id && noteTitle(other).toLowerCase().includes(linkSearch.toLowerCase()))
 
   const header = <div className="note-editor-header">
-    <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>
+    {!focused && <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>}
     <div className="note-view-switch" role="group" aria-label="Note mode">
       <button type="button" aria-pressed={preview} onClick={() => {
         setPreview(true)
@@ -103,13 +144,16 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
       }}>View</button>
       <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
     </div>
-    <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
+    {!focused && <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
       {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
       {expanded ? 'Restore layout' : 'Expand note'}
+    </button>}
+    <button type="button" className="button secondary" onClick={toggleFocus}><Scan size={16} aria-hidden="true" />
+      {focused ? 'Exit focus' : 'Focus view'}
     </button>
   </div>
 
-  if (preview) return <article className="panel note-editor note-reader">
+  if (preview) return <article ref={article} className="panel note-editor note-reader" data-focus={focused}>
     {header}
     <header className="note-reader-title">
       <h2>{noteTitle(draft)}</h2>
@@ -129,7 +173,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
     </NoteReadingLayout>
   </article>
 
-  return <article className="panel note-editor">
+  return <article ref={article} className="panel note-editor" data-focus={focused}>
     {header}
     <div className="note-tools note-save-row">
       <span className="muted" role="status">{saveStatus === 'saved' ? 'Saved on this device' : saveStatus === 'saving' ? 'Saving…' : 'Could not save changes'}</span>

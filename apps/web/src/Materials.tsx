@@ -47,8 +47,8 @@ function MaterialLink({ url, title }: { url: string; title: string }) {
           {video ? 'Play on YouTube' : 'Preview Drive file'}
         </button>}
     </div>}
-    <a className="text-button material-link" href={url} target="_blank" rel="noopener noreferrer">
-      <ExternalLink size={16} aria-hidden="true" />{video ? 'Open in YouTube' : drive ? 'Open in Drive' : source.hostname}
+    <a className="text-button material-link" href={url} title={url} target="_blank" rel="noopener noreferrer">
+      <ExternalLink size={16} aria-hidden="true" /><span>{video ? 'Open in YouTube' : drive ? 'Open in Drive' : source.hostname}</span>
     </a>
   </>
 }

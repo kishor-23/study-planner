@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, Play, Plus, WifiOff, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -96,6 +96,17 @@ function StudyWorkspace({ active, workspaces, select }: {
       .catch(error => console.error('Could not refresh MCA sample data', error))
   }, [db, workspaceId])
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('studypilot-sidebar') === 'collapsed' }
+    catch { return false }
+  })
+
+  function toggleSidebar() {
+    const next = !sidebarCollapsed
+    setSidebarCollapsed(next)
+    try { localStorage.setItem('studypilot-sidebar', next ? 'collapsed' : 'expanded') }
+    catch { /* The sidebar still changes for this session. */ }
+  }
   const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
   const [selectedDay, setSelectedDay] = useState(dateKey)
@@ -254,13 +265,14 @@ function StudyWorkspace({ active, workspaces, select }: {
     {sections.map(group => <div className="nav-group" key={group.label}>
       <p>{group.label}</p>
       {group.items.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
-        onClick={() => more.current?.close()} aria-current={id === page ? 'page' : undefined}>
-        <Icon size={17} />{label}
+        onClick={() => more.current?.close()} aria-current={id === page ? 'page' : undefined}
+        aria-label={!mobile && sidebarCollapsed ? label : undefined} data-label={label}>
+        <Icon size={17} aria-hidden="true" /><span>{label}</span>
       </a>)}
     </div>)}
   </nav>
 
-  const brand = <a href="#dashboard" className="brand">
+  const brand = <a href="#dashboard" className="brand" aria-label="StudyPilot home">
     <img src="/brand-mark.svg" width="34" height="34" alt="" />
     <span>Study<span className="brand-pilot">Pilot</span></span>
   </a>
@@ -298,18 +310,23 @@ function StudyWorkspace({ active, workspaces, select }: {
           <AccountControls workspaceId={workspaceId} />
         </div>
       </dialog>
-    </> : <aside className="sidebar">
+    </> : <aside className="sidebar" data-collapsed={sidebarCollapsed}>
       <div className="sidebar-heading">
         {brand}
+        <button type="button" className="icon-button sidebar-toggle" aria-expanded={!sidebarCollapsed}
+          aria-controls="desktop-sidebar-content" title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggleSidebar}>
+          {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+        </button>
       </div>
-      <div className="sidebar-content">
-        {workspaceControls}
+      <div className="sidebar-content" id="desktop-sidebar-content">
+        {!sidebarCollapsed && workspaceControls}
         {groupedLinks}
-        <div className="sidebar-footer">
+        {!sidebarCollapsed && <div className="sidebar-footer">
           <ThemePicker />
           <AccountControls workspaceId={workspaceId} />
           <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
-        </div>
+        </div>}
       </div>
     </aside>}
 
