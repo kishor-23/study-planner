@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowLeft, BookOpen, Download, Network, Pin, Plus, Search } from 'lucide-react'
+import { ArrowLeft, BookOpen, Download, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
 import { shortDate, type Material, type Note, type Subject, type Task } from './data'
 import { downloadText, noteMarkdown, noteTargets } from './noteFormat'
 import NoteGraph from './NoteGraph'
@@ -13,7 +13,7 @@ import { useStudyDb } from './StudyStorage'
 const noteTitle = (note: Note) => note.title.trim() || 'Untitled note'
 const markdownPlugins = [remarkGfm]
 
-function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, close }: {
+function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, close, expanded, toggleExpand }: {
   note: Note
   notes: Note[]
   subjects: Subject[]
@@ -22,6 +22,8 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   open: (id: string) => void
   openTask: (task: Task) => void
   close: () => void
+  expanded: boolean
+  toggleExpand: () => void
 }) {
   const db = useStudyDb()
   const [draft, setDraft] = useState(note)
@@ -101,6 +103,10 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
       }}>View</button>
       <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
     </div>
+    <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
+      {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+      {expanded ? 'Restore layout' : 'Expand note'}
+    </button>
   </div>
 
   if (preview) return <article className="panel note-editor note-reader">
@@ -227,6 +233,7 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
   const materials = useLiveQuery(() => db.materials.where('workspaceId').equals(workspaceId).toArray(), [db, workspaceId], [])
   const [activeId, setActiveId] = useState<string>()
   const [graph, setGraph] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState('')
   const [tag, setTag] = useState('')
@@ -303,7 +310,7 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
     </div>
     {driveStatus && <p className="notice" role="status">{driveStatus}</p>}
     {notice && <p className="notice" role="alert">{notice}</p>}
-    <div className="notes-layout" data-graph={graph}>
+    <div className="notes-layout" data-graph={graph} data-expanded={Boolean(active && !graph && expanded)}>
       <aside className="notes-list" aria-label="Notes list">
         <div className="note-filters">
           <label className="search"><Search size={17} aria-hidden="true" />
@@ -327,7 +334,8 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
       </aside>
       {graph ? <NoteGraph notes={matching} selected={activeId} open={open} />
         : active ? <NoteEditor key={active.id} note={active} notes={notes} subjects={subjects} tasks={tasks} materials={materials}
-          open={open} openTask={openTask} close={() => setActiveId(undefined)} />
+          open={open} openTask={openTask} expanded={expanded} toggleExpand={() => setExpanded(value => !value)}
+          close={() => { setActiveId(undefined); setExpanded(false) }} />
         : <div className="panel note-placeholder"><BookOpen size={29} aria-hidden="true" />
           <h2>{notes.length ? 'Open a note' : 'Your study notebook'}</h2>
           <p className="muted">{notes.length ? 'Choose a note from the list.' : 'Collect ideas, study checklists, and linked concepts.'}</p>

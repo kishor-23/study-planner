@@ -636,3 +636,11 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 760px) {
   .note-outline-toggle, .note-outline li button { min-height: 44px; }
 }
+
+.note-expand { display: none; }
+@media (min-width: 761px) {
+  .note-expand { display: inline-flex; }
+  .notes-layout[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
+  .notes-layout[data-expanded="true"] > .notes-list { display: none; }
+  .notes-layout[data-expanded="true"] .note-reader .note-markdown { max-width: none; }
+}
