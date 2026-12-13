@@ -161,6 +161,26 @@ export function write<T>(db: StudyDb, tables: Kind[], action: () => Promise<T>):
   })
 }
 
+export function deleteWorkspace(db: StudyDb, id: string) {
+  return write(db, [...kinds], async () => {
+    const next = await db.workspaces.where('id').notEqual(id).first()
+    if (!next) return undefined
+
+    const deckIds = await db.decks.where('workspaceId').equals(id).primaryKeys()
+    const quizIds = await db.quizzes.where('workspaceId').equals(id).primaryKeys()
+    if (deckIds.length) await db.flashcards.where('deckId').anyOf(deckIds).delete()
+    if (quizIds.length) await db.attempts.where('quizId').anyOf(quizIds).delete()
+    await db.decks.where('workspaceId').equals(id).delete()
+    await db.quizzes.where('workspaceId').equals(id).delete()
+    await db.materials.where('workspaceId').equals(id).delete()
+    await db.tasks.where('workspaceId').equals(id).delete()
+    await db.events.where('workspaceId').equals(id).delete()
+    await db.subjects.where('workspaceId').equals(id).delete()
+    await db.workspaces.delete(id)
+    return next.id
+  })
+}
+
 export const colors = ['#7055db', '#14816b', '#bc5b26', '#3269ba', '#c33b79']
 
 export function dateKey(date = new Date()) {

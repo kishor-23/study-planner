@@ -77,8 +77,34 @@ function statement(database: D1Database, owner: string, mutation: Mutation) {
     owner, mutationId, owner, kind, id, base, ...argumentsForChecks)
 }
 
+function workspaceDependents(database: D1Database, owner: string, mutation: Mutation) {
+  // D1 runs these updates and the parent deletion in the same batch.
+  const guard = `AND EXISTS (SELECT 1 FROM sync_records
+    WHERE owner = ? AND kind = 'workspaces' AND id = ? AND revision = ? AND value IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM sync_receipts WHERE owner = ? AND mutation_id = ?)`
+  const parameters = [owner, mutation.id, mutation.base, owner, mutation.mutationId]
+  const tombstone = `UPDATE sync_records SET value = NULL, revision = revision + 1,
+    mutation_id = 'cascade:' || lower(hex(randomblob(16)))
+    WHERE owner = ? AND value IS NOT NULL`
+
+  const nested = database.prepare(`${tombstone} AND (
+    (kind = 'flashcards' AND json_extract(value, '$.deckId') IN
+      (SELECT id FROM sync_records WHERE owner = ? AND kind = 'decks'
+        AND json_extract(value, '$.workspaceId') = ?))
+    OR (kind = 'attempts' AND json_extract(value, '$.quizId') IN
+      (SELECT id FROM sync_records WHERE owner = ? AND kind = 'quizzes'
+        AND json_extract(value, '$.workspaceId') = ?))
+    ) ${guard}`).bind(owner, owner, mutation.id, owner, mutation.id, ...parameters)
+  const direct = database.prepare(`${tombstone} AND kind IN ('subjects', 'materials', 'tasks', 'events', 'quizzes', 'decks')
+    AND json_extract(value, '$.workspaceId') = ? ${guard}`).bind(owner, mutation.id, ...parameters)
+  return [nested, direct]
+}
+
 export async function push(database: D1Database, owner: string, mutations: Mutation[]): Promise<PushResult[]> {
-  const writes = mutations.map(mutation => statement(database, owner, mutation))
+  const writes = mutations.flatMap(mutation => [
+    ...(mutation.kind === 'workspaces' && mutation.value === null ? workspaceDependents(database, owner, mutation) : []),
+    statement(database, owner, mutation),
+  ])
   const receiptIds = mutations.map(mutation => mutation.mutationId)
   const lookup = database.prepare(
     'SELECT mutation_id, revision FROM sync_receipts WHERE owner = ? AND mutation_id IN (' + receiptIds.map(() => '?').join(',') + ')',
