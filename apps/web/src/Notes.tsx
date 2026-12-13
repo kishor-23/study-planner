@@ -6,6 +6,7 @@ import { ArrowLeft, BookOpen, Download, Network, Pin, Plus, Search } from 'lucid
 import { shortDate, type Material, type Note, type Subject, type Task } from './data'
 import { downloadText, noteMarkdown, noteTargets } from './noteFormat'
 import NoteGraph from './NoteGraph'
+import NoteReadingLayout from './NoteReadingLayout'
 import { connectNotesDrive, driveClientId, syncNotesDrive } from './noteDrive'
 import { useStudyDb } from './StudyStorage'
 
@@ -109,7 +110,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
       <p className="muted">{subjects.find(subject => subject.id === draft.subjectId)?.name ?? 'General'} · {shortDate(draft.updatedAt)}</p>
       {!!draft.tags.length && <ul className="note-tags">{draft.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
     </header>
-    <div className="note-markdown">
+    <NoteReadingLayout>
       <Markdown remarkPlugins={markdownPlugins} skipHtml components={{ img: ({ alt }) => <span>{alt || 'Image'}</span>, a: ({ href, children }) => {
         if (href?.startsWith('#note-')) {
           const target = notes.find(other => other.id === href.slice(6))
@@ -119,7 +120,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
         }
         return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>
       } }}>{draft.body || 'This note is empty.'}</Markdown>
-    </div>
+    </NoteReadingLayout>
   </article>
 
   return <article className="panel note-editor">
