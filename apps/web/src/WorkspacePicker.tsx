@@ -1,5 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { useCallback, useId, useRef, useState, type FormEvent } from 'react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { Check, ChevronsUpDown, Plus } from 'lucide-react'
 import { deleteWorkspace, write, type Workspace } from './data'
 import { useStudyDb } from './StudyStorage'
 
@@ -10,6 +11,12 @@ export default function WorkspacePicker({ workspaces, active, select }: {
 }) {
   const db = useStudyDb()
   const dialog = useRef<HTMLDialogElement>(null)
+  const labelId = useId()
+  const valueId = useId()
+  const [menuContainer, setMenuContainer] = useState<HTMLDialogElement | null>(null)
+  const setPicker = useCallback((node: HTMLDivElement | null) => {
+    if (node) setMenuContainer(node.closest('dialog'))
+  }, [])
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
   const [editing, setEditing] = useState(false)
@@ -62,14 +69,28 @@ export default function WorkspacePicker({ workspaces, active, select }: {
     }
   }
 
-  return <div className="workspace-picker">
-    <label>Workspace
-      <select aria-label="Workspace" value={active.id} onChange={event => select(event.target.value)}>
-        {workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
-      </select>
-    </label>
-    <button className="icon-button" aria-label="New workspace" onClick={() => open(false)}><Plus size={18} /></button>
-    <button className="text-button" aria-label="Edit workspace" onClick={() => open(true)}>Edit</button>
+  return <div className="workspace-picker" ref={setPicker}>
+    <span id={labelId} className="workspace-label">Workspace</span>
+    <div className="workspace-picker-row">
+      <DropdownMenu.Root modal={false}>
+        <DropdownMenu.Trigger className="button secondary workspace-trigger" aria-labelledby={labelId + ' ' + valueId}>
+          <span id={valueId} title={active.name}>{active.name}</span>
+          <ChevronsUpDown size={16} aria-hidden="true" />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal container={menuContainer}>
+          <DropdownMenu.Content className="workspace-menu" align="start" sideOffset={5} collisionPadding={10}>
+            <DropdownMenu.RadioGroup value={active.id} onValueChange={select}>
+              {workspaces.map(workspace => <DropdownMenu.RadioItem className="workspace-menu-item" key={workspace.id} value={workspace.id}>
+                <span>{workspace.name}</span>
+                <DropdownMenu.ItemIndicator><Check size={16} aria-hidden="true" /></DropdownMenu.ItemIndicator>
+              </DropdownMenu.RadioItem>)}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      <button type="button" className="icon-button workspace-action" aria-label="New workspace" onClick={() => open(false)}><Plus size={18} /></button>
+      <button type="button" className="text-button workspace-action" aria-label="Edit workspace" onClick={() => open(true)}>Edit</button>
+    </div>
     <dialog ref={dialog} aria-labelledby="workspace-heading" onCancel={event => { if (busy) event.preventDefault() }}>
       {confirmDelete ? <div className="workspace-delete">
         <h2 id="workspace-heading">Delete {active.name}?</h2>
