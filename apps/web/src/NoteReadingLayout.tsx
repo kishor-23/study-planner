@@ -4,6 +4,7 @@ import { ChevronDown, List } from 'lucide-react'
 const wideLayout = '(min-width: 1100px)'
 
 export default function NoteReadingLayout({ children }: { children: ReactNode }) {
+  const reader = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const listId = useId()
   const [open, setOpen] = useState(() => matchMedia(wideLayout).matches)
@@ -28,7 +29,11 @@ export default function NoteReadingLayout({ children }: { children: ReactNode })
     function update() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        setActive(elements.filter(heading => heading.getBoundingClientRect().top <= 110).at(-1) ?? elements[0])
+        const pane = reader.current
+        const readingTop = pane && getComputedStyle(pane).overflowY === 'auto'
+          ? pane.getBoundingClientRect().top + 76
+          : 110
+        setActive(elements.filter(heading => heading.getBoundingClientRect().top <= readingTop).at(-1) ?? elements[0])
       })
     }
     update()
@@ -44,7 +49,10 @@ export default function NoteReadingLayout({ children }: { children: ReactNode })
   function jump(heading: HTMLHeadingElement) {
     if (!matchMedia(wideLayout).matches) setOpen(false)
     requestAnimationFrame(() => {
-      heading.scrollIntoView({ block: 'start' })
+      const pane = reader.current
+      if (pane && getComputedStyle(pane).overflowY === 'auto') {
+        pane.scrollTo({ top: pane.scrollTop + heading.getBoundingClientRect().top - pane.getBoundingClientRect().top - 68 })
+      } else heading.scrollIntoView({ block: 'start' })
       heading.focus({ preventScroll: true })
       setActive(heading)
     })
@@ -52,7 +60,7 @@ export default function NoteReadingLayout({ children }: { children: ReactNode })
 
   const highestLevel = headings.length ? Math.min(...headings.map(heading => Number(heading.tagName.slice(1)))) : 1
 
-  return <div className="note-reader-layout" data-outline={Boolean(headings.length && open)}>
+  return <div className="note-reader-layout" ref={reader} data-outline={Boolean(headings.length && open)}>
     {!!headings.length && <nav className="note-outline" aria-label="Document outline">
       <button type="button" className="text-button note-outline-toggle" aria-controls={listId} aria-expanded={open}
         onClick={() => setOpen(!open)}><List size={17} aria-hidden="true" /> Outline <ChevronDown size={15} aria-hidden="true" /></button>

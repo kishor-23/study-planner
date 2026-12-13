@@ -313,7 +313,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       </div>
     </aside>}
 
-    <main id="content" tabIndex={-1}>
+    <main id="content" className={page === 'notes' ? 'notes-main' : undefined} tabIndex={-1}>
       <header className="topbar">
         <span className="current-section">{pages.find(item => item.id === page)?.label}</span>
         {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">

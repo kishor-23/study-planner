@@ -644,3 +644,18 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .notes-layout[data-expanded="true"] > .notes-list { display: none; }
   .notes-layout[data-expanded="true"] .note-reader .note-markdown { max-width: none; }
 }
+
+@media (min-width: 761px) and (min-height: 480px) {
+  .notes-main { height: 100dvh; display: flex; flex-direction: column; padding-bottom: 18px; overflow: hidden; }
+  .notes-main > :not(.notes-page) { flex-shrink: 0; }
+  .notes-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .notes-page > :not(.notes-layout) { flex-shrink: 0; }
+  .notes-layout { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .notes-layout > :is(.notes-list, .note-editor, .note-graph) { min-height: 0; overflow: auto; }
+  .notes-list, .notes-layout > .note-editor { align-content: start; }
+  .notes-layout > .note-reader { grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+  .note-reader-layout { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .note-reader-layout .note-markdown { overflow: visible; padding-inline-end: 10px; }
+  .note-reader-layout .note-markdown table { display: block; max-width: 100%; overflow-x: auto; }
+  .note-reader-layout .note-outline ul { max-height: min(40dvh, 330px); }
+}
