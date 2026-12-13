@@ -1,8 +1,7 @@
+import Dexie from 'dexie'
 import { createEmptyCard } from 'ts-fsrs'
 import { colors, write, sampleWorkspaceId, type StudyDb, type StudyEvent, type Subject } from '../data'
-import databaseNotes from './database-technology.txt?raw'
 import databaseQuestions from './database-technology.json'
-import osNotes from './operating-system.txt?raw'
 import osQuestions from './operating-system.json'
 
 const syllabus = [
@@ -17,7 +16,7 @@ const syllabus = [
 
 const studyPacks = [
   {
-    code: 'V26PCA102', title: 'Operating System', notes: osNotes, questions: osQuestions,
+    code: 'V26PCA102', title: 'Operating System', questions: osQuestions,
     cards: [
       { front: 'What does an operating system do?', back: 'It manages hardware resources such as the CPU, memory, and I/O devices, and provides services that applications use to access them.' },
       { front: 'How does multiprogramming keep the CPU busy?', back: 'When one program waits for I/O, the operating system can give the CPU to another ready program.' },
@@ -27,7 +26,7 @@ const studyPacks = [
     ],
   },
   {
-    code: 'V26PCA103', title: 'Database Technology', notes: databaseNotes, questions: databaseQuestions,
+    code: 'V26PCA103', title: 'Database Technology', questions: databaseQuestions,
     cards: [
       { front: 'What is the purpose of a database management system (DBMS)?', back: 'A DBMS lets users and applications define, store, query, and update data while enforcing rules such as access controls and integrity constraints.' },
       { front: 'How does the relational model organize data?', back: 'It represents data as relations (tables) made up of tuples (rows) and attributes (columns). Keys identify rows and can link tables.' },
@@ -38,12 +37,37 @@ const studyPacks = [
   },
 ]
 
+// Fingerprints of the original bundled papers. Customized materials are kept.
+const retiredPaperHashes: Record<string, string> = {
+  V26PCA102: 'f54f6bd5c7ed2469d13fecf737a00e864b53237dcd4fd6b37a1d126a19ab1429',
+  V26PCA103: '4cde8f7bbf66f5bdd3a47f8621a23dd997f1de5061927aea90c8e4d7f3e73739',
+}
+
+async function removeRetiredMaterials(db: StudyDb) {
+  for (const { code, title } of studyPacks) {
+    const subjectId = sampleWorkspaceId + ':' + code
+    const id = subjectId + ':material'
+    const material = await db.materials.get(id)
+    if (!material || material.workspaceId !== sampleWorkspaceId || material.subjectId !== subjectId ||
+      material.title !== title + ' question paper' || material.file || material.url) continue
+
+    const digest = await Dexie.waitFor(crypto.subtle.digest('SHA-256', new TextEncoder().encode(material.text)))
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+    if (hash !== retiredPaperHashes[code]) continue
+
+    await db.quizzes.where('workspaceId').equals(sampleWorkspaceId)
+      .filter(quiz => quiz.materialId === id).modify({ materialId: '' })
+    await db.materials.delete(id)
+  }
+}
+
 function sampleCardId(code: string, index: number) {
   return sampleWorkspaceId + ':' + code + ':card:' + index
 }
 
-export async function refreshMcaFlashcards(db: StudyDb) {
-  await write(db, ['flashcards'], async () => {
+export async function refreshMcaSample(db: StudyDb) {
+  await write(db, ['flashcards', 'materials', 'quizzes'], async () => {
+    await removeRetiredMaterials(db)
     for (const pack of studyPacks) {
       for (const [index, content] of pack.cards.entries()) {
         const id = sampleCardId(pack.code, index)
@@ -69,18 +93,15 @@ export async function loadMcaSample(db: StudyDb) {
     subjectId: identifier(code), start: date + 'T10:00', end: date + 'T12:30', allDay: false,
   }] : [])
 
-  await write(db, ['workspaces', 'subjects', 'events', 'materials', 'quizzes', 'decks', 'flashcards'], async () => {
+  await write(db, ['workspaces', 'subjects', 'events', 'quizzes', 'decks', 'flashcards'], async () => {
     if (await db.workspaces.get(workspaceId)) return
     await db.workspaces.add({ id: workspaceId, name: 'MCA · Semester 1', category: 'Exam preparation' })
     await db.subjects.bulkAdd(subjects)
     await db.events.bulkAdd(exams)
-    const updatedAt = new Date().toISOString()
     for (const pack of studyPacks) {
       const subjectId = identifier(pack.code)
-      const materialId = identifier(pack.code + ':material')
       const deckId = identifier(pack.code + ':deck')
-      await db.materials.add({ id: materialId, workspaceId, subjectId, title: pack.title + ' question paper', text: pack.notes, updatedAt })
-      await db.quizzes.add({ id: identifier(pack.code + ':quiz'), workspaceId, subjectId, materialId,
+      await db.quizzes.add({ id: identifier(pack.code + ':quiz'), workspaceId, subjectId, materialId: '',
         title: pack.title + ' practice', questions: pack.questions })
       await db.decks.add({ id: deckId, workspaceId, subjectId, title: pack.title + ' review' })
       await db.flashcards.bulkAdd(pack.cards.map((content, index) => ({
