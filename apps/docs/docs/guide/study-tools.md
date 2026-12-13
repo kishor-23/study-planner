@@ -11,11 +11,13 @@ title: Planner, materials, and practice
 
 ## Collect study materials
 
-Open **Materials → New material**. Enter a title and add notes, a URL, or a file. Assign a subject if you want to filter the library later.
+Open **Materials → New material**. Enter a title and a resource link. Assign a subject if you want to filter the library later.
 
-- **YouTube** watch, Shorts, live, and short links that identify a video get an inline player. Playback loads on request and requires internet. Use **Open in YouTube** if the publisher restricts embedding.
-- **Web links** open in a new tab.
-- **PDF, DOCX, plain text, and Markdown** files up to 20 MB can be imported. StudyPilot attempts to extract text locally. You can edit the result or add notes manually for a scanned document. The original can be downloaded from the material editor on the device where it was imported.
+- **YouTube** watch, Shorts, live, and short links that identify a video get an inline player. Playback starts on request. Use **Open in YouTube** if the publisher restricts embedding.
+- **Web links** are bookmarks. Select the site name to open the page in a new tab.
+- **Google Drive PDFs** use the Google Drive share link. Select **Preview Drive file** or **Open in Drive**. The file retains its existing Drive permissions.
+
+New entries save link metadata. If you previously uploaded a file, open the item to read its saved text or download the original on the device where it was imported. You can add a Drive link to the same item and keep its quiz references.
 
 ## Practise
 

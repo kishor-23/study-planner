@@ -14,7 +14,6 @@ title: Technology and design decisions
 | Cloudflare D1 and SQLite | Managed relational storage without a separate database host, connection pool, or server to patch. D1 binds directly to the Worker. |
 | Drizzle and Better Auth | Drizzle supplies the relational auth schema and database adapter. Better Auth handles sessions and Google OAuth. Sync queries use D1's prepared statements. |
 | Zod | Validates sync envelopes and record shapes at the API boundary, including object size and acceptable material URL protocols. |
-| PDF.js and Mammoth | Extract document text in the browser and avoid uploading originals for server-side conversion. |
 | ts-fsrs | Updates a card's review schedule from recall ratings using the FSRS algorithm. |
 | Docusaurus and Mermaid | Build these static guides from Markdown and MDX. Diagrams are versioned text that contributors can update in the same repository. |
 
@@ -26,6 +25,6 @@ title: Technology and design decisions
 
 **Store study data in a versioned record table.** A common envelope lets the same push/pull protocol handle nine study record types, including deletes and retries. The Worker checks domain references in JSON, so domain reports and integrity checks require more application logic than a fully normalized set of SQL tables. See [database design](database.mdx) for both ER diagrams.
 
-**Keep original files local.** Browser extraction avoids file-hosting and server parsing costs. A second device can sync the extracted text and metadata, while the original file remains on the source device.
+**Store bookmarks for externally hosted materials.** The provider serves the content and controls its permissions. The second device syncs the bookmark. For older uploaded materials, saved text remains available and the original file stays on the source device.
 
 **Keep the operating target at ₹0 within free-tier allowances.** Workers, D1, and static Pages hosting fit the target for a small deployment. Quotas still apply and can change. Use the official limits when planning capacity. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) · [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)

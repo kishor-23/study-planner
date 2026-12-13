@@ -2,7 +2,7 @@
 title: Architecture and sync
 ---
 
-StudyPilot is an offline-first progressive web app. The browser handles the study interface, local queries, document extraction, and review scheduling. The Worker serves the compiled app and handles internet-dependent account and sync requests. The docs are built as a separate static site.
+StudyPilot is an offline-first progressive web app. The browser handles the study interface, local queries, resource bookmarks, and review scheduling. The Worker serves the compiled app and handles internet-dependent account and sync requests. The docs are built as a separate static site.
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,7 @@ flowchart LR
     Worker <-->|OAuth through Better Auth| Google[Google]
     Worker <--> D1[(Cloudflare D1)]
     PWA -->|Play on request| Video[YouTube]
+    PWA -->|Preview on request| Drive[Google Drive]
     Repo[GitHub repository] -->|App build| Worker
     Repo -->|Docs build| Pages[Cloudflare Pages / Docusaurus]
 ```

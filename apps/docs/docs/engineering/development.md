@@ -6,7 +6,7 @@ Use Node.js 24 and npm for the app and the documentation site. The app can also 
 
 | Path | Responsibility |
 |---|---|
-| `apps/web/src` | React UI, local data, file extraction, and sync client |
+| `apps/web/src` | React UI, local data, resource bookmarks, and sync client |
 | `apps/web/shared` | Shared record validation and sync types |
 | `apps/web/worker` | Hono API, authentication, D1 queries, and SQL migrations |
 | `apps/docs` | Docusaurus site, guides, and Mermaid diagrams |

@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Download, ExternalLink, FileText, Link2, Play, Plus, Search } from 'lucide-react'
 import { write, shortDate, type Material, type Subject } from './data'
 import { useStudyDb } from './StudyStorage'
-import { extractText } from './extract'
 import { materialUrl } from '../shared/sync'
 
 function youtubeVideoId(url: string) {
@@ -18,20 +17,38 @@ function youtubeVideoId(url: string) {
   return id && /^[\w-]{11}$/.test(id) ? id : undefined
 }
 
+function drivePreviewUrl(url: URL) {
+  if (url.hostname !== 'drive.google.com') return
+  const id = /^\/file\/d\/([\w-]+)(?:\/|$)/.exec(url.pathname)?.[1] ??
+    (url.pathname === '/open' ? url.searchParams.get('id') : null)
+  if (!id || !/^[\w-]+$/.test(id)) return
+  const preview = new URL('https://drive.google.com/file/d/' + id + '/preview')
+  const resourceKey = url.searchParams.get('resourcekey')
+  if (resourceKey) preview.searchParams.set('resourcekey', resourceKey)
+  return preview.href
+}
+
 function MaterialLink({ url, title }: { url: string; title: string }) {
-  const [playing, setPlaying] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
+  const source = new URL(url)
   const video = youtubeVideoId(url)
+  const drive = drivePreviewUrl(source)
+  const preview = video ? 'https://www.youtube-nocookie.com/embed/' + video + '?autoplay=1&playsinline=1' : drive
+
   return <>
-    {video && <div className="material-player">
-      {playing ? <iframe src={'https://www.youtube-nocookie.com/embed/' + video + '?autoplay=1&playsinline=1'}
-        title={title + ' YouTube player'} referrerPolicy="strict-origin-when-cross-origin"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        : <button type="button" onClick={() => setPlaying(true)} aria-label={'Play ' + title}>
-          <span><Play size={24} fill="currentColor" aria-hidden="true" /></span>Play on YouTube
+    {preview && <div className="material-player">
+      {showPreview ? <iframe src={preview}
+        title={title + (video ? ' YouTube player' : ' Google Drive preview')} referrerPolicy="strict-origin-when-cross-origin"
+        allow={video ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : undefined} allowFullScreen />
+        : <button type="button" onClick={() => setShowPreview(true)} aria-label={(video ? 'Play ' : 'Preview ') + title}>
+          <span data-provider={video ? 'youtube' : 'drive'}>
+            {video ? <Play size={24} fill="currentColor" aria-hidden="true" /> : <FileText size={23} aria-hidden="true" />}
+          </span>
+          {video ? 'Play on YouTube' : 'Preview Drive file'}
         </button>}
     </div>}
     <a className="text-button material-link" href={url} target="_blank" rel="noopener noreferrer">
-      <ExternalLink size={16} aria-hidden="true" />{video ? 'Open in YouTube' : new URL(url).hostname}
+      <ExternalLink size={16} aria-hidden="true" />{video ? 'Open in YouTube' : drive ? 'Open in Drive' : source.hostname}
     </a>
   </>
 }
@@ -56,33 +73,17 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
     setEditing(item ?? { id: crypto.randomUUID(), workspaceId, title: '', text: '', subjectId: '', updatedAt: '' })
   }
 
-  async function importFile(file: File) {
-    if (!editing) return
-    setNotice('')
-    if (file.size > 20 * 1024 * 1024) return setNotice('Choose a file smaller than 20 MB.')
-    setBusy(true)
-    try {
-      const extracted = (await extractText(file)).trim()
-      setEditing({ ...editing, title: editing.title || file.name.replace(/\.[^.]+$/, ''), text: [editing.text.trimEnd(), extracted].filter(Boolean).join('\n\n'), file })
-      if (!extracted) setNotice('No text was found. You can keep the original file and add notes manually.')
-    } catch (error) {
-      setNotice(error instanceof Error ? 'Could not import the file. ' + error.message : 'Could not import the file.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function save(event: FormEvent) {
     event.preventDefault()
     if (!editing || busy) return
     const title = editing.title.trim()
     const url = editing.url?.trim() || undefined
-    if (url && !materialUrl.safeParse(url).success) {
-      setNotice('Enter a valid website or YouTube URL starting with https:// or http://.')
+    if ((!url && !editing.text.trim() && !editing.file) || (url && !materialUrl.safeParse(url).success)) {
+      setNotice('Enter a valid YouTube, website, or Google Drive link starting with https:// or http://.')
       return
     }
-    if (!title || (!editing.text.trim() && !editing.file && !url)) {
-      setNotice('Enter a title and add a link, notes, or a file.')
+    if (!title) {
+      setNotice('Enter a title.')
       return
     }
     setBusy(true)
@@ -115,7 +116,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
   }
 
   return <>
-    <div className="page-heading"><h1>Study materials</h1><p>Organize videos, links, notes, and study files by subject.</p></div>
+    <div className="page-heading"><h1>Study materials</h1><p>Bookmark YouTube videos, websites, and Google Drive PDFs by subject.</p></div>
     {notice && <p className="notice" role="status">{notice}</p>}
     {editing ? <form className="panel study-form" onSubmit={save}>
       <div className="section-title"><h2>{editing.updatedAt ? 'Edit material' : 'New material'}</h2>
@@ -127,13 +128,10 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
           <option value="">No subject</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select></label>
         <button type="button" className="text-button" onClick={addSubject}><Plus size={16} /> Subject</button>
-        <label>YouTube or website URL<input type="url" inputMode="url" maxLength={2048} placeholder="https://"
+        <label>Resource link<input type="url" inputMode="url" maxLength={2048} placeholder="https://"
+          required={!editing.file && !editing.text.trim()}
           value={editing.url ?? ''} onChange={event => setEditing({ ...editing, url: event.target.value })} /></label>
-        <label>Import PDF, DOCX, TXT, or Markdown<input type="file" accept=".pdf,.docx,.txt,.md" onChange={event => {
-          const file = event.target.files?.[0]
-          if (file) void importFile(file)
-          event.target.value = ''
-        }} /></label>
+        <p className="muted">For a PDF, paste its Google Drive share link. Drive controls who can open it.</p>
         {editing.file && <div className="attachment">
           <span>{editing.file.name}</span><button type="button" className="text-button" onClick={() => {
             if (!editing.file) return
@@ -144,9 +142,8 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
             link.click()
             setTimeout(() => URL.revokeObjectURL(url), 1000)
           }}><Download size={16} /> Download original</button>
-          <button type="button" className="text-button" onClick={() => setEditing({ ...editing, file: undefined })}>Remove file</button>
         </div>}
-        <label>Notes<textarea rows={12} value={editing.text} onChange={event => setEditing({ ...editing, text: event.target.value })} /></label>
+        {editing.text && <label>Previously saved text<textarea rows={10} value={editing.text} readOnly /></label>}
       </fieldset>
       <div className="form-actions">
         {editing.updatedAt && <button type="button" className="danger" disabled={busy} onClick={() => confirm ? void remove() : setConfirm(true)}>
@@ -172,7 +169,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
           {url.success && <MaterialLink key={url.data} url={url.data} title={material.title} />}
         </article>
       })}</div> : <div className="panel study-empty"><BookOpen size={28} /><h2>{materials?.length ? 'No matching materials' : 'No materials yet'}</h2>
-        <p>{materials?.length ? 'Try a different search or subject.' : 'Add a link, create a note, or import a study file.'}</p></div>}
+        <p>{materials?.length ? 'Try a different search or subject.' : 'Add a YouTube, website, or Google Drive link.'}</p></div>}
     </>}
   </>
 }
