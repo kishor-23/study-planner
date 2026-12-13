@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Cloud, Download, LogIn, LogOut, RefreshCw, X } from 'lucide-react'
 import { exportStudyData, importGuestWorkspaces, resolveConflict, SessionExpired, sync, type Account } from './cloudSync'
 import { guestDb, openStudyDb, type PendingChange, type Workspace } from './data'
+import PlannerLoading from './PlannerLoading'
 import { StudyStorage, useStudyDb } from './StudyStorage'
 
 const cachedAccountKey = 'studypilot-account'
@@ -251,13 +252,13 @@ export default function AccountShell({ children }: { children: ReactNode }) {
     syncNow: () => setRequested(value => value + 1) }}>
     <StudyStorage.Provider value={db}>
       {checking || (account && !ready)
-        ? <section className="panel account-loading">
-          <p role="status">{checking ? 'Checking your account…' : status || 'Restoring your study data…'}</p>
-          {account && <div className="study-toolbar">
-            <button className="button secondary" onClick={() => setRequested(value => value + 1)}><RefreshCw size={16} /> Sync now</button>
-            <button className="text-button" onClick={() => void signout()}><LogOut size={16} /> Sign out</button>
-          </div>}
-        </section>
+        ? <main className="account-loading">
+          <PlannerLoading label={checking ? 'Checking your account…' : status || 'Restoring your study data…'}
+            actions={account && <div className="study-toolbar">
+              <button className="button secondary" onClick={() => setRequested(value => value + 1)}><RefreshCw size={16} /> Sync now</button>
+              <button className="text-button" onClick={() => void signout()}><LogOut size={16} /> Sign out</button>
+            </div>} />
+        </main>
         : <div key={db.name}>{children}</div>}
     </StudyStorage.Provider>
   </AccountSettings.Provider>

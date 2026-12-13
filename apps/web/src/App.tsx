@@ -17,6 +17,7 @@ import WorkspacePicker from './WorkspacePicker'
 import StudyPlan from './StudyPlan'
 import FocusSession from './FocusSession'
 import AppInstall from './AppInstall'
+import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
 
 const navigation = [
@@ -144,7 +145,16 @@ function StudyWorkspace({ active, workspaces, select }: {
     }
   }, [])
 
-  const today = new Date()
+  const [today, setToday] = useState(() => new Date())
+  useEffect(() => {
+    const update = () => setToday(new Date())
+    const timer = window.setInterval(update, 30_000)
+    window.addEventListener('focus', update)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', update)
+    }
+  }, [])
   const todayKey = dateKey(today)
   const weekStart = dateKey(shiftDate(today, -((today.getDay() + 6) % 7)))
   const weekEnd = dateKey(shiftDate(new Date(weekStart + 'T00:00'), 6))
@@ -195,7 +205,17 @@ function StudyWorkspace({ active, workspaces, select }: {
     </ul> : <p className="empty">{empty}</p>
   }
 
-  function scheduleItem(event: StudyEvent) {
+  function countdown(event: StudyEvent) {
+    const startDay = event.start.slice(0, 10)
+    // Compare calendar dates in UTC to avoid 23- and 25-hour local days.
+    const days = (Date.parse(startDay) - Date.parse(todayKey)) / 86_400_000
+    if (days < 0 || (!event.allDay && new Date(event.start) <= today)) return 'In progress'
+    if (days === 0) return 'Today'
+    if (days === 1) return 'Tomorrow'
+    return 'In ' + days + ' days'
+  }
+
+  function scheduleItem(event: StudyEvent, showCountdown = false) {
     return <li key={event.id}>
       <span className="date-tile"><b>{shortDate(event.start, { day: 'numeric' })}</b>{shortDate(event.start, { month: 'short' })}</span>
       <button className="item-main" onClick={() => setDraft({ kind: 'event', item: event })}>
@@ -204,6 +224,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {event.allDay ? 'All day' : shortDate(event.start, { hour: 'numeric', minute: '2-digit' }) +
             (event.start.slice(0, 10) === event.end.slice(0, 10) ? ' – ' + shortDate(event.end, { hour: 'numeric', minute: '2-digit' }) : '')}</span>
       </button>
+      {showCountdown && <span className="event-countdown">{countdown(event)}</span>}
     </li>
   }
 
@@ -295,7 +316,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       </header>
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
-      {!data && !storageError && <p role="status">Opening your planner…</p>}
+      {!data && !storageError && <PlannerLoading label="Opening your planner…" />}
       {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
       {data && page === 'dashboard' && <>
         <div className="page-heading dashboard-heading">
@@ -329,7 +350,8 @@ function StudyWorkspace({ active, workspaces, select }: {
         </div>
         {featured && <section className="panel today-feature">
           <span className="today-icon"><CalendarDays size={22} /></span>
-          <div><p className="muted">{nextExam ? 'Next exam' : 'Next event'}</p><h2>{featured.title}</h2>
+          <div><div className="event-kicker"><span className="muted">{nextExam ? 'Next exam' : 'Next event'}</span>
+            <span className="event-countdown">{countdown(featured)}</span></div><h2>{featured.title}</h2>
             <span className="muted">{shortDate(featured.start, { dateStyle: 'medium', ...(featured.allDay ? {} : { timeStyle: 'short' }) })}</span></div>
           <a className="text-button" href="#calendar" onClick={() => setSelectedDay(featured.start.slice(0, 10))}>View calendar <ArrowRight size={16} /></a>
         </section>}
@@ -369,7 +391,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           </section>
           <section className="panel">
             <div className="section-title"><h2><CalendarDays size={20} /> Upcoming events</h2><a className="text-button" href="#calendar">Calendar <ArrowRight size={16} /></a></div>
-            {upcomingEvents.length ? <ul className="item-list">{upcomingEvents.slice(0, 4).map(scheduleItem)}</ul> : <p className="empty">No upcoming events.</p>}
+            {upcomingEvents.length ? <ul className="item-list">{upcomingEvents.slice(0, 4).map(event => scheduleItem(event, true))}</ul> : <p className="empty">No upcoming events.</p>}
           </section>
         </div>
       </>}
@@ -415,7 +437,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           hasItems={day => tasks.some(task => task.due === day) || events.some(event => event.start.slice(0, 10) <= day && event.end.slice(0, 10) >= day)}
           add={() => setDraft({ kind: 'event', start: selectedDay })}
           agenda={<>
-            {!!dayEvents.length && <ul className="item-list">{dayEvents.map(scheduleItem)}</ul>}
+            {!!dayEvents.length && <ul className="item-list">{dayEvents.map(event => scheduleItem(event))}</ul>}
             {taskList(dayTasks, dayEvents.length ? 'No tasks due on this date.' : 'No tasks or events on this date.')}
           </>} /> : <section className="panel calendar" aria-label="Study calendar">
           <FullCalendar plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}

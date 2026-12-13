@@ -390,7 +390,6 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .quiz-choice { font-size: .9rem; }
 }
 
-.account-loading { max-width: 480px; margin: 30px auto; }
 .account-controls { display: grid; gap: 6px; margin-block: 8px; min-width: 0; }
 .account-trigger { justify-content: flex-start; min-width: 0; }
 .account-trigger span { overflow: hidden; text-overflow: ellipsis; }
@@ -498,3 +497,33 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .install-banner { grid-template-columns: auto minmax(0, 1fr); }
   .install-actions { grid-column: 2; }
 }
+
+.planner-loading { width: min(100%, 780px); margin: 0 auto; }
+.planner-skeleton { display: grid; gap: 14px; margin: 14px 0; }
+.planner-skeleton span {
+  display: block; border-radius: 16px;
+  background: linear-gradient(105deg, var(--surface-muted) 30%, var(--accent-soft) 48%, var(--surface-muted) 66%);
+  background-size: 240% 100%; animation: planner-shimmer 1.45s linear infinite;
+}
+@keyframes planner-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.skeleton-heading { display: grid; gap: 8px; }
+.skeleton-heading span:first-child { width: 68px; height: 12px; }
+.skeleton-heading span:last-child { width: 132px; height: 28px; }
+.skeleton-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.skeleton-metrics span { height: 84px; }
+.skeleton-strip { height: 45px; }
+.skeleton-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.skeleton-week span { height: 52px; }
+.skeleton-card { height: 122px; }
+.skeleton-card-short { height: 92px; }
+.account-loading { width: min(calc(100% - 36px), 780px); margin: max(30px, env(safe-area-inset-top)) auto; }
+.planner-slow { display: grid; place-items: center; align-content: center; text-align: center; gap: 14px; min-height: 65dvh; }
+.planner-slow h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.planner-slow p { margin-top: 8px; }
+.planner-slow .button { border-radius: 999px; min-width: 100px; }
+.event-kicker { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.event-countdown {
+  display: inline-flex; align-items: center; justify-self: start; padding: 4px 8px; border-radius: 999px;
+  color: var(--accent); background: var(--accent-soft); font-size: .73rem; font-weight: 750; white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) { .planner-skeleton span { animation: none; } }

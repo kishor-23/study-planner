@@ -7,6 +7,35 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>StudyPilot</title>
+    <style>
+      html { color-scheme: light dark; }
+      html[data-theme="light"] { color-scheme: light; }
+      html[data-theme="dark"] { color-scheme: dark; }
+      body { margin: 0; }
+      .launch-screen {
+        min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; text-align: center;
+        padding: 24px; box-sizing: border-box; font: 16px system-ui, sans-serif;
+        background: light-dark(#f4f2fa, #000); color: light-dark(#202133, #f4f3fb);
+      }
+      .launch-content { width: min(100%, 28rem); }
+      .launch-orbit {
+        display: grid; place-content: center; justify-items: center; gap: 12px;
+        width: min(76vw, 280px); aspect-ratio: 1; margin: 0 auto 24px; border-radius: 50%;
+        background: light-dark(#e6def3, #170f22);
+      }
+      .launch-orbit img { width: 80px; height: 80px; }
+      .launch-title { font-size: clamp(1.9rem, 7vw, 2.5rem); font-weight: 800; letter-spacing: -.06em; }
+      .launch-title span, .launch-wait { color: light-dark(#7046a4, #d3b5f6); }
+      .launch-status { margin: 0; }
+      .launch-track { height: 5px; width: 134px; margin: auto; overflow: hidden; border-radius: 8px; background: light-dark(#dfd5ec, #2b2135); }
+      .launch-track::after { content: ''; display: block; width: 45%; height: 100%; border-radius: inherit; background: light-dark(#7046a4, #d3b5f6); animation: launch-slide 1.25s ease-in-out infinite alternate; }
+      @keyframes launch-slide { to { transform: translateX(123%); } }
+      .launch-screen button { display: block; margin: 10px auto 0; min-height: 44px; padding: 8px 24px; border: 0; border-radius: 999px; font: inherit; font-weight: 650; cursor: pointer; }
+      .launch-retry { background: light-dark(#15151e, #f4f3fb); color: light-dark(#fff, #15151e); }
+      .launch-wait { background: transparent; }
+      .launch-screen [hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) { .launch-track::after { animation: none; } }
+    </style>
     <script>
       try {
         const theme = localStorage.getItem('studypilot-theme')
@@ -22,7 +51,37 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <section class="launch-screen" aria-label="Opening StudyPilot">
+        <div class="launch-content">
+          <div class="launch-orbit">
+            <img src="/brand-mark.svg" alt="" width="80" height="80" />
+            <div class="launch-title">Study<span>Pilot</span></div>
+            <p class="launch-status" role="status">Preparing your plan…</p>
+          </div>
+          <div class="launch-track" aria-hidden="true"></div>
+          <div class="launch-delay" hidden>
+            <button class="launch-retry" type="button">Retry</button>
+            <button class="launch-wait" type="button">Keep waiting</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const launch = document.querySelector('.launch-screen')
+      const launchDelay = launch.querySelector('.launch-delay')
+      const launchStatus = launch.querySelector('.launch-status')
+      setTimeout(() => {
+        if (!launch.isConnected) return
+        launchStatus.textContent = 'Taking longer than usual…'
+        launchDelay.hidden = false
+      }, 6500)
+      launch.querySelector('.launch-retry').addEventListener('click', () => location.reload())
+      launch.querySelector('.launch-wait').addEventListener('click', () => {
+        launchStatus.textContent = 'Still preparing your plan…'
+        launchDelay.hidden = true
+      })
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
