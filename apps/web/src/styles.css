@@ -83,7 +83,8 @@ h2 { font-size: 1.1rem; letter-spacing: -.025em; }
 .grouped-navigation a:hover { background: var(--surface-muted); color: var(--text); }
 .grouped-navigation a[aria-current] { background: var(--accent-soft); color: var(--accent); }
 .sidebar-footer { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 4px 0; color: var(--muted); font-size: .79rem; }
-.sidebar-footer > div > span { display: inline-block; border-radius: 50%; width: 7px; height: 7px; margin-right: 6px; background: var(--success); }
+.sidebar-save-status { display: flex; align-items: center; gap: 6px; }
+.sidebar-save-status::before { content: ''; flex: 0 0 7px; height: 7px; border-radius: 50%; background: var(--success); }
 
 main { max-width: 1600px; margin-left: var(--sidebar-width); padding: 0 clamp(16px, 3vw, 44px) 36px; }
 main:focus { outline: none; }
@@ -444,7 +445,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .plan-day[data-populated]::after { content: ''; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .plan-day[aria-current="date"] { border-color: var(--accent); }
 .plan-day[aria-pressed="true"] { background: var(--primary); color: white; }
-.day-agenda { margin-top: 16px; }
+.day-agenda, .calendar-upcoming { margin-top: 16px; }
 .material-player { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #101014; }
 .material-player iframe, .material-player button { display: block; width: 100%; height: 100%; border: 0; }
 .material-player button { display: grid; align-content: center; justify-items: center; gap: 10px; background: #101014; color: #fff; font-size: .85rem; }

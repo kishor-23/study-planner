@@ -302,7 +302,11 @@ function StudyWorkspace({ active, workspaces, select }: {
       <div className="sidebar-content">
         {workspaceControls}
         {groupedLinks}
-        <div className="sidebar-footer"><ThemePicker /><AccountControls /><div><span />{online ? 'Saved on this device' : 'Working offline'}</div></div>
+        <div className="sidebar-footer">
+          <ThemePicker />
+          <AccountControls />
+          <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
+        </div>
       </div>
     </aside>}
 
@@ -460,6 +464,14 @@ function StudyWorkspace({ active, workspaces, select }: {
             }}
           />
         </section>}
+        <section className="panel calendar-upcoming" aria-labelledby="calendar-upcoming-title">
+          <div className="section-title">
+            <h2 id="calendar-upcoming-title"><CalendarDays size={20} aria-hidden="true" /> Upcoming events</h2>
+          </div>
+          {upcomingEvents.length
+            ? <ul className="item-list">{upcomingEvents.map(event => scheduleItem(event, true))}</ul>
+            : <p className="empty">No upcoming events.</p>}
+        </section>
       </>}
     </main>
     {focus && <FocusSession {...focus} close={() => setFocus(undefined)} />}
