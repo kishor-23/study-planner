@@ -1,4 +1,5 @@
 import { kinds, mutationBatch, recordKey, type CloudRecord, type Kind, type Mutation, type PushResult, type RecordData } from '../shared/sync'
+import { remapNoteLinks } from './noteFormat'
 import { defaultWorkspace, guestDb, write, type PendingChange, type StudyDb, type Workspace } from './data'
 
 export interface Account {
@@ -178,11 +179,14 @@ export async function resolveConflict(db: StudyDb, key: string, useCloud: boolea
 }
 
 export async function exportStudyData(db: StudyDb) {
-  return db.transaction('r', kinds.map(kind => db.table(kind)), async () => ({
+  return db.transaction('r', [...kinds.map(kind => db.table(kind)), db.notes], async () => ({
     format: 'studypilot-study-data',
     version: 1,
     exportedAt: new Date().toISOString(),
-    data: Object.fromEntries(await Promise.all(kinds.map(async kind => [kind, (await db.table(kind).toArray()).map(serialize)]))),
+    data: {
+      ...Object.fromEntries(await Promise.all(kinds.map(async kind => [kind, (await db.table(kind).toArray()).map(serialize)]))),
+      notes: await db.notes.toArray(),
+    },
   }))
 }
 
@@ -197,9 +201,10 @@ async function importSourceId() {
 }
 
 export async function importGuestWorkspaces(db: StudyDb, selected: Workspace[]) {
-  const snapshot = await guestDb.transaction('r', kinds.map(kind => guestDb.table(kind)), () =>
-    Promise.all(kinds.map(async kind => ({ kind, rows: await guestDb.table<RecordData, string>(kind).toArray() }))),
-  )
+  const { snapshot, notes } = await guestDb.transaction('r', [...kinds.map(kind => guestDb.table(kind)), guestDb.notes], async () => ({
+    snapshot: await Promise.all(kinds.map(async kind => ({ kind, rows: await guestDb.table<RecordData, string>(kind).toArray() }))),
+    notes: await guestDb.notes.where('workspaceId').anyOf(selected.map(workspace => workspace.id)).toArray(),
+  }))
   const source = await importSourceId()
   for (const workspace of selected) {
     const prefix = 'import:' + source + ':'
@@ -213,7 +218,9 @@ export async function importGuestWorkspaces(db: StudyDb, selected: Workspace[]) 
         return inWorkspace
       }),
     }))
-    await write(db, [...kinds], async () => {
+    const workspaceNotes = notes.filter(note => note.workspaceId === workspace.id)
+    const noteIds = new Set(workspaceNotes.map(note => note.id))
+    await write(db, [...kinds, 'notes'], async () => {
       // The copied workspace and all its children commit together on this device.
       if (await db.workspaces.get(prefix + workspace.id)) return
       for (const { kind, rows } of groups) {
@@ -225,6 +232,15 @@ export async function importGuestWorkspaces(db: StudyDb, selected: Workspace[]) 
           await db.table(kind).add(copy)
         }
       }
+      if (workspaceNotes.length) await db.notes.bulkAdd(workspaceNotes.map(note => ({
+        ...note,
+        id: prefix + note.id,
+        workspaceId: prefix + workspace.id,
+        subjectId: note.subjectId ? prefix + note.subjectId : '',
+        body: remapNoteLinks(note.body, prefix, noteIds),
+        materialIds: note.materialIds?.map(id => prefix + id),
+        taskIds: note.taskIds?.map(id => prefix + id),
+      })))
     })
   }
 }

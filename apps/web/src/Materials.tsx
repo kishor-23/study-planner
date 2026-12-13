@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Download, ExternalLink, FileText, Link2, Play, Plus, Search } from 'lucide-react'
 import { write, shortDate, type Material, type Subject } from './data'
@@ -62,6 +62,25 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [confirm, setConfirm] = useState(false)
+  const [requested, setRequested] = useState(() => location.hash)
+
+  useEffect(() => {
+    const update = () => setRequested(location.hash)
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+
+  useEffect(() => {
+    if (!materials || !requested.startsWith('#materials/')) return
+    const item = materials.find(material => '#materials/' + encodeURIComponent(material.id) === requested)
+    if (item) {
+      setEditing(item)
+      setNotice('')
+      setConfirm(false)
+    }
+    history.replaceState(history.state, '', '#materials')
+    setRequested('#materials')
+  }, [materials, requested])
   const matching = materials?.filter(material =>
     (!subjectFilter || material.subjectId === subjectFilter) &&
     (material.title + ' ' + material.text + ' ' + (material.url ?? '')).toLowerCase().includes(query.trim().toLowerCase()),

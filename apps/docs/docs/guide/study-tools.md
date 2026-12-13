@@ -23,3 +23,11 @@ New entries save link metadata. If you previously uploaded a file, open the item
 
 - **Quizzes** contain four-choice questions with one correct answer. Create a quiz, optionally associate it with a material, then answer questions in the practice player. Completed attempts record a score and total.
 - **Flashcards** are grouped into decks. Create a card with a prompt and answer, flip it during review, then rate how well you recalled it. FSRS uses the rating to update the next due date. The due count represents cards available for spaced review.
+
+## Write and link notes
+
+Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **Preview** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by subject or tag.
+
+Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or export study data from Account to include your local notes.
+
+Notes save locally in the current browser. If the deployment has configured Google Drive, choose **Connect Drive** to publish and retrieve Markdown snapshots in your own Drive. Google Drive is optional for local use.

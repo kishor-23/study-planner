@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, Play, Plus, WifiOff, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -20,6 +20,8 @@ import AppInstall from './AppInstall'
 import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
 
+const Notes = lazy(() => import('./Notes'))
+
 const navigation = [
   { label: 'Workspace', items: [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,6 +34,7 @@ const navigation = [
     { id: 'flashcards', label: 'Flashcards', icon: Layers },
   ] },
   { label: 'Knowledge', items: [
+    { id: 'notes', label: 'Notes', icon: FileText },
     { id: 'materials', label: 'Study materials', icon: BookOpen },
   ] },
 ] as const
@@ -48,7 +51,7 @@ const mobileLayout = '(max-width: 760px)'
 const filters = ['Today', 'Upcoming', 'Completed'] as const
 
 function activePage(): Page {
-  return pages.find(page => '#' + page.id === location.hash)?.id ?? 'dashboard'
+  return pages.find(page => '#' + page.id === location.hash.split('/')[0])?.id ?? 'dashboard'
 }
 
 function SubjectTag({ subject }: { subject?: Subject }) {
@@ -435,6 +438,10 @@ function StudyWorkspace({ active, workspaces, select }: {
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
       </>}
+      {data && page === 'notes' && <Suspense fallback={<PlannerLoading label="Opening your notes…" />}>
+        <Notes workspaceId={workspaceId} subjects={subjects} tasks={tasks}
+          openTask={task => setDraft({ kind: 'task', item: task })} />
+      </Suspense>}
       {data && page === 'materials' && <Materials workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'quizzes' && <Quizzes workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}

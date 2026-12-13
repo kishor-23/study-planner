@@ -10,7 +10,7 @@ The blueprint also proposes the following work:
 |---|---|
 | MCP and AI | Remote MCP with scoped OAuth, optional model providers, and user approval before generated content is saved |
 | Assessments | A reusable question bank and configurable mock exams with historical snapshots |
-| Notes | Offline Markdown notes, Google Drive storage, backlinks, and a knowledge graph. See the [Notes design plan](engineering/notes-plan.md). |
+| Notes | Live Drive compatibility testing and optional resource summaries. See the [Notes design plan](engineering/notes-plan.md). |
 | Source tools | On-demand summaries of bookmarked study resources with a source link and a review step |
 | Reporting | Richer study-time and mastery analytics based on recorded study activity |
 

@@ -84,6 +84,20 @@ export interface Workspace {
 export const sampleWorkspaceId = 'sample-mca-semester-1'
 export const defaultWorkspace: Workspace = { id: 'personal', name: 'Personal study', category: '' }
 
+export interface Note {
+  id: string
+  workspaceId: string
+  subjectId: string
+  title: string
+  body: string
+  tags: string[]
+  pinned: boolean
+  createdAt: string
+  updatedAt: string
+  materialIds?: string[]
+  taskIds?: string[]
+}
+
 export interface PendingChange {
   key: string
   kind: Kind
@@ -102,6 +116,7 @@ export type StudyDb = Dexie & {
   decks: EntityTable<Deck, 'id'>
   flashcards: EntityTable<Flashcard, 'id'>
   materials: EntityTable<Material, 'id'>
+  notes: EntityTable<Note, 'id'>
   quizzes: EntityTable<Quiz, 'id'>
   attempts: EntityTable<Attempt, 'id'>
   subjects: EntityTable<Subject, 'id'>
@@ -140,6 +155,7 @@ export function openStudyDb(name: string): StudyDb {
     }
   })
   db.version(5).stores({ pending: 'key', revisions: 'key', syncMeta: 'key' })
+  db.version(6).stores({ notes: 'id, workspaceId' })
   if (name === 'StudyPilot') db.on('populate', () => db.workspaces.add(defaultWorkspace))
   else {
     for (const kind of kinds) {
@@ -154,7 +170,7 @@ export function openStudyDb(name: string): StudyDb {
 
 export const guestDb = openStudyDb('StudyPilot')
 
-export function write<T>(db: StudyDb, tables: Kind[], action: () => Promise<T>): Promise<T> {
+export function write<T>(db: StudyDb, tables: (Kind | 'notes')[], action: () => Promise<T>): Promise<T> {
   return db.transaction('rw', [...tables.map(table => db.table(table)), db.pending], transaction => {
     tracked.add(transaction)
     return action()
@@ -162,7 +178,7 @@ export function write<T>(db: StudyDb, tables: Kind[], action: () => Promise<T>):
 }
 
 export function deleteWorkspace(db: StudyDb, id: string) {
-  return write(db, [...kinds], async () => {
+  return write(db, [...kinds, 'notes'], async () => {
     const next = await db.workspaces.where('id').notEqual(id).first()
     if (!next) return undefined
 
@@ -176,6 +192,7 @@ export function deleteWorkspace(db: StudyDb, id: string) {
     await db.tasks.where('workspaceId').equals(id).delete()
     await db.events.where('workspaceId').equals(id).delete()
     await db.subjects.where('workspaceId').equals(id).delete()
+    await db.notes.where('workspaceId').equals(id).delete()
     await db.workspaces.delete(id)
     return next.id
   })
