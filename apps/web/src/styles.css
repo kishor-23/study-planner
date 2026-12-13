@@ -486,3 +486,12 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
   .today-feature > .button, .today-feature > .text-button { grid-column: 2; justify-self: start; }
   .today-week button span { font-size: .63rem; }
 }
+
+.install-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-bottom: 14px; }
+.install-banner p { margin-top: 4px; font-size: .85rem; }
+.install-banner p svg { vertical-align: middle; }
+.install-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .install-banner { grid-template-columns: auto minmax(0, 1fr); }
+  .install-actions { grid-column: 2; }
+}

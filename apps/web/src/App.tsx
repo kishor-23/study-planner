@@ -16,6 +16,7 @@ import ThemePicker from './ThemePicker'
 import WorkspacePicker from './WorkspacePicker'
 import StudyPlan from './StudyPlan'
 import FocusSession from './FocusSession'
+import AppInstall from './AppInstall'
 import Editor, { type Draft } from './Editor'
 
 const navigation = [
@@ -312,6 +313,7 @@ function StudyWorkspace({ active, workspaces, select }: {
             }
           }}>{sampleBusy ? 'Loading…' : 'Load MCA sample'} <ArrowRight size={15} /></button>}
         </div>
+        <AppInstall />
         <div className="today-metrics">
           <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>
           <a href="#flashcards" className="today-metric metric-cards"><Layers size={22} /><span><strong>{dueCards}</strong>Cards to review</span></a>
