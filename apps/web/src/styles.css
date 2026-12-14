@@ -816,3 +816,10 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
 @media (max-width: 760px) {
   .todo-pin { min-width: 44px; min-height: 44px; }
 }
+
+.interview-preview { display: grid; gap: 12px; }
+.interview-preview details { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.interview-preview summary { cursor: pointer; font-weight: 700; }
+.interview-preview :is(code, pre, dt, dd) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.interview-preview .interview-record { display: grid; min-width: 0; gap: 6px; }
+.interview-preview textarea { display: block; width: 100%; min-width: 0; resize: vertical; }

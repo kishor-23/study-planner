@@ -1,49 +1,14 @@
-import { betterAuth } from 'better-auth'
-import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { drizzle } from 'drizzle-orm/d1'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { mutationBatch } from '../shared/sync'
-import * as schema from './auth-schema'
 import { pull, push } from './sync'
 import { deliverFocusNotifications, focusKeys, focusNotification } from './focus-notifications'
 
-interface Bindings {
-  DB: D1Database
+import { authentication, configured, missingAccountBindings, type AccountBindings } from './account'
+import { connectorRoutes, dispatchConnector, type ConnectorBindings } from './connector'
+
+interface Bindings extends AccountBindings, ConnectorBindings {
   ASSETS: Fetcher
-  APP_ORIGIN: string
-  GOOGLE_CLIENT_ID?: string
-  GOOGLE_CLIENT_SECRET?: string
-  BETTER_AUTH_SECRET?: string
-}
-
-const requiredAccountBindings = ['DB', 'APP_ORIGIN', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'BETTER_AUTH_SECRET'] as const
-
-function missingAccountBindings(env: Bindings) {
-  return requiredAccountBindings.filter(name => !env[name])
-}
-
-function configured(env: Bindings) {
-  return missingAccountBindings(env).length === 0
-}
-
-function authentication(env: Bindings) {
-  return betterAuth({
-    baseURL: env.APP_ORIGIN,
-    secret: env.BETTER_AUTH_SECRET!,
-    database: drizzleAdapter(drizzle(env.DB, { schema }), { provider: 'sqlite', schema }),
-    advanced: { useSecureCookies: env.APP_ORIGIN.startsWith('https:') },
-    session: { disableSessionRefresh: true },
-    account: { accountLinking: { enabled: false }, updateAccountOnSignIn: false },
-    databaseHooks: {
-      account: { create: { before: async account => ({
-        data: { ...account, accessToken: null, refreshToken: null, idToken: null },
-      }) } },
-    },
-    socialProviders: {
-      google: { clientId: env.GOOGLE_CLIENT_ID!, clientSecret: env.GOOGLE_CLIENT_SECRET!, prompt: 'select_account' },
-    },
-  })
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -143,12 +108,19 @@ app.delete('/api/focus-notification', async context => {
   return context.body(null, 204)
 })
 
+app.route('/api/interview-drafts', connectorRoutes(authentication))
+
 app.all('/api/*', context => context.json({ error: 'Unknown API endpoint' }, 404))
 app.all('*', context => context.env.ASSETS.fetch(context.req.raw))
 
 export default {
-  fetch: app.fetch,
+  fetch(request: Request, env: Bindings, context: ExecutionContext) {
+    return dispatchConnector(request, env, context) ?? app.fetch(request, env, context)
+  },
   scheduled(_controller: ScheduledController, env: Bindings, context: ExecutionContext) {
+    if (env.MCP_AUTH && new Date(_controller.scheduledTime).getUTCMinutes() === 0) {
+      context.waitUntil(env.DB.prepare('DELETE FROM interview_drafts WHERE expires_at <= ?').bind(Date.now()).run())
+    }
     if (env.BETTER_AUTH_SECRET) context.waitUntil(deliverFocusNotifications(env.DB, env.BETTER_AUTH_SECRET, env.APP_ORIGIN))
   },
 }

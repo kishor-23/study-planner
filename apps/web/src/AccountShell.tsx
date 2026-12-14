@@ -48,6 +48,7 @@ interface AccountState {
   syncNow: () => void
 }
 const AccountSettings = createContext<AccountState | null>(null)
+export const useAccountSettings = () => useContext(AccountSettings)
 
 export default function AccountShell({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(() => navigator.onLine ? null : cachedAccount())
@@ -222,7 +223,7 @@ export default function AccountShell({ children }: { children: ReactNode }) {
       if (locked.current || read(signOutKey)) await revoke()
       const response = await fetch('/api/auth/sign-in/social', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: 'google', callbackURL: location.origin + '/', errorCallbackURL: location.origin + '/?signin=failed' }),
+        body: JSON.stringify({ provider: 'google', callbackURL: location.origin + '/' + (location.hash.startsWith('#interview-draft/') ? location.hash : ''), errorCallbackURL: location.origin + '/?signin=failed' }),
       })
       if (!response.ok) throw new Error()
       const { url } = await response.json() as { url?: string }
