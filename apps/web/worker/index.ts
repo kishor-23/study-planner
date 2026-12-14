@@ -9,6 +9,7 @@ import { connectorRoutes, dispatchConnector, type ConnectorBindings } from './co
 
 interface Bindings extends AccountBindings, ConnectorBindings {
   ASSETS: Fetcher
+  FOCUS_CRON_ENABLED?: string
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -121,6 +122,8 @@ export default {
     if (env.MCP_AUTH && new Date(_controller.scheduledTime).getUTCMinutes() === 0) {
       context.waitUntil(env.DB.prepare('DELETE FROM interview_drafts WHERE expires_at <= ?').bind(Date.now()).run())
     }
-    if (env.BETTER_AUTH_SECRET) context.waitUntil(deliverFocusNotifications(env.DB, env.BETTER_AUTH_SECRET, env.APP_ORIGIN))
+    if (env.BETTER_AUTH_SECRET && env.FOCUS_CRON_ENABLED !== 'false') {
+      context.waitUntil(deliverFocusNotifications(env.DB, env.BETTER_AUTH_SECRET, env.APP_ORIGIN))
+    }
   },
 }
