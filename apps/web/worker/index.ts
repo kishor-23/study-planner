@@ -88,7 +88,7 @@ app.get('/api/sync', async context => {
   const raw = context.req.query('cursor') ?? '0'
   const cursor = Number(raw)
   if (!/^\d+$/.test(raw) || !Number.isSafeInteger(cursor)) return context.json({ error: 'Invalid cursor' }, 400)
-  return context.json(await pull(context.env.DB, owner, cursor, context.req.query('todos') === '1'))
+  return context.json(await pull(context.env.DB, owner, cursor, context.req.query('todos')))
 })
 
 app.post('/api/sync', bodyLimit({ maxSize: 1_000_000 }), async context => {

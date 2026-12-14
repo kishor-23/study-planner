@@ -51,7 +51,7 @@ async function pullChanges(db: StudyDb, account: Account, signal: AbortSignal) {
   for (let page = 0; page < 25; page++) {
     const cursor = Number((await db.syncMeta.get('cursor'))?.value ?? 0)
     const changes = await request<{ cursor: number; hasMore: boolean; records: CloudRecord[] }>(
-      account, '/api/sync?todos=1&cursor=' + cursor, signal,
+      account, '/api/sync?todos=2&cursor=' + cursor, signal,
     )
     await db.transaction('rw', [...kinds.map(kind => db.table(kind)), db.syncMeta, db.pending, db.revisions], async () => {
       if (Number((await db.syncMeta.get('cursor'))?.value ?? 0) !== cursor) return

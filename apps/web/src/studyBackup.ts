@@ -16,7 +16,8 @@ const backupSchema = z.object({
   data: z.object({
     workspaces: z.array(schemas.workspaces), subjects: z.array(schemas.subjects),
     materials: z.array(schemas.materials.extend({ text: z.string() })),
-    tasks: z.array(schemas.tasks), todos: z.array(schemas.todos).default([]), events: z.array(schemas.events),
+    tasks: z.array(schemas.tasks), todos: z.array(schemas.todos).default([]),
+    todoCards: z.array(schemas.todoCards).default([]), events: z.array(schemas.events),
     quizzes: z.array(schemas.quizzes), decks: z.array(schemas.decks),
     flashcards: z.array(schemas.flashcards), attempts: z.array(schemas.attempts),
     notes: z.array(noteSchema).optional(),
@@ -48,7 +49,7 @@ function selectWorkspaces(data: BackupData, ids: string[]) {
   const quizIds = new Set(quizzes.map(row => row.id))
   return {
     workspaces: data.workspaces.filter(row => chosen.has(String(row.id))),
-    subjects: scoped(data.subjects), tasks: scoped(data.tasks), todos: scoped(data.todos), events: scoped(data.events),
+    subjects: scoped(data.subjects), tasks: scoped(data.tasks), todos: scoped(data.todos), todoCards: scoped(data.todoCards), events: scoped(data.events),
     materials: scoped(data.materials), quizzes, decks,
     flashcards: data.flashcards.filter(row => deckIds.has(row.deckId)),
     attempts: data.attempts.filter(row => quizIds.has(row.quizId)),

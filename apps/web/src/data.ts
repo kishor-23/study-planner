@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
-import { kinds, recordKey, type CloudRecord, type Kind, type Mutation } from '../shared/sync'
+import { kinds, recordKey, type CloudRecord, type Kind, type Mutation, type TodoCard } from '../shared/sync'
 import type { Card } from 'ts-fsrs'
 
 export interface Subject {
@@ -128,6 +128,7 @@ export type StudyDb = Dexie & {
   subjects: EntityTable<Subject, 'id'>
   tasks: EntityTable<Task, 'id'>
   todos: EntityTable<Todo, 'id'>
+  todoCards: EntityTable<TodoCard, 'id'>
   events: EntityTable<StudyEvent, 'id'>
 }
 const tracked = new WeakSet<Transaction>()
@@ -167,6 +168,9 @@ export function openStudyDb(name: string): StudyDb {
     // Earlier clients skipped to-do records. Replay cloud changes after upgrading.
     await transaction.table('syncMeta').delete('cursor')
   })
+  db.version(8).stores({ todoCards: 'id, workspaceId' }).upgrade(async transaction => {
+    await transaction.table('syncMeta').delete('cursor')
+  })
   if (name === 'StudyPilot') db.on('populate', () => db.workspaces.add(defaultWorkspace))
   else {
     for (const kind of kinds) {
@@ -202,6 +206,7 @@ export function deleteWorkspace(db: StudyDb, id: string) {
     await db.materials.where('workspaceId').equals(id).delete()
     await db.tasks.where('workspaceId').equals(id).delete()
     await db.todos.where('workspaceId').equals(id).delete()
+    await db.todoCards.where('workspaceId').equals(id).delete()
     await db.events.where('workspaceId').equals(id).delete()
     await db.subjects.where('workspaceId').equals(id).delete()
     await db.notes.where('workspaceId').equals(id).delete()

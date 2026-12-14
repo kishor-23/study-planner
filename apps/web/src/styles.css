@@ -737,8 +737,75 @@ body:has(.note-editor[data-focus="true"]) :is(.skip, .sidebar, .app-header, .bot
 .note-reader .note-print-paper .note-markdown { max-width: none; }
 .note-print-paper .note-markdown pre { white-space: pre; }
 
-.todo-page { max-width: 760px; }
-.todo-page .panel .item-list { margin: 0; }
-.todo-row .task-check { width: 44px; height: 44px; }
-.todo-row .todo-title { min-height: 44px; }
-.todo-row[data-completed] .todo-title { color: var(--muted); text-decoration: line-through; }
+main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(--canvas)); }
+.todo-board { --todo-ink: light-dark(#201c2a, #f8f1ff); }
+.todo-board [data-color="pink"] { --todo-paper: light-dark(#fbd3e3, #38232c); }
+.todo-board [data-color="blue"] { --todo-paper: light-dark(#cbe8f9, #1c303d); }
+.todo-board [data-color="peach"] { --todo-paper: light-dark(#fde5cb, #362920); }
+.todo-board [data-color="mint"] { --todo-paper: light-dark(#ceeade, #1d332b); }
+.todo-board [data-color="lavender"] { --todo-paper: light-dark(#e3daf4, #2e253d); }
+.todo-board [data-color="yellow"] { --todo-paper: light-dark(#fff0b8, #362f1d); }
+.todo-card-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 16px; align-items: start;
+}
+.todo-card { min-width: 0; padding: 16px 20px; border-radius: 24px; background: var(--todo-paper); color: var(--todo-ink); }
+.todo-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .82rem; font-weight: 650; }
+.todo-tag { border-radius: 999px; padding: 6px 12px; background: light-dark(#fff, #18151d); }
+.todo-card h2 { margin-top: 10px; font-size: 1.24rem; }
+.todo-card-title {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between; width: 100%;
+  border: 0; padding: 3px 0; background: transparent; color: inherit; font: inherit; text-align: left;
+}
+.todo-card-title span { min-width: 0; overflow-wrap: anywhere; }
+.todo-card-title svg { flex: none; opacity: .62; }
+.todo-check-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 33px; cursor: pointer; }
+.todo-check-row > input { position: absolute; inset-inline-start: 0; width: 23px; height: 23px; margin: 0; opacity: 0; }
+.todo-check-mark, .todo-draft-square { flex: 0 0 22px; width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 7px; }
+.todo-check-mark { display: grid; place-items: center; }
+.todo-check-row > input:focus-visible + .todo-check-mark { outline: 2px solid currentColor; outline-offset: 3px; }
+.todo-check-row > input:checked + .todo-check-mark { color: var(--todo-paper); background: var(--todo-ink); border-color: var(--todo-ink); }
+.todo-check-mark svg { width: 15px; visibility: hidden; }
+.todo-check-row > input:checked + .todo-check-mark svg { visibility: visible; }
+.todo-check-mark path, .todo-strike path, .todo-title-field path {
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.todo-item-title { position: relative; min-width: 0; overflow-wrap: anywhere; }
+.todo-check-row[data-done="true"] .todo-item-title { opacity: .7; }
+.todo-strike { position: absolute; left: 0; top: calc(50% - 4px); width: 100%; height: 8px; pointer-events: none; }
+.todo-composer { width: min(560px, calc(100% - 28px)); border: 0; border-radius: 27px; background: var(--todo-paper); color: var(--todo-ink); }
+.todo-composer::backdrop { background: #17162070; }
+.todo-composer form { padding: clamp(18px, 4vw, 28px); gap: 16px; }
+.todo-composer .section-title h2, .todo-fieldset legend { font-size: .79rem; letter-spacing: .06em; font-weight: 750; text-transform: uppercase; }
+.todo-composer .todo-close { border-radius: 50%; color: inherit; background: light-dark(#fff, #18151d); }
+.todo-title-field { position: relative; padding-bottom: 9px; }
+.todo-composer .todo-title-field input {
+  padding: 0; border: 0; border-radius: 0; background: transparent; font-size: clamp(1.45rem, 5vw, 2rem); font-weight: 800;
+}
+.todo-title-field svg { position: absolute; inset: auto 0 0; width: 100%; height: 10px; pointer-events: none; }
+.todo-fieldset { min-width: 0; border: 0; margin: 0; padding: 5px 0 0; }
+.todo-draft-row { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+.todo-draft-row input { flex: 1; min-width: 0; }
+.todo-composer .todo-draft-row input, .todo-composer select {
+  border-color: transparent; background: light-dark(#ffffffa8, #0005);
+}
+.todo-draft-row .icon-button { color: inherit; }
+.todo-composer-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; }
+.todo-composer-options > label { flex: 1; min-width: 94px; }
+.todo-swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+.todo-composer .todo-swatches label { place-items: center; width: 34px; height: 36px; }
+.todo-swatches input { appearance: none; width: 29px; height: 29px; margin: 0; border: 1px solid #7775; border-radius: 50%; background: var(--todo-paper); cursor: pointer; }
+.todo-swatches input:checked { outline: 2px solid var(--todo-ink); outline-offset: 2px; }
+.todo-swatches input:focus-visible { box-shadow: 0 0 0 5px var(--accent); }
+@keyframes todo-pencil { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes todo-composer-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .todo-check-row[data-done="true"] .todo-check-mark path,
+  .todo-strike path, .todo-title-field path { stroke-dasharray: 1; animation: todo-pencil .28s ease-out both; }
+  .todo-composer[open] { transform-origin: top right; animation: todo-composer-in .18s ease-out both; }
+}
+@media (max-width: 760px) {
+  .todo-card { padding: 15px 16px; }
+  .todo-check-row { min-height: 44px; }
+  .todo-card-title { min-height: 44px; }
+}

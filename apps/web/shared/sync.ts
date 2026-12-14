@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const kinds = ['workspaces', 'subjects', 'materials', 'tasks', 'todos', 'events', 'quizzes', 'decks', 'flashcards', 'attempts'] as const
+export const kinds = ['workspaces', 'subjects', 'materials', 'tasks', 'todos', 'todoCards', 'events', 'quizzes', 'decks', 'flashcards', 'attempts'] as const
 export type Kind = typeof kinds[number]
 const id = z.string().regex(/^[a-zA-Z0-9:_-]{1,128}$/)
 const optionalId = id.or(z.literal(''))
@@ -16,11 +16,23 @@ const question = z.strictObject({
   answer: z.number().int().min(0).max(3),
 })
 const inWorkspace = { id, workspaceId: id, subjectId: optionalId }
+export const todoColors = ['pink', 'blue', 'peach', 'mint', 'lavender', 'yellow'] as const
+export const todoTags = ['Study', 'Revision', 'Health', 'Work', 'Ideas', 'General'] as const
+export const todoItemLimit = 40
+const todoItem = z.strictObject({ id, title: label, completedAt: stamp.optional() })
+const todoCard = z.strictObject({
+  id, workspaceId: id, title: label, color: z.enum(todoColors), tag: z.enum(todoTags),
+  items: z.array(todoItem).max(todoItemLimit)
+    .refine(items => new Set(items.map(item => item.id)).size === items.length),
+})
+export type TodoCard = z.infer<typeof todoCard>
+export type TodoItem = z.infer<typeof todoItem>
 export const schemas = {
   workspaces: z.strictObject({ id, name: label, category: z.string().max(80) }),
   subjects: z.strictObject({ id, workspaceId: id, name: label, color: z.string().regex(/^#[\da-fA-F]{6}$/) }),
   materials: z.strictObject({ ...inWorkspace, title: label, text, url: materialUrl.optional(), updatedAt: stamp }),
   tasks: z.strictObject({ ...inWorkspace, title: label, due: date.or(z.literal('')), completedAt: stamp.optional() }),
+  todoCards: todoCard,
   todos: z.strictObject({ id, workspaceId: id, title: label, completedAt: stamp.optional() }),
   events: z.strictObject({ ...inWorkspace, title: label, start: date.or(wallTime), end: date.or(wallTime), allDay: z.boolean() })
     .refine(value => value.allDay ? date.safeParse(value.start).success && date.safeParse(value.end).success && value.end >= value.start
