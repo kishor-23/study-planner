@@ -11,9 +11,10 @@ function unpack(row: Row): CloudRecord {
   return { kind: row.kind, id: row.id, revision: row.revision, value: row.value === null ? null : JSON.parse(row.value) as RecordData }
 }
 
-export async function pull(database: D1Database, owner: string, cursor: number) {
+export async function pull(database: D1Database, owner: string, cursor: number, includeTodos = false) {
   const { results } = await database.prepare(
-    'SELECT kind, id, revision, value, seq FROM sync_records WHERE owner = ? AND seq > ? ORDER BY seq LIMIT 21',
+    `SELECT kind, id, revision, value, seq FROM sync_records WHERE owner = ? AND seq > ?
+      ${includeTodos ? '' : "AND kind <> 'todos'"} ORDER BY seq LIMIT 21`,
   ).bind(owner, cursor).all<Row>()
   const page: Row[] = []
   let bytes = 0
@@ -59,7 +60,7 @@ function statement(database: D1Database, owner: string, mutation: Mutation) {
     if (kind === 'quizzes') excludeChildren('attempts', 'quizId')
     if (kind === 'materials') excludeChildren('quizzes', 'materialId')
     if (kind === 'workspaces') {
-      for (const child of ['subjects', 'materials', 'tasks', 'events', 'quizzes', 'decks']) excludeChildren(child, 'workspaceId')
+      for (const child of ['subjects', 'materials', 'tasks', 'todos', 'events', 'quizzes', 'decks']) excludeChildren(child, 'workspaceId')
     }
     if (kind === 'subjects') {
       for (const child of ['materials', 'tasks', 'events', 'quizzes', 'decks']) excludeChildren(child, 'subjectId')
@@ -95,7 +96,7 @@ function workspaceDependents(database: D1Database, owner: string, mutation: Muta
       (SELECT id FROM sync_records WHERE owner = ? AND kind = 'quizzes'
         AND json_extract(value, '$.workspaceId') = ?))
     ) ${guard}`).bind(owner, owner, mutation.id, owner, mutation.id, ...parameters)
-  const direct = database.prepare(`${tombstone} AND kind IN ('subjects', 'materials', 'tasks', 'events', 'quizzes', 'decks')
+  const direct = database.prepare(`${tombstone} AND kind IN ('subjects', 'materials', 'tasks', 'todos', 'events', 'quizzes', 'decks')
     AND json_extract(value, '$.workspaceId') = ? ${guard}`).bind(owner, mutation.id, ...parameters)
   return [nested, direct]
 }

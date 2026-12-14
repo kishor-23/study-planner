@@ -19,6 +19,7 @@ import FocusSession from './FocusSession'
 import AppInstall from './AppInstall'
 import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
+import Todos from './Todos'
 
 const Notes = lazy(() => import('./Notes'))
 
@@ -27,6 +28,7 @@ const navigation = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'subjects', label: 'Subjects', icon: Library },
     { id: 'tasks', label: 'Tasks', icon: ClipboardList },
+    { id: 'todos', label: 'To-do list', icon: CircleCheck },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   ] },
   { label: 'Learning', items: [
@@ -455,6 +457,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
       </>}
+      {data && page === 'todos' && <Todos key={workspaceId} workspaceId={workspaceId} />}
       {data && page === 'notes' && <Suspense fallback={<PlannerLoading label="Opening your notes…" />}>
         <Notes workspaceId={workspaceId} subjects={subjects} tasks={tasks}
           openTask={task => setDraft({ kind: 'task', item: task })} />

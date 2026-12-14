@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const kinds = ['workspaces', 'subjects', 'materials', 'tasks', 'events', 'quizzes', 'decks', 'flashcards', 'attempts'] as const
+export const kinds = ['workspaces', 'subjects', 'materials', 'tasks', 'todos', 'events', 'quizzes', 'decks', 'flashcards', 'attempts'] as const
 export type Kind = typeof kinds[number]
 const id = z.string().regex(/^[a-zA-Z0-9:_-]{1,128}$/)
 const optionalId = id.or(z.literal(''))
@@ -21,6 +21,7 @@ export const schemas = {
   subjects: z.strictObject({ id, workspaceId: id, name: label, color: z.string().regex(/^#[\da-fA-F]{6}$/) }),
   materials: z.strictObject({ ...inWorkspace, title: label, text, url: materialUrl.optional(), updatedAt: stamp }),
   tasks: z.strictObject({ ...inWorkspace, title: label, due: date.or(z.literal('')), completedAt: stamp.optional() }),
+  todos: z.strictObject({ id, workspaceId: id, title: label, completedAt: stamp.optional() }),
   events: z.strictObject({ ...inWorkspace, title: label, start: date.or(wallTime), end: date.or(wallTime), allDay: z.boolean() })
     .refine(value => value.allDay ? date.safeParse(value.start).success && date.safeParse(value.end).success && value.end >= value.start
       : wallTime.safeParse(value.start).success && wallTime.safeParse(value.end).success && value.end > value.start),

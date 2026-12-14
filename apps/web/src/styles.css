@@ -742,3 +742,13 @@ body:has(.note-editor[data-focus="true"]) :is(.skip, .sidebar, .app-header, .bot
 .note-print-paper > h2 { margin: 0 0 24px; font-size: 2rem; }
 .note-reader .note-print-paper .note-markdown { max-width: none; }
 .note-print-paper .note-markdown pre { white-space: pre; }
+
+.todo-page { display: grid; gap: 14px; max-width: 760px; }
+.todo-page .page-heading { margin-bottom: 0; }
+.todo-form { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.todo-form input { flex: 1 1 110px; width: 0; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.todo-row { flex-wrap: wrap; }
+.todo-row .todo-form, .todo-confirm { flex: 1 0 100%; }
+.todo-confirm { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.todo-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.todo-row .icon-button, .todo-row .task-check { min-width: 44px; min-height: 44px; }

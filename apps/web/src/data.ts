@@ -16,6 +16,12 @@ export interface Task {
   due: string
   completedAt?: string
 }
+export interface Todo {
+  id: string
+  workspaceId: string
+  title: string
+  completedAt?: string
+}
 export interface StudyEvent {
   workspaceId: string
   id: string
@@ -121,6 +127,7 @@ export type StudyDb = Dexie & {
   attempts: EntityTable<Attempt, 'id'>
   subjects: EntityTable<Subject, 'id'>
   tasks: EntityTable<Task, 'id'>
+  todos: EntityTable<Todo, 'id'>
   events: EntityTable<StudyEvent, 'id'>
 }
 const tracked = new WeakSet<Transaction>()
@@ -156,6 +163,10 @@ export function openStudyDb(name: string): StudyDb {
   })
   db.version(5).stores({ pending: 'key', revisions: 'key', syncMeta: 'key' })
   db.version(6).stores({ notes: 'id, workspaceId' })
+  db.version(7).stores({ todos: 'id, workspaceId' }).upgrade(async transaction => {
+    // Earlier clients skipped to-do records. Replay cloud changes after upgrading.
+    await transaction.table('syncMeta').delete('cursor')
+  })
   if (name === 'StudyPilot') db.on('populate', () => db.workspaces.add(defaultWorkspace))
   else {
     for (const kind of kinds) {
@@ -190,6 +201,7 @@ export function deleteWorkspace(db: StudyDb, id: string) {
     await db.quizzes.where('workspaceId').equals(id).delete()
     await db.materials.where('workspaceId').equals(id).delete()
     await db.tasks.where('workspaceId').equals(id).delete()
+    await db.todos.where('workspaceId').equals(id).delete()
     await db.events.where('workspaceId').equals(id).delete()
     await db.subjects.where('workspaceId').equals(id).delete()
     await db.notes.where('workspaceId').equals(id).delete()
