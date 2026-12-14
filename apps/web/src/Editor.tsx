@@ -12,6 +12,7 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
   draft: Draft; subjects: Subject[]; workspaceId: string; close: () => void
 }) {
   const db = useStudyDb()
+  const kindLabel = draft.kind === 'subject' ? 'topic' : draft.kind
   const dialog = useRef<HTMLDialogElement>(null)
   const item = draft.kind === 'subject' ? undefined : draft.item
   const initialStart = draft.kind === 'event' ? draft.item?.start ?? draft.start : undefined
@@ -84,7 +85,7 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
   return <dialog ref={dialog} aria-labelledby="editor-heading" onCancel={event => { event.preventDefault(); if (!busy) close() }}>
     <form onSubmit={save}>
       <div className="section-title">
-        <h2 id="editor-heading">{item ? 'Edit' : 'New'} {draft.kind}</h2>
+        <h2 id="editor-heading">{item ? 'Edit' : 'New'} {kindLabel}</h2>
         <button type="button" className="icon-button" aria-label="Close" onClick={close} disabled={busy}><X size={20} /></button>
       </div>
       <label>{draft.kind === 'subject' ? 'Name' : 'Title'}
@@ -95,9 +96,9 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
           <input type="radio" name="color" aria-label={['Purple', 'Green', 'Orange', 'Blue', 'Pink'][index]}
             checked={color === value} onChange={() => setColor(value)} style={{ accentColor: value }} />
         </label>)}
-      </div></fieldset> : <label>Subject
+      </div></fieldset> : <label>Topic
         <select value={subject} onChange={event => setSubject(event.target.value)}>
-          <option value="">No subject</option>
+          <option value="">No topic</option>
           {subjects.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select>
       </label>}
@@ -120,7 +121,7 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
       <div className="form-actions">
         {item && <button type="button" className="danger" disabled={busy}
           onClick={() => deleting ? void remove() : setDeleting(true)}><Trash2 size={16} />{deleting ? 'Confirm delete' : 'Delete'}</button>}
-        <button className="button primary" disabled={busy}>{busy ? 'Saving…' : 'Save ' + draft.kind}</button>
+        <button className="button primary" disabled={busy}>{busy ? 'Saving…' : 'Save ' + kindLabel}</button>
       </div>
     </form>
   </dialog>

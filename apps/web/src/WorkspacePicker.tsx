@@ -94,7 +94,7 @@ export default function WorkspacePicker({ workspaces, active, select }: {
     <dialog ref={dialog} aria-labelledby="workspace-heading" onCancel={event => { if (busy) event.preventDefault() }}>
       {confirmDelete ? <div className="workspace-delete">
         <h2 id="workspace-heading">Delete {active.name}?</h2>
-        <p>This permanently deletes this workspace and its subjects, tasks, events, materials, quizzes, flashcards, and local notes. You can export notes from the Account panel before deleting. Signed-in study records sync to your other devices.</p>
+        <p>This permanently deletes this workspace and its topics, tasks, events, materials, quizzes, flashcards, and local notes. You can export notes from the Account panel before deleting. Signed-in study records sync to your other devices.</p>
         {error && <p role="alert" className="error">{error}</p>}
         <div className="form-actions">
           <button type="button" className="button secondary" autoFocus disabled={busy} onClick={() => {

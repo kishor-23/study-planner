@@ -4,14 +4,14 @@ title: Planner, materials, and practice
 
 ## Plan and review
 
-- **Today** shows due tasks, flashcards to review, an upcoming event, and subject progress. **Study activity** counts tasks completed per day for the last seven days in the active workspace. It counts completion dates and excludes quiz scores, reviews, and timer sessions.
+- **Today** shows due tasks, flashcards to review, an upcoming event, and topic progress. **Study activity** counts tasks completed per day for the last seven days in the active workspace. It counts completion dates and excludes quiz scores, reviews, and timer sessions.
 - **Tasks** lets you create, edit, complete, and revisit tasks. Use Today, Upcoming, and Completed filters.
 - **Calendar** groups tasks and events by date. On desktop, choose month, week, or agenda. The mobile study plan shows a compact month and the selected day's agenda.
 - **Start focus** opens a countdown for a pending task or a general study session. Choose 15, 25, or 45 minutes, then start, pause, resume, or tap **Done**. Focus sessions currently have no persisted study-time history.
 
 ## Collect study materials
 
-Open **Materials → New material**. Enter a title and a resource link. Assign a subject if you want to filter the library later.
+Open **Materials → New material**. Enter a title and a resource link. Assign a topic if you want to filter the library later.
 
 - **YouTube** watch, Shorts, live, and short links that identify a video get an inline player. Playback starts on request. Use **Open in YouTube** if the publisher restricts embedding.
 - **Web links** are bookmarks. Select the site name to open the page in a new tab.
@@ -26,7 +26,7 @@ New entries save link metadata. If you previously uploaded a file, open the item
 
 ## Write and link notes
 
-Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **View** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by subject or tag.
+Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create a note, then use the formatting controls or write directly in Markdown. **View** shows rendered headings, links, and checklists. Pin notes you revisit and filter the library by topic or tag.
 
 Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or back up a workspace from Account to include your local notes.
 

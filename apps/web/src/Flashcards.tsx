@@ -179,9 +179,9 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
         {editing.kind === 'deck' ? <>
           <label>Deck name<input autoFocus required maxLength={120} value={editing.value.title}
             onChange={event => setEditing({ ...editing, value: { ...editing.value, title: event.target.value } })} /></label>
-          <label>Subject<select value={editing.value.subjectId}
+          <label>Topic<select value={editing.value.subjectId}
             onChange={event => setEditing({ ...editing, value: { ...editing.value, subjectId: event.target.value } })}>
-            <option value="">No subject</option>
+            <option value="">No topic</option>
             {subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
           </select></label>
         </> : <>

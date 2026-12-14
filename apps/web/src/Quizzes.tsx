@@ -89,14 +89,14 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
       <fieldset disabled={busy}>
         <label>Quiz title<input required maxLength={120} value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })} /></label>
         <div className="form-grid study-fields">
-          <label>Subject<select value={editing.subjectId} onChange={event => setEditing({ ...editing, subjectId: event.target.value })}>
-            <option value="">No subject</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+          <label>Topic<select value={editing.subjectId} onChange={event => setEditing({ ...editing, subjectId: event.target.value })}>
+            <option value="">No topic</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
           </select></label>
           <label>Related material<select value={editing.materialId} onChange={event => setEditing({ ...editing, materialId: event.target.value })}>
             <option value="">No material</option>{data?.materials.map(material => <option key={material.id} value={material.id}>{material.title}</option>)}
           </select></label>
         </div>
-        <button type="button" className="text-button" onClick={addSubject}><Plus size={16} /> Subject</button>
+        <button type="button" className="text-button" onClick={addSubject}><Plus size={16} /> Topic</button>
         {editing.questions.map((question, index) => <fieldset className="question" key={index}>
           <legend>Question {index + 1}</legend>
           <label>Prompt<input required value={question.prompt} onChange={event => updateQuestion(index, { prompt: event.target.value })} /></label>

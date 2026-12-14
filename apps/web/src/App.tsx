@@ -26,7 +26,7 @@ const Notes = lazy(() => import('./Notes'))
 const navigation = [
   { label: 'Workspace', items: [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'subjects', label: 'Subjects', icon: Library },
+    { id: 'topics', label: 'Topics', icon: Library },
     { id: 'tasks', label: 'Tasks', icon: ClipboardList },
     { id: 'todos', label: 'To-do list', icon: CircleCheck },
     { id: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -53,7 +53,9 @@ const mobileLayout = '(max-width: 760px)'
 const filters = ['Today', 'Upcoming', 'Completed'] as const
 
 function activePage(): Page {
-  return pages.find(page => '#' + page.id === location.hash.split('/')[0])?.id ?? 'dashboard'
+  const route = location.hash.split('/')[0]
+  if (route === '#subjects') return 'topics'
+  return pages.find(page => '#' + page.id === route)?.id ?? 'dashboard'
 }
 
 function SubjectTag({ subject }: { subject?: Subject }) {
@@ -403,7 +405,7 @@ function StudyWorkspace({ active, workspaces, select }: {
             </ul>
           </section>
           <section className="panel">
-            <div className="section-title"><h2><CircleCheck size={20} /> Subject progress</h2><button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Subject</button></div>
+            <div className="section-title"><h2><CircleCheck size={20} /> Topic progress</h2><button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Topic</button></div>
             <p className="muted">Tasks due this week</p>
             {subjects.length ? <ul className="progress-list">{subjects.map(subject => {
               const due = tasks.filter(task => task.subjectId === subject.id && task.due >= weekStart && task.due <= weekEnd)
@@ -412,7 +414,7 @@ function StudyWorkspace({ active, workspaces, select }: {
                 <div><span><i style={{ background: subject.color }} />{subject.name}</span><small>{done}/{due.length} done</small></div>
                 <progress value={done} max={due.length || 1} aria-label={subject.name + ' tasks completed'} style={{ accentColor: subject.color }} />
               </li>
-            })}</ul> : <p className="empty">Add a subject to track your progress.</p>}
+            })}</ul> : <p className="empty">Add a topic to track your progress.</p>}
           </section>
           <section className="panel dashboard-tasks">
             <div className="section-title"><h2><ClipboardList size={20} /> {todaySelection === todayKey ? 'Today’s tasks' : shortDate(todaySelection) + ' tasks'}</h2><a className="text-button" href="#tasks">All tasks <ArrowRight size={16} /></a></div>
@@ -424,10 +426,10 @@ function StudyWorkspace({ active, workspaces, select }: {
           </section>
         </div>
       </>}
-      {data && page === 'subjects' && <>
+      {data && page === 'topics' && <>
         <div className="page-heading dashboard-heading">
-          <div><h1>Subjects</h1><p>Track tasks and upcoming events for each subject.</p></div>
-          <button className="button primary" onClick={() => setDraft({ kind: 'subject' })}><Plus size={17} /> New subject</button>
+          <div><h1>Topics</h1><p>Track tasks and upcoming events for each topic.</p></div>
+          <button className="button primary" onClick={() => setDraft({ kind: 'subject' })}><Plus size={17} /> New topic</button>
         </div>
         {subjects.length ? <div className="study-grid subjects-grid">{subjects.map(subject => {
           const subjectTasks = tasks.filter(task => task.subjectId === subject.id)
@@ -443,7 +445,7 @@ function StudyWorkspace({ active, workspaces, select }: {
               <strong>{next.title}</strong><span className="muted">{shortDate(next.start, { dateStyle: 'medium', ...(next.allDay ? {} : { timeStyle: 'short' }) })}</span>
             </button>}
           </article>
-        })}</div> : <p className="panel empty">Add a subject to organize your study plan.</p>}
+        })}</div> : <p className="panel empty">Add a topic to organize your study plan.</p>}
       </>}
       {data && page === 'tasks' && <>
         <div className="page-heading dashboard-heading">
@@ -455,7 +457,7 @@ function StudyWorkspace({ active, workspaces, select }: {
             <div className="filters" aria-label="Task filters">
               {filters.map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}
             </div>
-            <button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Subject</button>
+            <button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Topic</button>
           </div>
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>

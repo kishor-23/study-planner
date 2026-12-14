@@ -138,7 +138,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
   }
 
   return <>
-    <div className="page-heading"><h1>Study materials</h1><p>Bookmark YouTube videos, websites, and Google Drive PDFs by subject.</p></div>
+    <div className="page-heading"><h1>Study materials</h1><p>Bookmark YouTube videos, websites, and Google Drive PDFs by topic.</p></div>
     {notice && <p className="notice" role="status">{notice}</p>}
     {editing ? <form className="panel study-form" onSubmit={save}>
       <div className="section-title"><h2>{editing.updatedAt ? 'Edit material' : 'New material'}</h2>
@@ -146,10 +146,10 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
       </div>
       <fieldset disabled={busy}>
         <label>Title<input required maxLength={120} value={editing.title} onChange={event => setEditing({ ...editing, title: event.target.value })} /></label>
-        <label>Subject<select value={editing.subjectId} onChange={event => setEditing({ ...editing, subjectId: event.target.value })}>
-          <option value="">No subject</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+        <label>Topic<select value={editing.subjectId} onChange={event => setEditing({ ...editing, subjectId: event.target.value })}>
+          <option value="">No topic</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select></label>
-        <button type="button" className="text-button" onClick={addSubject}><Plus size={16} /> Subject</button>
+        <button type="button" className="text-button" onClick={addSubject}><Plus size={16} /> Topic</button>
         <label>Resource link<input type="url" inputMode="url" maxLength={2048} placeholder="https://"
           required={!editing.file && !editing.text.trim()}
           value={editing.url ?? ''} onChange={event => setEditing({ ...editing, url: event.target.value })} /></label>
@@ -176,8 +176,8 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
     </form> : <>
       <div className="study-toolbar">
         <label className="search"><Search size={17} /><input aria-label="Search materials" placeholder="Search materials" value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <select aria-label="Filter materials by subject" value={subjectFilter} onChange={event => setSubjectFilter(event.target.value)}>
-          <option value="">All subjects</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+        <select aria-label="Filter materials by topic" value={subjectFilter} onChange={event => setSubjectFilter(event.target.value)}>
+          <option value="">All topics</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select>
         <button className="button primary" onClick={() => open()}><Plus size={18} /> New material</button>
       </div>
@@ -186,7 +186,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
         return <article className="panel study-card" key={material.id}>
           <div className="card-icon">{url.success ? <Link2 size={21} /> : <FileText size={21} />}</div>
           <h2><button className="item-main" onClick={() => open(material)}>{material.title}</button></h2>
-          <p className="muted">{subjects.find(subject => subject.id === material.subjectId)?.name ?? 'No subject'} · {shortDate(material.updatedAt)}</p>
+          <p className="muted">{subjects.find(subject => subject.id === material.subjectId)?.name ?? 'No topic'} · {shortDate(material.updatedAt)}</p>
           {(material.text || material.file) && <p className="material-excerpt">{material.text || material.file?.name}</p>}
           {url.success && <MaterialLink key={url.data} url={url.data} title={material.title} />}
         </article>

@@ -233,8 +233,8 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
         onChange={event => save({ title: event.target.value })} />
     </label>
     <div className="note-metadata">
-      <label>Subject<select value={draft.subjectId} onChange={event => save({ subjectId: event.target.value })}>
-        <option value="">No subject</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+      <label>Topic<select value={draft.subjectId} onChange={event => save({ subjectId: event.target.value })}>
+        <option value="">No topic</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
       </select></label>
       <div className="note-tools">
         <input ref={tagInput} aria-label="New tag" placeholder="New tag" maxLength={32}
@@ -408,8 +408,8 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
           <label className="search"><Search size={17} aria-hidden="true" />
             <input aria-label="Search notes" placeholder="Search notes" value={query} onChange={event => setQuery(event.target.value)} />
           </label>
-          <select aria-label="Filter notes by subject" value={subject} onChange={event => setSubject(event.target.value)}>
-            <option value="">All subjects</option>{subjects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          <select aria-label="Filter notes by topic" value={subject} onChange={event => setSubject(event.target.value)}>
+            <option value="">All topics</option>{subjects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
           <select aria-label="Filter notes by tag" value={tag} onChange={event => setTag(event.target.value)}>
             <option value="">All tags</option>{tags.map(item => <option key={item} value={item}>{item}</option>)}
