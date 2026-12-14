@@ -84,7 +84,20 @@ try {
       code_challenge: createHash('sha256').update(verifier).digest('base64url'), resource: origin + '/api/mcp',
     })
     const consent = await fetch('/api/mcp-oauth/authorize?' + query, { headers: { Cookie: cookie } })
-    assert.match(await consent.text(), /Allow connector/)
+    assert.equal(consent.headers.get('Referrer-Policy'), 'same-origin')
+    const consentHtml = await consent.text()
+    assert.match(consentHtml, /Allow connector/)
+    assert.ok(consentHtml.includes('action="' + origin + '/api/mcp-oauth/authorize?'))
+    const httpConsent = await mf.dispatchFetch(origin.replace('https:', 'http:') + '/api/mcp-oauth/authorize?' + query, {
+      redirect: 'manual',
+    })
+    assert.equal(httpConsent.status, 307)
+    assert.equal(httpConsent.headers.get('Location'), origin + '/api/mcp-oauth/authorize?' + query)
+    const crossOrigin = await fetch('/api/mcp-oauth/authorize?' + query, {
+      method: 'POST', headers: { Cookie: cookie, Origin: 'null', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'workspace=',
+    })
+    assert.equal(crossOrigin.status, 403)
     const authorization = await fetch('/api/mcp-oauth/authorize?' + query, {
       method: 'POST', redirect: 'manual',
       headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' },

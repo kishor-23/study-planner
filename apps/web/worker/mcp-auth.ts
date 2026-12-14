@@ -57,7 +57,7 @@ function page(body: string, nonce: string) {
 <style nonce="${nonce}">:root{font-family:system-ui;color-scheme:light dark}body{margin:auto;max-width:30rem;padding:3rem 1rem}form,label{display:grid;gap:.75rem}button,select{padding:.65rem;font:inherit}p{line-height:1.5}</style>
 <main><h1>Connect StudyPilot</h1>${body}</main></html>`, {
     headers: {
-      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'same-origin',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
     },
   })
@@ -73,7 +73,14 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
     const env = this.env
     if (env.MCP_ENABLED !== 'true' || !configured(env)) return new Response('Connector unavailable', { status: 503 })
     const url = new URL(request.url)
-    if (url.origin !== env.APP_ORIGIN) return new Response('Invalid issuer', { status: 400 })
+    if (url.origin !== env.APP_ORIGIN) {
+      const canonical = new URL(env.APP_ORIGIN)
+      if (request.method === 'GET' && url.pathname === authorizePath && url.protocol === 'http:' &&
+        canonical.protocol === 'https:' && url.host === canonical.host) {
+        return Response.redirect(canonical.origin + url.pathname + url.search, 307)
+      }
+      return new Response('Invalid issuer', { status: 400 })
+    }
     const provider = oauth(env)
     if (url.pathname === '/api/mcp-oauth/register') {
       if (!env.MCP_OAUTH_RATE) return new Response('Registration unavailable', { status: 503 })
@@ -113,7 +120,7 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
         .bind(owner).all<{ id: string; value: string }>()
       const options = results.map(row => `<option value="${escape(row.id)}">${escape(JSON.parse(row.value).name)}</option>`).join('')
       return page(`<p>Allow <strong>${assistant}</strong> (${escape(client?.clientName ?? assistant)}) to read the selected workspace and propose study plans. Every draft needs your approval in StudyPilot.</p>
-<form method="post" action="${escape(url.pathname + url.search)}"><label>Workspace<select name="workspace"><option value="">Allow proposals for a new workspace</option>${options}</select></label><button type="submit">Allow connector</button></form>`, nonce)
+<form method="post" action="${escape(env.APP_ORIGIN + url.pathname + url.search)}"><label>Workspace<select name="workspace"><option value="">Allow proposals for a new workspace</option>${options}</select></label><button type="submit">Allow connector</button></form>`, nonce)
     }
 
     const form = await request.formData().catch(() => null)
