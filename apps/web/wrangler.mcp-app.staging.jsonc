@@ -1,4 +1,5 @@
 {
+  // Used by the staging Worker build on feat/interview-mcp.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "studypilot-mcp-app-staging",
   "main": "./worker/index.ts",
