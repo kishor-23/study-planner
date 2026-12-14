@@ -390,6 +390,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           <button className="button primary focus-start" onClick={() => setFocus({ title: focusTask?.title ?? 'Study timer',
             subject: focusTask ? getSubject(focusTask.subjectId)?.name : undefined })}><Play size={16} fill="currentColor" aria-hidden="true" /> Start focus</button>
         </section>
+        <Todos key={db.name + workspaceId} workspaceId={workspaceId} dashboard />
         <div className="dashboard-grid">
           <section className="panel">
             <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2><span className="muted">Last 7 days</span></div>
@@ -459,7 +460,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
       </>}
-      {data && page === 'todos' && <Todos key={workspaceId} workspaceId={workspaceId} />}
+      {data && page === 'todos' && <Todos key={db.name + workspaceId} workspaceId={workspaceId} />}
       {data && page === 'notes' && <Suspense fallback={<PlannerLoading label="Opening your notes…" />}>
         <Notes workspaceId={workspaceId} subjects={subjects} tasks={tasks}
           openTask={task => setDraft({ kind: 'task', item: task })} />

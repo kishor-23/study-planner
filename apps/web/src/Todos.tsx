@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Pencil, Plus, X } from 'lucide-react'
+import { ArrowRight, Pencil, Pin, Plus, X } from 'lucide-react'
 import { todoColors, todoTags, todoItemLimit, type TodoCard, type TodoItem } from '../shared/sync'
 import { dateKey, write, type Todo } from './data'
 import { useStudyDb } from './StudyStorage'
@@ -29,7 +29,7 @@ function ChecklistItem({ item, disabled, toggle }: { item: TodoItem; disabled: b
   </label>
 }
 
-export default function Todos({ workspaceId }: { workspaceId: string }) {
+export default function Todos({ workspaceId, dashboard = false }: { workspaceId: string; dashboard?: boolean }) {
   const db = useStudyDb()
   const cards = useLiveQuery(() => db.transaction('r', db.todos, db.todoCards, async () => [
     ...await db.todoCards.where('workspaceId').equals(workspaceId).toArray(),
@@ -41,6 +41,21 @@ export default function Todos({ workspaceId }: { workspaceId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(false)
+  const pinKey = db.name + ':pinned-todo:' + workspaceId
+  const [pinnedId, setPinnedId] = useState<string | null>(() => {
+    try { return localStorage.getItem(pinKey) } catch { return null }
+  })
+  const pinned = cards?.find(card => card.id === pinnedId)
+
+  function pin(id: string | null) {
+    setPinnedId(id)
+    try {
+      if (id) localStorage.setItem(pinKey, id)
+      else localStorage.removeItem(pinKey)
+    } catch {
+      setError('This browser could not remember the pinned card.')
+    }
+  }
 
   const items = (cards ?? []).flatMap(card => card.items)
   const today = dateKey()
@@ -112,7 +127,10 @@ export default function Todos({ workspaceId }: { workspaceId: string }) {
         if (!updated) throw new Error('Card was removed')
       } else await db.todoCards.add(card)
     })
-    if (saved) dialog.current?.close()
+    if (saved) {
+      if (draft.legacy && draft.id === pinnedId) pin(card.id)
+      dialog.current?.close()
+    }
   }
 
   function toggle(card: TodoCard & { legacy?: boolean }, id: string) {
@@ -135,8 +153,41 @@ export default function Todos({ workspaceId }: { workspaceId: string }) {
       return
     }
     const id = draft.id
-    if (await change(() => draft.legacy ? db.todos.delete(id) : db.todoCards.delete(id))) dialog.current?.close()
+    if (await change(() => draft.legacy ? db.todos.delete(id) : db.todoCards.delete(id))) {
+      if (id === pinnedId) pin(null)
+      dialog.current?.close()
+    }
   }
+
+  function renderCard(card: TodoCard & { legacy?: boolean }) {
+    return <article className="todo-card" data-color={card.color} key={card.id}>
+      <div className="todo-card-meta">
+        <span className="todo-tag">{tagIcons[card.tag] && <span aria-hidden="true">{tagIcons[card.tag]} </span>}{card.tag}</span>
+        <div className="todo-card-actions">
+          <span>{card.items.filter(item => item.completedAt).length}/{card.items.length} done</span>
+          <button type="button" className="icon-button todo-pin" aria-label={'Pin card ' + card.title}
+            aria-pressed={pinnedId === card.id} title={pinnedId === card.id ? 'Unpin from Dashboard' : 'Pin to Dashboard'}
+            disabled={busy} onClick={() => pin(pinnedId === card.id ? null : card.id)}>
+            <Pin size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <h2>{dashboard ? card.title : <button type="button" className="todo-card-title"
+        aria-label={'Edit card ' + card.title} onClick={() => open(card)}>
+        <span>{card.title}</span><Pencil size={15} aria-hidden="true" />
+      </button>}</h2>
+      {card.items.map(item => <ChecklistItem key={item.id} item={item} disabled={busy} toggle={() => toggle(card, item.id)} />)}
+    </article>
+  }
+
+  if (dashboard) return <section className="panel todo-dashboard" aria-labelledby="dashboard-todo-heading">
+    <div className="section-title">
+      <h2 id="dashboard-todo-heading">To-do list</h2>
+      <a href="#todos" className="text-button">Open board <ArrowRight size={16} aria-hidden="true" /></a>
+    </div>
+    {error && <p role="alert" className="error">{error}</p>}
+    {pinned ? renderCard(pinned) : cards && <p className="muted">Pin a card from your to-do board to see it here.</p>}
+  </section>
 
   return <div className="todo-board">
     <div className="page-heading dashboard-heading">
@@ -147,16 +198,7 @@ export default function Todos({ workspaceId }: { workspaceId: string }) {
     </div>
     {error && !dialog.current?.open && <p role="alert" className="error">{error}</p>}
     {cards && (cards.length ? <div className="todo-card-grid">
-      {cards.map(card => <article className="todo-card" data-color={card.color} key={card.id}>
-        <div className="todo-card-meta">
-          <span className="todo-tag">{tagIcons[card.tag] && <span aria-hidden="true">{tagIcons[card.tag]} </span>}{card.tag}</span>
-          <span>{card.items.filter(item => item.completedAt).length}/{card.items.length} done</span>
-        </div>
-        <h2><button type="button" className="todo-card-title" aria-label={'Edit card ' + card.title} onClick={() => open(card)}>
-          <span>{card.title}</span><Pencil size={15} aria-hidden="true" />
-        </button></h2>
-        {card.items.map(item => <ChecklistItem key={item.id} item={item} disabled={busy} toggle={() => toggle(card, item.id)} />)}
-      </article>)}
+      {cards.map(renderCard)}
     </div> : <p className="panel empty">Add a card to start your list.</p>)}
 
     <dialog className="todo-composer" data-color={draft.color} ref={dialog} aria-labelledby="todo-editor-heading"

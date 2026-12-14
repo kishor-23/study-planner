@@ -734,13 +734,13 @@ body:has(.note-editor[data-focus="true"]) :is(.skip, .sidebar, .app-header, .bot
 .note-print-paper .note-markdown pre { white-space: pre; }
 
 main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(--canvas)); }
-.todo-board { --todo-ink: light-dark(#201c2a, #f8f1ff); }
-.todo-board [data-color="pink"] { --todo-paper: light-dark(#fbd3e3, #38232c); }
-.todo-board [data-color="blue"] { --todo-paper: light-dark(#cbe8f9, #1c303d); }
-.todo-board [data-color="peach"] { --todo-paper: light-dark(#fde5cb, #362920); }
-.todo-board [data-color="mint"] { --todo-paper: light-dark(#ceeade, #1d332b); }
-.todo-board [data-color="lavender"] { --todo-paper: light-dark(#e3daf4, #2e253d); }
-.todo-board [data-color="yellow"] { --todo-paper: light-dark(#fff0b8, #362f1d); }
+:is(.todo-board, .todo-dashboard) { --todo-ink: light-dark(#201c2a, #f8f1ff); }
+:is(.todo-board, .todo-dashboard) [data-color="pink"] { --todo-paper: light-dark(#fbd3e3, #38232c); }
+:is(.todo-board, .todo-dashboard) [data-color="blue"] { --todo-paper: light-dark(#cbe8f9, #1c303d); }
+:is(.todo-board, .todo-dashboard) [data-color="peach"] { --todo-paper: light-dark(#fde5cb, #362920); }
+:is(.todo-board, .todo-dashboard) [data-color="mint"] { --todo-paper: light-dark(#ceeade, #1d332b); }
+:is(.todo-board, .todo-dashboard) [data-color="lavender"] { --todo-paper: light-dark(#e3daf4, #2e253d); }
+:is(.todo-board, .todo-dashboard) [data-color="yellow"] { --todo-paper: light-dark(#fff0b8, #362f1d); }
 .todo-card-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
   gap: 16px; align-items: start;
@@ -804,4 +804,15 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   .todo-card { padding: 15px 16px; }
   .todo-check-row { min-height: 44px; }
   .todo-card-title { min-height: 44px; }
+}
+
+.todo-card-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.todo-pin { color: inherit; min-width: 36px; min-height: 36px; }
+.todo-pin[aria-pressed="true"] { background: light-dark(#fff, #18151d); }
+.todo-pin[aria-pressed="true"] svg { fill: currentColor; }
+.todo-dashboard { margin-bottom: 16px; }
+.todo-dashboard .todo-card { margin-top: 8px; }
+.todo-dashboard .todo-card h2 { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .todo-pin { min-width: 44px; min-height: 44px; }
 }
