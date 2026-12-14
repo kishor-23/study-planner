@@ -1,5 +1,5 @@
 {
-  // Used by the staging Worker build on feat/interview-mcp.
+  // Staging app with the MCP service binding and shared D1.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "studypilot-mcp-app-staging",
   "main": "./worker/index.ts",
