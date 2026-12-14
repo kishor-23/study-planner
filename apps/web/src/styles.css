@@ -452,6 +452,9 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .today-feature h2 { margin: 2px 0; overflow-wrap: anywhere; }
 .today-icon { display: grid; place-items: center; width: 42px; height: 42px; color: var(--accent); border-radius: 12px; background: var(--accent-soft); }
 .today-focus { margin-bottom: 18px; border-radius: var(--radius); background: var(--peach-surface); }
+.today-focus .focus-start { min-height: 44px; border-radius: 999px; background: light-dark(#000, var(--primary)); }
+.today-focus .focus-start:hover { background: light-dark(#232323, var(--primary-hover)); }
+.today-focus .focus-start:active { background: light-dark(#111, var(--primary-active)); }
 .today-focus .today-icon { background: var(--peach-icon); color: var(--peach-ink); }
 .plan-month { padding: 14px; border-radius: 20px; background: var(--calendar-surface); border: 1px solid var(--line); }
 .plan-month-actions { display: flex; gap: 5px; }
@@ -511,6 +514,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 400px) {
   .today-feature { grid-template-columns: auto minmax(0, 1fr); }
   .today-feature > .button, .today-feature > .text-button { grid-column: 2; justify-self: start; }
+  .today-focus > .focus-start { grid-column: 1 / -1; justify-self: stretch; }
   .today-week button span { font-size: .63rem; }
 }
 

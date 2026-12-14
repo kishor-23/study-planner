@@ -386,8 +386,8 @@ function StudyWorkspace({ active, workspaces, select }: {
           <span className="today-icon"><Play size={21} /></span>
           <div><h2>{focusTask?.title ?? 'Focus session'}</h2>
             <span className="muted">{focusTask ? getSubject(focusTask.subjectId)?.name ?? 'Study task' : 'Set a study timer'}</span></div>
-          <button className="button primary" onClick={() => setFocus({ title: focusTask?.title ?? 'Study timer',
-            subject: focusTask ? getSubject(focusTask.subjectId)?.name : undefined })}>Start focus</button>
+          <button className="button primary focus-start" onClick={() => setFocus({ title: focusTask?.title ?? 'Study timer',
+            subject: focusTask ? getSubject(focusTask.subjectId)?.name : undefined })}><Play size={16} fill="currentColor" aria-hidden="true" /> Start focus</button>
         </section>
         <div className="dashboard-grid">
           <section className="panel">

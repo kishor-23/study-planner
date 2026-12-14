@@ -24,6 +24,12 @@ try {
   }
 
   const cli = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url))
+  if (!args.includes('--dry-run')) {
+    const migration = spawnSync(process.execPath, [cli, 'd1', 'migrations', 'apply', 'DB', '--remote',
+      '--config', 'wrangler.accounts.jsonc'], { stdio: 'inherit' })
+    if (migration.error) throw migration.error
+    if (migration.status !== 0) throw new Error('D1 migrations failed')
+  }
   const result = spawnSync(process.execPath, [cli, ...args], { stdio: 'inherit' })
   if (result.error) throw result.error
   process.exitCode = result.status ?? 1
