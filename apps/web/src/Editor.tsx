@@ -4,7 +4,7 @@ import { colors, dateKey, write, type StudyEvent, type Subject, type Task } from
 import { useStudyDb } from './StudyStorage'
 
 export type Draft =
-  | { kind: 'task'; item?: Task; simple?: boolean }
+  | { kind: 'task'; item?: Task }
   | { kind: 'event'; item?: StudyEvent; start?: string; allDay?: boolean }
   | { kind: 'subject' }
 
@@ -13,7 +13,6 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
 }) {
   const db = useStudyDb()
   const dialog = useRef<HTMLDialogElement>(null)
-  const simpleTask = draft.kind === 'task' && draft.simple
   const item = draft.kind === 'subject' ? undefined : draft.item
   const initialStart = draft.kind === 'event' ? draft.item?.start ?? draft.start : undefined
   const time = initialStart?.slice(11, 16) || '09:00'
@@ -48,14 +47,7 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
     setBusy(true)
     try {
       if (draft.kind === 'task') {
-        await write(db, ['tasks'], async () => {
-          if (draft.item) {
-            const updated = await db.tasks.update(id, simpleTask ? { title: name } : { title: name, subjectId: subject, due })
-            if (!updated) throw new Error('Task no longer exists')
-          } else {
-            await db.tasks.add({ id, workspaceId, title: name, subjectId: subject, due })
-          }
-        })
+        await write(db, ['tasks'], () => db.tasks.put({ id, workspaceId, title: name, subjectId: subject, due, completedAt: draft.item?.completedAt }))
       } else if (draft.kind === 'event') {
         const start = allDay ? startDate : startDate + 'T' + startTime
         const end = allDay ? endDate : endDate + 'T' + endTime
@@ -103,13 +95,13 @@ export default function Editor({ draft, subjects, workspaceId, close }: {
           <input type="radio" name="color" aria-label={['Purple', 'Green', 'Orange', 'Blue', 'Pink'][index]}
             checked={color === value} onChange={() => setColor(value)} style={{ accentColor: value }} />
         </label>)}
-      </div></fieldset> : !simpleTask && <label>Subject
+      </div></fieldset> : <label>Subject
         <select value={subject} onChange={event => setSubject(event.target.value)}>
           <option value="">No subject</option>
           {subjects.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select>
       </label>}
-      {draft.kind === 'task' && !simpleTask && <label>Due date<input type="date" value={due} onChange={event => setDue(event.target.value)} /></label>}
+      {draft.kind === 'task' && <label>Due date<input type="date" value={due} onChange={event => setDue(event.target.value)} /></label>}
       {draft.kind === 'event' && <>
         <label className="check-label"><input type="checkbox" checked={allDay} onChange={event => setAllDay(event.target.checked)} /> All-day event</label>
         <div className="form-grid">

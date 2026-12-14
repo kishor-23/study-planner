@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
@@ -48,6 +48,7 @@ const mobileTabs = [
   { id: 'flashcards', label: 'Cards', icon: Layers },
 ] as const
 const mobileLayout = '(max-width: 760px)'
+const filters = ['Today', 'Upcoming', 'Completed'] as const
 
 function activePage(): Page {
   return pages.find(page => '#' + page.id === location.hash.split('/')[0])?.id ?? 'dashboard'
@@ -112,7 +113,7 @@ function StudyWorkspace({ active, workspaces, select }: {
   const [todaySelection, setTodaySelection] = useState(dateKey)
   const [focus, setFocus] = useState<{ title: string; subject?: string }>()
   const [draft, setDraft] = useState<Draft>()
-  const [addingTask, setAddingTask] = useState(false)
+  const [filter, setFilter] = useState<typeof filters[number]>('Today')
   const [online, setOnline] = useState(navigator.onLine)
   const [message, setMessage] = useState('')
   const [sampleBusy, setSampleBusy] = useState(false)
@@ -187,32 +188,11 @@ function StudyWorkspace({ active, workspaces, select }: {
     .sort((a, b) => a.start.localeCompare(b.start))
   const dashboardTasks = todaySelection === todayKey ? pendingToday : tasks.filter(task => task.due === todaySelection)
   const focusTask = dashboardTasks.find(task => !task.completedAt)
-  const todoTasks = tasks.filter(task => !task.completedAt)
-  const completedTasks = tasks.filter(task => task.completedAt)
-    .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))
-
-  async function addTodo(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (addingTask) return
-    const form = event.currentTarget
-    const title = String(new FormData(form).get('title') ?? '').trim()
-    if (!title) {
-      setMessage('Enter a task title.')
-      return
-    }
-    setAddingTask(true)
-    try {
-      await write(db, ['tasks'], () => db.tasks.add({
-        id: crypto.randomUUID(), workspaceId, title, subjectId: '', due: '',
-      }))
-      form.reset()
-    } catch {
-      setMessage('Could not add the task. Try again.')
-    } finally {
-      setAddingTask(false)
-      form.querySelector('input')?.focus()
-    }
-  }
+  const filteredTasks = tasks.filter(task => {
+    if (filter === 'Completed') return Boolean(task.completedAt)
+    if (filter === 'Today') return !task.completedAt && Boolean(task.due) && task.due <= todayKey
+    return !task.completedAt && (!task.due || task.due > todayKey)
+  }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))
 
   async function toggleTask(task: Task) {
     try {
@@ -224,19 +204,16 @@ function StudyWorkspace({ active, workspaces, select }: {
     }
   }
 
-  function taskList(items: Task[], empty: string, simple = false) {
+  function taskList(items: Task[], empty: string) {
     return items.length ? <ul className="item-list">
       {items.map(task => <li key={task.id}>
         <button className={'task-check' + (task.completedAt ? ' checked' : '')} aria-pressed={!!task.completedAt}
           aria-label={(task.completedAt ? 'Reopen ' : 'Complete ') + task.title} onClick={() => void toggleTask(task)}>
           {task.completedAt && <Check size={14} />}
         </button>
-        <button className="item-main" onClick={() => setDraft({ kind: 'task', item: task, simple })}>
+        <button className="item-main" onClick={() => setDraft({ kind: 'task', item: task })}>
           <strong>{task.title}</strong>
-          {(task.subjectId || task.due) && <span className="item-meta">
-            {task.subjectId && <SubjectTag subject={getSubject(task.subjectId)} />}
-            {task.due && shortDate(task.due)}
-          </span>}
+          <span className="item-meta"><SubjectTag subject={getSubject(task.subjectId)} />{task.due ? shortDate(task.due) : 'No due date'}</span>
         </button>
       </li>)}
     </ul> : <p className="empty">{empty}</p>
@@ -356,7 +333,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     <main id="content" className={page === 'notes' ? 'notes-main' : undefined} tabIndex={-1}>
       <header className="topbar">
         <span className="current-section">{pages.find(item => item.id === page)?.label}</span>
-        {(page === 'dashboard' || page === 'calendar') && <div className="top-actions">
+        {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">
           <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
           <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
         </div>}
@@ -466,21 +443,18 @@ function StudyWorkspace({ active, workspaces, select }: {
           </article>
         })}</div> : <p className="panel empty">Add a subject to organize your study plan.</p>}
       </>}
-      {data && page === 'tasks' && <div className="todo-page">
-        <div className="page-heading"><h1>Tasks</h1></div>
-        <section className="panel" aria-labelledby="todo-heading">
-          <div className="section-title"><h2 id="todo-heading">To do</h2></div>
-          <form key={workspaceId} className="todo-add" onSubmit={addTodo}>
-            <input name="title" aria-label="New task title" placeholder="Add a task" required maxLength={120} readOnly={addingTask} />
-            <button className="button primary" disabled={addingTask}><Plus size={17} aria-hidden="true" /> Add</button>
-          </form>
-          {taskList(todoTasks, 'No tasks yet.', true)}
+      {data && page === 'tasks' && <>
+        <div className="page-heading"><h1>Tasks</h1><p>Plan what to study and keep track of what you finish.</p></div>
+        <section className="panel">
+          <div className="section-title">
+            <div className="filters" aria-label="Task filters">
+              {filters.map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}
+            </div>
+            <button className="text-button" onClick={() => setDraft({ kind: 'subject' })}><Plus size={16} /> Subject</button>
+          </div>
+          {taskList(filteredTasks, filter === 'Today' ? 'No tasks due today.' : filter === 'Upcoming' ? 'No upcoming or undated tasks.' : 'No completed tasks yet.')}
         </section>
-        <section className="panel" aria-labelledby="completed-heading">
-          <div className="section-title"><h2 id="completed-heading">Completed</h2></div>
-          {taskList(completedTasks, 'No completed tasks yet.', true)}
-        </section>
-      </div>}
+      </>}
       {data && page === 'notes' && <Suspense fallback={<PlannerLoading label="Opening your notes…" />}>
         <Notes workspaceId={workspaceId} subjects={subjects} tasks={tasks}
           openTask={task => setDraft({ kind: 'task', item: task })} />
