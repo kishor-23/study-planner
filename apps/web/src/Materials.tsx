@@ -41,10 +41,13 @@ function MaterialLink({ url, title }: { url: string; title: string }) {
         title={title + (video ? ' YouTube player' : ' Google Drive preview')} referrerPolicy="strict-origin-when-cross-origin"
         allow={video ? 'autoplay; encrypted-media; picture-in-picture; fullscreen' : undefined} allowFullScreen />
         : <button type="button" onClick={() => setShowPreview(true)} aria-label={(video ? 'Play ' : 'Preview ') + title}>
+          {video && <img className="material-thumbnail" src={'https://i.ytimg.com/vi/' + video + '/mqdefault.jpg'}
+            alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
+            onError={event => { event.currentTarget.hidden = true }} />}
           <span data-provider={video ? 'youtube' : 'drive'}>
             {video ? <Play size={24} fill="currentColor" aria-hidden="true" /> : <FileText size={23} aria-hidden="true" />}
           </span>
-          {video ? 'Play on YouTube' : 'Preview Drive file'}
+          <span className="material-player-label">{video ? 'Play on YouTube' : 'Preview Drive file'}</span>
         </button>}
     </div>}
     <a className="text-button material-link" href={url} title={url} target="_blank" rel="noopener noreferrer">

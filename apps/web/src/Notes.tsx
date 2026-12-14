@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -12,6 +12,39 @@ import { useStudyDb } from './StudyStorage'
 
 const noteTitle = (note: Note) => note.title.trim() || 'Untitled note'
 const markdownPlugins = [remarkGfm]
+
+const paperWidth = 794
+
+function NotePrintLayout({ children, title }: { children: ReactNode; title: string }) {
+  const pane = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  const [actualSize, setActualSize] = useState(false)
+
+  useEffect(() => {
+    const element = pane.current
+    if (!element) return
+    const fit = () => setScale(Math.min(1, Math.max(1, element.clientWidth - 24) / paperWidth))
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    fit()
+    return () => observer.disconnect()
+  }, [])
+
+  return <div className="note-print-layout">
+    <div className="note-print-tools" role="group" aria-label="Page zoom">
+      <button type="button" className="text-button" aria-pressed={!actualSize}
+        onClick={() => setActualSize(false)}>Fit width</button>
+      <button type="button" className="text-button" aria-pressed={actualSize}
+        onClick={() => setActualSize(true)}>Actual size</button>
+    </div>
+    <div className="note-print-pane" ref={pane} role="region" aria-label="Document page" tabIndex={0}>
+      <div className="note-print-paper" style={{ width: paperWidth, zoom: actualSize ? 1 : scale }}>
+        <h2>{title}</h2>
+        <div className="note-markdown">{children}</div>
+      </div>
+    </div>
+  </div>
+}
 
 function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, close, expanded, toggleExpand, showGraph }: {
   note: Note
@@ -29,6 +62,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   const db = useStudyDb()
   const [draft, setDraft] = useState(note)
   const [preview, setPreview] = useState(false)
+  const [printLayout, setPrintLayout] = useState(false)
   const [picker, setPicker] = useState(false)
   const [connections, setConnections] = useState(false)
   const [linkSearch, setLinkSearch] = useState('')
@@ -140,13 +174,16 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
     {!focused && <button type="button" className="icon-button" aria-label="Open workspace graph" title="Open workspace graph"
       onClick={showGraph}><Network size={18} aria-hidden="true" /></button>}
     <div className="note-view-switch" role="group" aria-label="Note mode">
-      <button type="button" aria-pressed={preview} onClick={() => {
+      <button type="button" aria-pressed={preview && !printLayout} onClick={() => {
         setPreview(true)
+        setPrintLayout(false)
         setPicker(false)
         setConfirm(false)
       }}>View</button>
       <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
     </div>
+    {preview && <button type="button" className="button secondary note-print-toggle" aria-pressed={printLayout}
+      onClick={() => setPrintLayout(value => !value)}>Print layout</button>}
     {!focused && <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
       {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
       {expanded ? 'Restore layout' : 'Expand note'}
@@ -156,24 +193,32 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
     </button>
   </div>
 
-  if (preview) return <article ref={article} className="panel note-editor note-reader" data-focus={focused}>
+  const markdown = <Markdown remarkPlugins={markdownPlugins} skipHtml components={{
+    table: ({ children }) => (
+      <div className="note-table-scroll" role="region" aria-label="Note table" tabIndex={0}><table>{children}</table></div>
+    ),
+    img: ({ alt }) => <span>{alt || 'Image'}</span>,
+    a: ({ href, children }) => {
+      if (href?.startsWith('#note-')) {
+        const target = notes.find(other => other.id === href.slice(6))
+        return target
+          ? <button className="note-inline-link" onClick={() => open(target.id)}>{noteTitle(target)}</button>
+          : <span className="muted">{children} (unavailable)</span>
+      }
+      return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>
+    },
+  }}>{draft.body || 'This note is empty.'}</Markdown>
+
+  if (preview) return <article ref={article} className="panel note-editor note-reader" data-focus={focused} data-print-layout={printLayout}>
     {header}
-    <header className="note-reader-title">
+    {!printLayout && <header className="note-reader-title">
       <h2>{noteTitle(draft)}</h2>
       <p className="muted">{subjects.find(subject => subject.id === draft.subjectId)?.name ?? 'General'} · {shortDate(draft.updatedAt)}</p>
       {!!draft.tags.length && <ul className="note-tags">{draft.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
-    </header>
-    <NoteReadingLayout>
-      <Markdown remarkPlugins={markdownPlugins} skipHtml components={{ img: ({ alt }) => <span>{alt || 'Image'}</span>, a: ({ href, children }) => {
-        if (href?.startsWith('#note-')) {
-          const target = notes.find(other => other.id === href.slice(6))
-          return target
-            ? <button className="note-inline-link" onClick={() => open(target.id)}>{noteTitle(target)}</button>
-            : <span className="muted">{children} (unavailable)</span>
-        }
-        return href ? <a href={href} target="_blank" rel="noreferrer noopener">{children}</a> : <span>{children}</span>
-      } }}>{draft.body || 'This note is empty.'}</Markdown>
-    </NoteReadingLayout>
+    </header>}
+    {printLayout
+      ? <NotePrintLayout title={noteTitle(draft)}>{markdown}</NotePrintLayout>
+      : <NoteReadingLayout>{markdown}</NoteReadingLayout>}
   </article>
 
   return <article ref={article} className="panel note-editor" data-focus={focused}>
