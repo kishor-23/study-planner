@@ -279,6 +279,11 @@ function StudyWorkspace({ active, workspaces, select }: {
     <span>Study<span className="brand-pilot">Pilot</span></span>
   </a>
 
+  const plannerActions = <div className="top-actions">
+    <button className="button secondary" onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
+    <button className="button primary" onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
+  </div>
+
   return <>
     <a className="skip" href="#content" onClick={event => {
       event.preventDefault()
@@ -333,13 +338,6 @@ function StudyWorkspace({ active, workspaces, select }: {
     </aside>}
 
     <main id="content" className={page === 'notes' ? 'notes-main' : undefined} tabIndex={-1}>
-      <header className="topbar">
-        <span className="current-section">{pages.find(item => item.id === page)?.label}</span>
-        {(page === 'dashboard' || page === 'tasks' || page === 'calendar') && <div className="top-actions">
-          <button className="button secondary" disabled={!data} onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
-          <button className="button primary" disabled={!data} onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
-        </div>}
-      </header>
       {!online && <p className="notice" role="status"><WifiOff size={17} /> Offline. Changes are saved on this device.</p>}
       {storageError && <p className="notice error" role="alert">StudyPilot couldn’t open local storage. Check your browser’s storage settings and reload.</p>}
       {!data && !storageError && <PlannerLoading label="Opening your planner…" />}
@@ -347,6 +345,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'dashboard' && <>
         <div className="page-heading dashboard-heading">
           <div><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
+          {plannerActions}
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
             setSampleBusy(true)
             try {
@@ -446,7 +445,10 @@ function StudyWorkspace({ active, workspaces, select }: {
         })}</div> : <p className="panel empty">Add a subject to organize your study plan.</p>}
       </>}
       {data && page === 'tasks' && <>
-        <div className="page-heading"><h1>Tasks</h1><p>Plan what to study and keep track of what you finish.</p></div>
+        <div className="page-heading dashboard-heading">
+          <div><h1>Tasks</h1><p>Plan what to study and keep track of what you finish.</p></div>
+          {plannerActions}
+        </div>
         <section className="panel">
           <div className="section-title">
             <div className="filters" aria-label="Task filters">
@@ -466,7 +468,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'quizzes' && <Quizzes workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}
       {data && page === 'calendar' && <>
-        <div className="page-heading"><h1>Study plan</h1></div>
+        <div className="page-heading dashboard-heading"><h1>Study plan</h1>{plannerActions}</div>
         {mobile ? <StudyPlan selected={selectedDay} select={setSelectedDay}
           hasItems={day => tasks.some(task => task.due === day) || events.some(event => event.start.slice(0, 10) <= day && event.end.slice(0, 10) >= day)}
           add={() => setDraft({ kind: 'event', start: selectedDay })}

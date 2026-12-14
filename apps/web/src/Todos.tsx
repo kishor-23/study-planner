@@ -1,16 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
-import { write } from './data'
+import { Check, Plus } from 'lucide-react'
+import { write, type Todo } from './data'
 import { useStudyDb } from './StudyStorage'
 
 export default function Todos({ workspaceId }: { workspaceId: string }) {
   const db = useStudyDb()
   const items = useLiveQuery(() => db.todos.where('workspaceId').equals(workspaceId).toArray(), [db, workspaceId])
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [draft, setDraft] = useState<{ id?: string; title: string }>({ title: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [editing, setEditing] = useState<string>()
-  const [deleting, setDeleting] = useState<string>()
+  const [deleting, setDeleting] = useState(false)
 
   async function change(action: () => Promise<unknown>) {
     setBusy(true)
@@ -26,65 +27,77 @@ export default function Todos({ workspaceId }: { workspaceId: string }) {
     }
   }
 
-  async function save(event: FormEvent<HTMLFormElement>, id?: string) {
+  function open(item?: Todo) {
+    setDraft({ id: item?.id, title: item?.title ?? '' })
+    setDeleting(false)
+    setError('')
+    dialog.current?.showModal()
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    const form = event.currentTarget
-    const input = form.elements.namedItem('title') as HTMLInputElement
-    const title = input.value.trim()
+    const { id } = draft
+    const title = draft.title.trim()
     if (!title) {
       setError('Enter a title.')
-      input.focus()
       return
     }
     const saved = await change(() => id
       ? db.todos.update(id, { title })
       : db.todos.add({ id: crypto.randomUUID(), workspaceId, title }))
-    if (saved && id) setEditing(undefined)
-    if (saved && !id) {
-      form.reset()
-      input.focus()
+    if (saved) dialog.current?.close()
+  }
+
+  async function remove(id: string) {
+    if (!deleting) {
+      setDeleting(true)
+      return
     }
+    if (await change(() => db.todos.delete(id))) dialog.current?.close()
   }
 
   return <div className="todo-page">
-    <div className="page-heading"><h1>To-do list</h1></div>
-    <form className="todo-form" onSubmit={save}>
-      <input name="title" aria-label="New to-do title" placeholder="Add a to-do" required maxLength={120} readOnly={busy} />
-      <button className="button primary" disabled={busy || !items}><Plus size={17} aria-hidden="true" /> Add</button>
-    </form>
-    {error && <p role="alert" className="error">{error}</p>}
-    {items && [false, true].map(completed => {
-      const section = items.filter(item => Boolean(item.completedAt) === completed)
-      const heading = completed ? 'todo-completed' : 'todo-pending'
-      return <section className="panel" key={heading} aria-labelledby={heading}>
-        <div className="section-title"><h2 id={heading}>{completed ? 'Completed' : 'To do'}</h2></div>
-        {section.length ? <ul className="item-list">
-          {section.map(item => <li key={item.id} className="todo-row">
-            {editing === item.id ? <form className="todo-form" onSubmit={event => void save(event, item.id)}>
-              <input name="title" aria-label="Edit to-do title" defaultValue={item.title} autoFocus required maxLength={120} readOnly={busy} />
-              <button className="button primary" disabled={busy}>Save</button>
-              <button type="button" className="button secondary" disabled={busy} onClick={() => setEditing(undefined)}>Cancel</button>
-            </form> : <>
-              <button type="button" className={completed ? 'task-check checked' : 'task-check'} aria-pressed={completed}
-                aria-label={(completed ? 'Reopen ' : 'Complete ') + item.title} disabled={busy}
-                onClick={() => void change(() => db.todos.update(item.id, current => {
-                  current.completedAt = current.completedAt ? undefined : new Date().toISOString()
-                }))}>{completed && <Check size={16} aria-hidden="true" />}</button>
-              <span className="todo-title">{item.title}</span>
-              <button type="button" className="icon-button" aria-label={'Edit ' + item.title} disabled={busy}
-                onClick={() => { setDeleting(undefined); setEditing(item.id) }}><Pencil size={17} aria-hidden="true" /></button>
-              <button type="button" className="icon-button" aria-label={'Delete ' + item.title} disabled={busy}
-                onClick={() => setDeleting(item.id)}><Trash2 size={17} aria-hidden="true" /></button>
-              {deleting === item.id && <div className="todo-confirm">
-                <button type="button" className="button secondary" disabled={busy} onClick={() => setDeleting(undefined)}>Cancel</button>
-                <button type="button" className="danger" disabled={busy}
-                  onClick={async () => { if (await change(() => db.todos.delete(item.id))) setDeleting(undefined) }}>Confirm delete</button>
-              </div>}
-            </>}
-          </li>)}
-        </ul> : <p className="empty">{completed ? 'No completed items.' : 'Nothing to do yet.'}</p>}
-      </section>
-    })}
+    <div className="page-heading dashboard-heading">
+      <h1>To-do list</h1>
+      <button type="button" className="button primary" disabled={busy || !items} onClick={() => open()}>
+        <Plus size={17} aria-hidden="true" /> Add to-do
+      </button>
+    </div>
+    {error && !dialog.current?.open && <p role="alert" className="error">{error}</p>}
+    {items && <section className="panel" aria-label="To-do items">
+      {items.length ? <ul className="item-list">
+        {items.map(item => <li key={item.id} className="todo-row" data-completed={item.completedAt ? '' : undefined}>
+          <button type="button" className={item.completedAt ? 'task-check checked' : 'task-check'}
+            aria-pressed={Boolean(item.completedAt)}
+            aria-label={(item.completedAt ? 'Reopen ' : 'Complete ') + item.title} disabled={busy}
+            onClick={() => void change(() => db.todos.update(item.id, current => {
+              current.completedAt = current.completedAt ? undefined : new Date().toISOString()
+            }))}>{item.completedAt && <Check size={16} aria-hidden="true" />}</button>
+          <button type="button" className="item-main todo-title" aria-label={'Edit ' + item.title}
+            disabled={busy} onClick={() => open(item)}>{item.title}</button>
+        </li>)}
+      </ul> : <p className="empty">Nothing to do yet.</p>}
+    </section>}
+    <dialog ref={dialog} aria-labelledby="todo-editor-heading" onCancel={event => {
+      if (busy) event.preventDefault()
+      else setError('')
+    }}>
+      <form onSubmit={save}>
+        <h2 id="todo-editor-heading">{draft.id ? 'Edit to-do' : 'Add to-do'}</h2>
+        <label>Title
+          <input autoFocus required maxLength={120} value={draft.title} readOnly={busy}
+            onChange={event => setDraft({ ...draft, title: event.target.value })} />
+        </label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <div className="form-actions">
+          {draft.id && <button type="button" className="danger" disabled={busy}
+            onClick={() => void remove(draft.id!)}>{deleting ? 'Confirm delete' : 'Delete'}</button>}
+          <button type="button" className="button secondary" disabled={busy}
+            onClick={() => { setError(''); dialog.current?.close() }}>Cancel</button>
+          <button className="button primary" disabled={busy}>{draft.id ? 'Save' : 'Add'}</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 }
