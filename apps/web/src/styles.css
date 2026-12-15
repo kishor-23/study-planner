@@ -202,7 +202,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
     padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
     border-bottom: 1px solid var(--line); background: var(--surface);
   }
-  .app-header .brand { gap: 7px; font-size: 1.04rem; }
+  .app-header .brand { flex: 0 0 auto; gap: 7px; font-size: 1.04rem; white-space: nowrap; }
   .app-header .brand img { width: 30px; height: 30px; }
   .workspace-shortcut {
     display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 44px;
