@@ -108,8 +108,13 @@ try {
       headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'workspace=',
     })
-    assert.equal(authorization.status, 303)
-    const callback = new URL(authorization.headers.get('Location'))
+    assert.equal(authorization.status, 200)
+    const handoff = await authorization.text()
+    assert.match(handoff, /Workspace approved/)
+    const returnLink = handoff.match(/id="return-to-assistant" href="([^"]+)"/)?.[1]
+    assert.ok(returnLink)
+    const callback = new URL(returnLink.replaceAll('&amp;', '&'))
+    assert.equal(callback.origin + callback.pathname, redirect)
     assert.equal(callback.searchParams.get('state'), 'test-state')
     const exchange = await fetch('/api/mcp-oauth/token', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

@@ -144,7 +144,9 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
         request: parsed, userId: owner, scope: [proposalScope], props: { owner, grantId } satisfies ConnectorGrant,
         metadata: { name: assistant },
       })
-      return Response.redirect(redirectTo, 303)
+      return page(`<p>Workspace approved. Returning to ${assistant}.</p>
+<p><a id="return-to-assistant" href="${escape(redirectTo)}">Continue to ${assistant}</a></p>
+<script nonce="${nonce}">location.replace(document.getElementById('return-to-assistant').href)</script>`, nonce)
     } catch {
       await env.DB.prepare('UPDATE mcp_grants SET revoked_at = ? WHERE id = ?').bind(now, grantId).run()
       return new Response('Could not authorize connector', { status: 503 })
