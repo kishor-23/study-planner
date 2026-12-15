@@ -101,7 +101,7 @@ export default function WorkspacePicker({ workspaces, active, select }: {
             setConfirmDelete(false)
             setError('')
           }}>Keep workspace</button>
-          <button type="button" className="button danger workspace-delete-button" disabled={busy} onClick={() => void remove()}>
+          <button type="button" className="danger" disabled={busy} onClick={() => void remove()}>
             {busy ? 'Deleting…' : 'Delete workspace'}
           </button>
         </div>

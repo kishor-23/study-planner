@@ -21,6 +21,7 @@ import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
 import Todos from './Todos'
 
+const InterviewDraft = lazy(() => import('./InterviewDraft'))
 const Notes = lazy(() => import('./Notes'))
 
 const navigation = [
@@ -37,6 +38,7 @@ const navigation = [
   ] },
   { label: 'Knowledge', items: [
     { id: 'notes', label: 'Notes', icon: FileText },
+    { id: 'interview-draft', label: 'AI connector', icon: Brain },
     { id: 'materials', label: 'Study materials', icon: BookOpen },
   ] },
 ] as const
@@ -463,6 +465,9 @@ function StudyWorkspace({ active, workspaces, select }: {
         </section>
       </>}
       {data && page === 'todos' && <Todos key={db.name + workspaceId} workspaceId={workspaceId} />}
+      {data && page === 'interview-draft' && <Suspense fallback={<PlannerLoading label="Opening connector…" />}>
+        <InterviewDraft workspaces={workspaces} select={select} />
+      </Suspense>}
       {data && page === 'notes' && <Suspense fallback={<PlannerLoading label="Opening your notes…" />}>
         <Notes workspaceId={workspaceId} subjects={subjects} tasks={tasks}
           openTask={task => setDraft({ kind: 'task', item: task })} />

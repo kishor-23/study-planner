@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "studypilot-mcp-app-staging",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/.well-known/oauth-*"]
+  },
+  "triggers": { "crons": ["0 * * * *"] },
+  "keep_vars": true,
+  "vars": {
+    "APP_ORIGIN": "https://replace-with-staging-origin.workers.dev",
+    "MCP_ENABLED": "false"
+  },
+  "services": [{ "binding": "MCP_AUTH", "service": "studypilot-mcp-auth-staging" }],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "studypilot-staging",
+    "database_id": "00000000-0000-0000-0000-000000000000",
+    "migrations_dir": "worker/migrations"
+  }]
+}

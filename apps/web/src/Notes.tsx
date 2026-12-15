@@ -168,29 +168,36 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
   const linkedTasks = tasks.filter(task => draft.taskIds?.includes(task.id))
   const linkedMaterials = materials.filter(item => draft.materialIds?.includes(item.id))
   const linkOptions = notes.filter(other => other.id !== note.id && noteTitle(other).toLowerCase().includes(linkSearch.toLowerCase()))
+  const focusLabel = focused ? 'Exit focus' : 'Focus view'
 
   const header = <div className="note-editor-header">
-    {!focused && <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>}
-    {!focused && <button type="button" className="icon-button" aria-label="Open workspace graph" title="Open workspace graph"
-      onClick={showGraph}><Network size={18} aria-hidden="true" /></button>}
-    <div className="note-view-switch" role="group" aria-label="Note mode">
-      <button type="button" aria-pressed={preview && !printLayout} onClick={() => {
-        setPreview(true)
-        setPrintLayout(false)
-        setPicker(false)
-        setConfirm(false)
-      }}>View</button>
-      <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
+    {!focused && <div className="note-editor-navigation">
+      <button className="text-button" onClick={close}><ArrowLeft size={16} /> Notes</button>
+      <button type="button" className="icon-button" aria-label="Open workspace graph" title="Open workspace graph"
+        onClick={showGraph}><Network size={18} aria-hidden="true" /></button>
+    </div>}
+    <div className="note-editor-actions">
+      <div className="note-view-switch" role="group" aria-label="Note mode">
+        <button type="button" aria-pressed={preview && !printLayout} onClick={() => {
+          setPreview(true)
+          setPrintLayout(false)
+          setPicker(false)
+          setConfirm(false)
+        }}>View</button>
+        <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>Edit</button>
+      </div>
+      {preview && <button type="button" className="button secondary note-print-toggle" aria-pressed={printLayout}
+        onClick={() => setPrintLayout(value => !value)}>Print layout</button>}
+      {!focused && <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
+        {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+        {expanded ? 'Restore layout' : 'Expand note'}
+      </button>}
+      <button type="button" className="button secondary note-focus-toggle" onClick={toggleFocus}
+        aria-label={focusLabel} title={focusLabel}>
+        {focused ? <Minimize2 size={16} aria-hidden="true" /> : <Scan size={16} aria-hidden="true" />}
+        <span>{focusLabel}</span>
+      </button>
     </div>
-    {preview && <button type="button" className="button secondary note-print-toggle" aria-pressed={printLayout}
-      onClick={() => setPrintLayout(value => !value)}>Print layout</button>}
-    {!focused && <button type="button" className="button secondary note-expand" onClick={toggleExpand}>
-      {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-      {expanded ? 'Restore layout' : 'Expand note'}
-    </button>}
-    <button type="button" className="button secondary" onClick={toggleFocus}><Scan size={16} aria-hidden="true" />
-      {focused ? 'Exit focus' : 'Focus view'}
-    </button>
   </div>
 
   const markdown = <Markdown remarkPlugins={markdownPlugins} skipHtml components={{
@@ -276,7 +283,7 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
       </button>
       <button className="danger" onClick={() => setConfirm(true)}>Delete note</button>
     </div>
-    {confirm && <div className="notice" role="group" aria-label="Confirm note deletion">
+    {confirm && <div className="notice note-delete-confirm" role="group" aria-label="Confirm note deletion">
       <span>Delete this note from this device?</span>
       <button className="text-button" disabled={deleting} onClick={() => setConfirm(false)}>Keep note</button>
       <button className="danger" disabled={deleting} onClick={() => void remove()}>Confirm delete</button>
@@ -424,7 +431,7 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
           </button>
         </li>)}</ul> : <p className="empty">{notes.length ? 'No matching notes.' : 'Create your first note.'}</p>}
       </aside>
-      {graph ? <NoteGraph notes={notes} selected={activeId} open={open} />
+      {graph ? <NoteGraph notes={notes} subjects={subjects} selected={activeId} open={open} />
         : active ? <NoteEditor key={active.id} note={active} notes={notes} subjects={subjects} tasks={tasks} materials={materials}
           open={open} openTask={openTask} expanded={expanded} toggleExpand={() => setExpanded(value => !value)} showGraph={() => setGraph(true)}
           close={() => { setActiveId(undefined); setExpanded(false) }} />

@@ -185,7 +185,7 @@ export function openStudyDb(name: string): StudyDb {
 
 export const guestDb = openStudyDb('StudyPilot')
 
-export function write<T>(db: StudyDb, tables: (Kind | 'notes')[], action: () => Promise<T>): Promise<T> {
+export function write<T>(db: StudyDb, tables: (Kind | 'notes' | 'syncMeta')[], action: () => Promise<T>): Promise<T> {
   return db.transaction('rw', [...tables.map(table => db.table(table)), db.pending], transaction => {
     tracked.add(transaction)
     return action()

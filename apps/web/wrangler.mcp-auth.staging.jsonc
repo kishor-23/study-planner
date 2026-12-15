@@ -1,0 +1,42 @@
+{
+  // Used by the staging Worker build on feat/interview-mcp.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "studypilot-mcp-auth-staging",
+  "main": "./worker/mcp-auth.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://studypilot-mcp-app-staging.itskishor.workers.dev",
+    "MCP_ENABLED": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "studypilot",
+      "database_id": "fafd6084-f6ad-4d69-91f8-135789d3ed6a",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MCP_OAUTH_RATE",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "26933f854da740b7b0814c750b4d808d"
+    }
+  ],
+  "keep_vars": true
+}
