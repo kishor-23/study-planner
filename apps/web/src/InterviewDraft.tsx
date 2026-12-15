@@ -9,7 +9,7 @@ const labels = {
   topics: 'Topics', notes: 'Notes', materials: 'Study materials', tasks: 'Study tasks',
   events: 'Calendar events', todoCards: 'To-do cards', quizzes: 'Quizzes', decks: 'Flashcard decks',
 }
-type Connection = { id: string; workspace_id: string | null; client_name: string; created_at: number }
+type Connection = { id: string; workspace_id: string | null; all_workspaces: 0 | 1; client_name: string; created_at: number }
 type DraftResponse = { status: 'pending' | 'claimed' | 'applied'; plan: unknown; expiresAt: number }
 
 async function request<T>(owner: string, path: string, init?: RequestInit): Promise<T> {
@@ -171,7 +171,7 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
       </div>
       <h2>Connections</h2>
       {connections.length ? <ul className="item-list">{connections.map(row => <li key={row.id}>
-        <span className="item-main"><strong>{row.client_name}</strong>{row.workspace_id
+        <span className="item-main"><strong>{row.client_name}</strong>{row.all_workspaces === 1 ? 'All workspaces' : row.workspace_id
           ? workspaces.find(workspace => workspace.id === row.workspace_id)?.name ?? 'Workspace'
           : 'New workspace drafts'} · {new Date(row.created_at).toLocaleDateString()}</span>
         <button className="danger" disabled={pending} onClick={() => void disconnect(row.id)}>

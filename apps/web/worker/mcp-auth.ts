@@ -10,6 +10,7 @@ interface Env extends AccountBindings {
 }
 
 const authorizePath = '/api/mcp-oauth/authorize'
+const allWorkspacesChoice = '*'
 const callbackUrls = new Set([
   'https://chatgpt.com/connector_platform_oauth_redirect',
   'https://claude.ai/api/mcp/auth_callback',
@@ -108,7 +109,7 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
     const nonce = crypto.randomUUID()
     if (!session) {
       if (request.method === 'POST') return new Response('Sign in before approving', { status: 401 })
-      return page(`<p>Sign in with Google to choose which workspace this assistant may use.</p><button id="signin">Continue with Google</button><p id="status" role="status"></p>
+      return page(`<p>Sign in with Google to choose which workspaces this assistant may access.</p><button id="signin">Continue with Google</button><p id="status" role="status"></p>
 <script nonce="${nonce}">document.getElementById('signin').onclick=async()=>{try{const response=await fetch('/api/auth/sign-in/social',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:'google',callbackURL:location.href})});if(!response.ok)throw Error();const destination=new URL((await response.json()).url);if(destination.origin!=='https://accounts.google.com')throw Error();location.assign(destination.href)}catch{document.getElementById('status').textContent='Could not start sign-in. Try again.'}}</script>`, nonce)
     }
 
@@ -119,15 +120,20 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
       const { results } = await env.DB.prepare("SELECT id, value FROM sync_records WHERE owner = ? AND kind = 'workspaces' AND value IS NOT NULL ORDER BY seq DESC LIMIT 50")
         .bind(owner).all<{ id: string; value: string }>()
       const options = results.map(row => `<option value="${escape(row.id)}">${escape(JSON.parse(row.value).name)}</option>`).join('')
-      return page(`<p>Allow <strong>${assistant}</strong> (${escape(client?.clientName ?? assistant)}) to read the selected workspace and propose study plans. Every draft needs your approval in StudyPilot.</p>
-<form method="post" action="${escape(env.APP_ORIGIN + url.pathname + url.search)}"><label>Workspace<select name="workspace"><option value="">Allow proposals for a new workspace</option>${options}</select></label><button type="submit">Allow connector</button></form>`, nonce)
+      return page(`<p>Choose what <strong>${assistant}</strong> (${escape(client?.clientName ?? assistant)}) can access. Device-only notes stay private, and every draft needs your approval in StudyPilot.</p>
+<form method="post" action="${escape(env.APP_ORIGIN + url.pathname + url.search)}">
+<label>Workspace access<select name="workspace" aria-describedby="workspace-access"><option value="">New workspace drafts only</option><option value="${allWorkspacesChoice}">All workspaces</option>${options}</select></label>
+<p id="workspace-access">All workspaces lets this assistant read synced study summaries from your current and future workspaces and propose drafts for an existing or new workspace. You can disconnect it in StudyPilot.</p>
+<button type="submit">Allow connector</button></form>`, nonce)
     }
 
     const form = await request.formData().catch(() => null)
     const workspace = form?.get('workspace')
     if (typeof workspace !== 'string' || workspace.length > 128) return new Response('Invalid workspace', { status: 400 })
-    if (workspace && !await env.DB.prepare("SELECT id FROM sync_records WHERE owner = ? AND kind = 'workspaces' AND id = ? AND value IS NOT NULL")
-      .bind(owner, workspace).first()) return new Response('Workspace not available', { status: 404 })
+    const allWorkspaces = workspace === allWorkspacesChoice
+    const workspaceId = workspace && !allWorkspaces ? workspace : null
+    if (workspaceId && !await env.DB.prepare("SELECT id FROM sync_records WHERE owner = ? AND kind = 'workspaces' AND id = ? AND value IS NOT NULL")
+      .bind(owner, workspaceId).first()) return new Response('Workspace not available', { status: 404 })
     if (!env.MCP_OAUTH_RATE) return new Response('Authorization unavailable', { status: 503 })
     const { success } = await env.MCP_OAUTH_RATE.limit({ key: 'approve:' + owner })
     if (!success) return new Response('Too many approval attempts. Try again in one minute.', {
@@ -135,9 +141,9 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
     })
     const grantId = crypto.randomUUID()
     const now = Date.now()
-    const stored = await env.DB.prepare(`INSERT INTO mcp_grants(id, owner, workspace_id, client_name, created_at)
-      SELECT ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM mcp_grants WHERE owner = ? AND revoked_at IS NULL) < 20`)
-      .bind(grantId, owner, workspace || null, assistant, now, owner).run()
+    const stored = await env.DB.prepare(`INSERT INTO mcp_grants(id, owner, workspace_id, all_workspaces, client_name, created_at)
+      SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM mcp_grants WHERE owner = ? AND revoked_at IS NULL) < 20`)
+      .bind(grantId, owner, workspaceId, Number(allWorkspaces), assistant, now, owner).run()
     if (!stored.meta.changes) return new Response('Active connection limit reached. Disconnect an unused connector in StudyPilot → AI connector, then retry.', { status: 429 })
     try {
       const { redirectTo } = await api.completeAuthorization({

@@ -28,6 +28,7 @@ function database() {
   sql.exec(`INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at)
     VALUES ('owner', 'Owner', 'owner@example.org', 1, 1, 1);
     INSERT INTO mcp_grants (id, owner, created_at) VALUES ('grant', 'owner', 1)`)
+  sql.exec(readFileSync('worker/migrations/0004_all_workspace_grants.sql', 'utf8'))
   const DB = {
     prepare(query: string) {
       return { bind(...values: Parameters<ReturnType<DatabaseSync['prepare']>['run']>) {
@@ -63,7 +64,8 @@ test('validates the linked plan, uses stable IDs and keeps notes separate from s
 
 test('MCP stages an idempotent draft without writing study records, and local-review APIs enforce ownership', async () => {
   const { sql, env } = database()
-  const server = registerConnectorTools(env, { owner: 'owner', grantId: 'grant' }, null)
+  assert.equal(sql.prepare("SELECT all_workspaces FROM mcp_grants WHERE id = 'grant'").get()?.all_workspaces, 0)
+  const server = registerConnectorTools(env, { owner: 'owner', grantId: 'grant' }, { workspace_id: null, all_workspaces: 0 })
   const client = new Client({ name: 'connector-contract-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
