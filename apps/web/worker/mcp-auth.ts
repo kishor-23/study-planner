@@ -84,7 +84,7 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
     const provider = oauth(env)
     if (url.pathname === '/api/mcp-oauth/register') {
       if (!env.MCP_OAUTH_RATE) return new Response('Registration unavailable', { status: 503 })
-      const { success } = await env.MCP_OAUTH_RATE.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' })
+      const { success } = await env.MCP_OAUTH_RATE.limit({ key: 'register:' + (request.headers.get('CF-Connecting-IP') ?? 'unknown') })
       if (!success) return new Response('Registration rate limit reached', { status: 429 })
     }
     if (url.pathname !== authorizePath) return provider.fetch(request, env, this.ctx)
@@ -128,13 +128,17 @@ export default class StudyPilotOAuth extends WorkerEntrypoint<Env> {
     if (typeof workspace !== 'string' || workspace.length > 128) return new Response('Invalid workspace', { status: 400 })
     if (workspace && !await env.DB.prepare("SELECT id FROM sync_records WHERE owner = ? AND kind = 'workspaces' AND id = ? AND value IS NOT NULL")
       .bind(owner, workspace).first()) return new Response('Workspace not available', { status: 404 })
+    if (!env.MCP_OAUTH_RATE) return new Response('Authorization unavailable', { status: 503 })
+    const { success } = await env.MCP_OAUTH_RATE.limit({ key: 'approve:' + owner })
+    if (!success) return new Response('Too many approval attempts. Try again in one minute.', {
+      status: 429, headers: { 'Retry-After': '60' },
+    })
     const grantId = crypto.randomUUID()
     const now = Date.now()
     const stored = await env.DB.prepare(`INSERT INTO mcp_grants(id, owner, workspace_id, client_name, created_at)
-      SELECT ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM mcp_grants WHERE owner = ? AND created_at > ?) < 8
-      AND (SELECT count(*) FROM mcp_grants WHERE owner = ? AND revoked_at IS NULL) < 20`)
-      .bind(grantId, owner, workspace || null, assistant, now, owner, now - 86_400_000, owner).run()
-    if (!stored.meta.changes) return new Response('Connection limit reached. Disconnect an unused connector or try tomorrow.', { status: 429 })
+      SELECT ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM mcp_grants WHERE owner = ? AND revoked_at IS NULL) < 20`)
+      .bind(grantId, owner, workspace || null, assistant, now, owner).run()
+    if (!stored.meta.changes) return new Response('Active connection limit reached. Disconnect an unused connector in StudyPilot → AI connector, then retry.', { status: 429 })
     try {
       const { redirectTo } = await api.completeAuthorization({
         request: parsed, userId: owner, scope: [proposalScope], props: { owner, grantId } satisfies ConnectorGrant,

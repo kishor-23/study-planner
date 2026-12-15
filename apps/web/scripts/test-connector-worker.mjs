@@ -62,6 +62,11 @@ try {
     .bind(owner, 'Test Learner', 'integration@example.org', 1, now, now).run()
   await db.prepare('INSERT INTO "session" (id,expires_at,token,created_at,updated_at,user_id) VALUES (?,?,?,?,?,?)')
     .bind('test-session', now + 300000, token, now, now, owner).run()
+  // Disconnected or failed authorizations must not use connection slots.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await db.prepare('INSERT INTO mcp_grants (id, owner, created_at, revoked_at) VALUES (?, ?, ?, ?)')
+      .bind('revoked-' + attempt, owner, now, now).run()
+  }
   const signature = createHmac('sha256', secret).update(token).digest('base64')
   const cookie = '__Secure-better-auth.session_token=' + encodeURIComponent(token + '.' + signature)
   const fetch = (path, init) => mf.dispatchFetch(origin + path, init)
