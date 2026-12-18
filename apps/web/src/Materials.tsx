@@ -1,3 +1,4 @@
+import FeatureBanner from './components/FeatureBanner'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpen, Download, ExternalLink, FileText, Link2, Play, Plus, Search } from 'lucide-react'
@@ -138,7 +139,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
   }
 
   return <>
-    <div className="page-heading"><h1>Study materials</h1><p>Bookmark YouTube videos, websites, and Google Drive PDFs by topic.</p></div>
+    <div className="page-heading"><FeatureBanner feature="materials"><h1>Study materials</h1><p>Bookmark YouTube videos, websites, and Google Drive PDFs by topic.</p></FeatureBanner></div>
     {notice && <p className="notice" role="status">{notice}</p>}
     {editing ? <form className="panel study-form" onSubmit={save}>
       <div className="section-title"><h2>{editing.updatedAt ? 'Edit material' : 'New material'}</h2>

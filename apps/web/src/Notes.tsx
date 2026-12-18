@@ -1,3 +1,4 @@
+import FeatureBanner from './components/FeatureBanner'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
@@ -397,9 +398,9 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
   }
 
   return <section className="notes-page" data-editing={Boolean(active && !graph)}>
-    <div className="page-heading notes-heading">
-      <div><h1>Notes</h1><p>Write, organize, and connect what you learn.</p></div>
-      <div className="note-tools">
+    <div className="page-heading">
+      <FeatureBanner feature="notes"><h1>Notes</h1><p>Write, organize, and connect what you learn.</p></FeatureBanner>
+      <div className="note-tools notes-heading-actions">
         {driveClientId && <button className="button secondary" disabled={driveBusy} onClick={() => void syncDrive()}>
           {driveConnected ? 'Sync Drive' : 'Connect Drive'}
         </button>}

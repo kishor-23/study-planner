@@ -1,0 +1,37 @@
+.feature-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 27%);
+  align-items: center;
+  gap: clamp(6px, 2vw, 24px);
+  min-height: 100px;
+  padding: 10px clamp(12px, 2vw, 24px);
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: var(--radius);
+  background: var(--feature-paper);
+  color: var(--feature-ink);
+}
+.feature-banner[data-feature="materials"] { --feature-paper: light-dark(#faf0d7, #312819); --feature-ink: light-dark(#4c3b23, #f8e9c9); }
+.feature-banner[data-feature="flashcards"] { --feature-paper: light-dark(#e1f2e8, #1c3027); --feature-ink: light-dark(#234635, #d9f2e4); }
+.feature-banner[data-feature="quizzes"] { --feature-paper: light-dark(#e4effb, #1a293b); --feature-ink: light-dark(#253e58, #e0ecfc); }
+.feature-banner[data-feature="notes"] { --feature-paper: light-dark(#eee8f8, #2b233b); --feature-ink: light-dark(#443357, #efe4fa); }
+.feature-banner[data-feature="analytics"] { --feature-paper: light-dark(#faeadd, #35271f); --feature-ink: light-dark(#52392e, #f8e3d6); min-height: 70px; }
+.feature-banner .feature-copy { min-width: 0; }
+.feature-banner .feature-copy p { margin: 5px 0 0; color: inherit; }
+.feature-banner > svg { width: 100%; max-width: 160px; justify-self: end; pointer-events: none; }
+.feature-banner[data-feature="analytics"] > svg { max-width: 76px; }
+.feature-banner :is(.feature-float, .feature-pen, .feature-bars) {
+  transform-box: fill-box;
+  animation: feature-float 6s ease-in-out infinite paused;
+}
+.feature-banner .feature-pen { animation-name: feature-pen; transform-origin: center bottom; }
+.feature-banner .feature-bars { animation-name: feature-bars; transform-origin: center bottom; }
+.feature-banner[data-motion="playing"] :is(.feature-float, .feature-pen, .feature-bars) { animation-play-state: running; }
+.feature-banner[data-motion="off"] :is(.feature-float, .feature-pen, .feature-bars) { animation: none; }
+@keyframes feature-float { 50% { transform: translateY(-5px); } }
+@keyframes feature-pen { 50% { transform: translate(3px, -3px) rotate(6deg); } }
+@keyframes feature-bars { 50% { transform: scaleY(.78); } }
+@media (prefers-reduced-motion: reduce) {
+  .feature-banner :is(.feature-float, .feature-pen, .feature-bars) { animation: none; }
+}
+
+.notes-heading-actions { justify-content: flex-end; margin-block-start: 10px; }

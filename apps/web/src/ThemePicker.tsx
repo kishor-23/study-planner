@@ -80,7 +80,7 @@ export default function ThemePicker() {
       <label><input type="checkbox" checked={seasonalBanners}
         onChange={event => setSeasonalPreference('banners', event.currentTarget.checked)} /> Show seasonal banners</label>
       <label><input type="checkbox" checked={seasonalAnimations}
-        onChange={event => setSeasonalPreference('animations', event.currentTarget.checked)} /> Animate seasonal banners</label>
+        onChange={event => setSeasonalPreference('animations', event.currentTarget.checked)} /> Animate illustrations</label>
     </fieldset>
   </div>
 }

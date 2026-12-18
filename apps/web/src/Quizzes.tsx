@@ -1,3 +1,4 @@
+import FeatureBanner from './components/FeatureBanner'
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Brain, ChevronRight, ListChecks, Pencil, Play, Plus, Trash2 } from 'lucide-react'
@@ -81,7 +82,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
   if (playing) return <QuizPractice quiz={playing} onExit={() => setPlaying(undefined)} />
 
   return <>
-    <div className="page-heading"><h1>Quizzes</h1><p>Practice what you’ve learned and track your scores.</p></div>
+    <div className="page-heading"><FeatureBanner feature="quizzes"><h1>Quizzes</h1><p>Practice what you’ve learned and track your scores.</p></FeatureBanner></div>
     {notice && <p className="notice" role="status">{notice}</p>}
     {editing ? <form className="panel study-form" onSubmit={save}>
       <div className="section-title"><h2>{data?.quizzes.some(quiz => quiz.id === editing.id) ? 'Edit quiz' : 'New quiz'}</h2>

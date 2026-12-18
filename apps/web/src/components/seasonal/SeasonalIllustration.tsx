@@ -116,11 +116,17 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
       className="season-motion season-rise" />
   </>,
   winter: <>
-    <rect x="63" y="23" width="94" height="76" rx="12" fill={primary} />
-    <rect x="70" y="30" width="80" height="62" rx="6" fill={paper} />
-    <path d="M72 85l19-29 16 23 17-33 24 39v6H72Z" fill={detail} />
-    <path d="M110 31v60M71 60h78" stroke={primary} strokeWidth="4" />
-    <path d="M58 99h104" stroke={ink} opacity=".42" strokeWidth="3" strokeLinecap="round" />
+    <path d="M31 101Q58 83 89 95Q121 82 148 96Q170 87 191 101Z" fill={paper} />
+    <path d="M194 94h-37l13-17h-10l15-18 14 18h-9Z" fill={primary} />
+    <path d="M84 78 62 62m65 16 20-14" stroke={ink} opacity=".65" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="106" cy="80" r="24" fill={paper} stroke={primary} strokeWidth="2" />
+    <circle cx="106" cy="48" r="17" fill={paper} stroke={primary} strokeWidth="2" />
+    <path d="M88 41h36m-30-3V25h24v13" fill={detail} stroke={detail} strokeWidth="4" strokeLinecap="round" />
+    <path d="M89 61q17 8 35 0v6q-16 7-35 0Z" fill={detail} />
+    <path d="M113 65h9l1 17-8 2Z" fill={detail} className="season-motion season-sway" />
+    <path d="M107 53l12 3-12 3Z" fill="#d59156" />
+    <circle cx="101" cy="47" r="1.7" fill={ink} /><circle cx="112" cy="47" r="1.7" fill={ink} />
+    <circle cx="106" cy="77" r="2" fill={primary} /><circle cx="106" cy="87" r="2" fill={primary} />
   </>,
 }
 

@@ -1,3 +1,4 @@
+import FeatureBanner from './components/FeatureBanner'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Layers, Plus, RotateCw, Shuffle } from 'lucide-react'
@@ -169,7 +170,7 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
     : data?.cards.some(item => item.id === editing?.value.id)
 
   return <>
-    <div className="page-heading"><h1>Flashcards</h1><p>Practice recall and review cards when they’re due.</p></div>
+    <div className="page-heading"><FeatureBanner feature="flashcards"><h1>Flashcards</h1><p>Practice recall and review cards when they’re due.</p></FeatureBanner></div>
     {message && <p className="notice" role="status">{message}</p>}
     {!data ? <p role="status">Loading decks…</p> : editing ? <form className="panel study-form" onSubmit={save}>
       <div className="section-title"><h2>{existing ? 'Edit' : 'New'} {editing.kind}</h2>

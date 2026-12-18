@@ -1,3 +1,4 @@
+import FeatureBanner from './components/FeatureBanner'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
@@ -403,7 +404,10 @@ function StudyWorkspace({ active, workspaces, select }: {
         <Todos key={db.name + workspaceId} workspaceId={workspaceId} dashboard />
         <div className="dashboard-grid">
           <section className="panel">
-            <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2><span className="muted">Last 7 days</span></div>
+            <FeatureBanner feature="analytics">
+              <div className="section-title"><h2><BarChart3 size={20} /> Study activity</h2></div>
+              <p className="muted">Last 7 days</p>
+            </FeatureBanner>
             <p className="chart-total"><strong>{dailyActivity.reduce((sum, point) => sum + point.count, 0)}</strong> tasks completed</p>
             <ul className="chart" aria-label="Tasks completed per day">
               {dailyActivity.map(({ day, count }) => <li key={day} aria-label={shortDate(day) + ': ' + count + ' completed'}>
