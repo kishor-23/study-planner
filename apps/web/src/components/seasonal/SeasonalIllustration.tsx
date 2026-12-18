@@ -1,0 +1,162 @@
+import type { ReactNode } from 'react'
+import type { SeasonalThemeId } from './seasonalThemes'
+
+const primary = 'var(--season-art)'
+const detail = 'var(--season-detail)'
+const ink = 'var(--season-ink)'
+const paper = 'var(--season-paper)'
+
+function Flower({ x, y, color = detail }: { x: number; y: number; color?: string }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <circle cy="-8" r="6" fill={color} /><circle cx="8" r="6" fill={color} />
+    <circle cy="8" r="6" fill={color} /><circle cx="-8" r="6" fill={color} />
+    <circle r="5" fill={paper} />
+  </g>
+}
+
+function Plant({ x, y, small = false }: { x: number; y: number; small?: boolean }) {
+  return <g transform={`translate(${x} ${y}) scale(${small ? .67 : 1})`}>
+    <g className="season-motion season-sway">
+      <path d="M0 0Q-3-24 3-47" fill="none" stroke={primary} strokeWidth="3" strokeLinecap="round" />
+      <path d="M0-10Q-25-8-26-32Q-8-32 0-10ZM1-25Q7-49 27-46Q26-27 1-25ZM3-41Q-10-52 1-64Q14-57 3-41Z" fill={primary} />
+    </g>
+  </g>
+}
+
+function Book({ x, y, color = primary }: { x: number; y: number; color?: string }) {
+  return <g transform={`translate(${x} ${y})`}>
+    <path d="M0 3Q22-5 45 8Q66-5 89 3V43Q66 37 45 49Q22 37 0 43Z" fill={color} />
+    <path d="M5 0Q23-8 45 5Q66-8 84 0V36Q64 31 45 43Q24 31 5 36Z" fill={paper} />
+    <path d="M45 8V40M15 11Q26 9 36 15M15 19Q26 17 36 23M55 15Q65 9 75 11M55 23Q65 17 75 19"
+      fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
+  </g>
+}
+
+const scenes: Record<SeasonalThemeId, ReactNode> = {
+  sunrise: <>
+    <circle cx="108" cy="61" r="33" fill={detail} className="season-motion season-rise" />
+    <path d="M19 100Q54 57 101 87Q139 54 201 100Z" fill={primary} />
+    <path d="M29 100Q76 77 119 96Q148 82 187 100" fill="none" stroke={paper} strokeWidth="2" strokeLinecap="round" />
+  </>,
+  hearts: <>
+    <Book x={66} y={49} color={detail} />
+    <g transform="translate(109 42) scale(1.65)"><path d="M0 9C-18-1-8-14 0-6C8-14 18-1 0 9Z" fill={primary} /></g>
+    <path d="M159 55l7-9m-5 16 12-3" stroke={primary} strokeWidth="2" strokeLinecap="round" />
+  </>,
+  blossoms: <>
+    <path d="M64 96Q80 65 79 46M103 97Q100 58 117 35M139 96Q135 74 154 59"
+      stroke={primary} strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M81 81Q59 81 57 65Q72 63 81 81ZM102 76Q118 69 132 73Q126 87 102 76ZM141 84Q120 83 121 72Q134 69 141 84Z" fill={primary} />
+    <Flower x={79} y={43} /><Flower x={117} y={32} /><Flower x={155} y={55} color={primary} />
+  </>,
+  garden: <>
+    <Plant x={76} y={99} /><Plant x={144} y={99} small />
+    <g className="season-motion season-sway">
+      <path d="M111 97Q116 75 108 53" stroke={primary} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <Flower x={106} y={51} />
+    </g>
+    <path d="M55 99h111" stroke={ink} opacity=".16" strokeWidth="2" strokeLinecap="round" />
+  </>,
+  summer: <>
+    <g className="season-motion season-rays" stroke={detail} strokeWidth="3" strokeLinecap="round">
+      <path d="M111 13v8m0 59v8m-38-38h8m60 0h8M84 23l6 6m42 42 6 6m0-54-6 6m-42 42-6 6" />
+    </g>
+    <circle cx="111" cy="50" r="23" fill={primary} />
+    <g transform="translate(78 100)"><g className="season-motion season-sway">
+      <path d="M0 0Q-22-9-29-34Q-3-32 0 0ZM0 0Q10-16 28-14Q19 3 0 0Z" fill={detail} />
+    </g></g>
+    <g transform="translate(145 100)"><g className="season-motion season-sway">
+      <path d="M0 0Q-8-12-26-13Q-18 3 0 0ZM0 0Q6-24 32-31Q30-7 0 0Z" fill={detail} />
+    </g></g>
+  </>,
+  monsoon: <>
+    <path d="M113 55v32a8 8 0 0 0 16 0M113 24v-6" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+    <path d="M56 57a57 35 0 0 1 114 0Q151 47 132 57Q113 47 94 57Q75 47 56 57Z" fill={primary} />
+    <path d="M94 57Q94 31 113 22Q132 31 132 57Q113 47 94 57Z" fill={detail} />
+    <path d="M73 102h59m11 0h16" stroke={primary} strokeWidth="2" opacity=".58" strokeLinecap="round" />
+  </>,
+  greenery: <>
+    <Plant x={96} y={81} /><Plant x={131} y={84} small />
+    <path d="M76 79h72l-9 24H85Z" fill={detail} />
+    <path d="M75 79h74" stroke={ink} strokeWidth="2" strokeLinecap="round" opacity=".45" />
+    <path d="M60 105h103" stroke={primary} strokeWidth="2" strokeLinecap="round" opacity=".6" />
+  </>,
+  exploration: <>
+    <path d="M33 93c38 4 26-39 54-22 22 13-13 29-14 9-1-17 27-29 39-33" fill="none"
+      stroke={primary} strokeWidth="2" strokeLinecap="round" strokeDasharray="4 6" />
+    <g transform="translate(139 49)"><g className="season-motion season-drift">
+      <path d="M-38 0l76-25-29 58-12-19-18 6 4-13Z" fill={detail} />
+      <path d="M-38 0l76-25-41 39-14-7Z" fill={paper} />
+      <path d="M-17 7l55-32-59 45Z" fill={primary} />
+    </g></g>
+  </>,
+  stationery: <>
+    <Book x={68} y={55} />
+    <g transform="translate(142 45) rotate(24)"><g className="season-motion season-bob">
+      <path d="M-4-21h8v32l-4 8-4-8Z" fill={detail} />
+      <path d="M-4 11h8l-4 8Z" fill={ink} />
+      <rect x="-4" y="-23" width="8" height="6" rx="2" fill={primary} />
+    </g></g>
+    <path d="M65 55q-8-8 0-14l9-6q6-3 8 1q2 4-2 7l-8 6" stroke={detail} fill="none" strokeWidth="2" />
+  </>,
+  lanterns: <>
+    <path d="M80 7v22m64-22v37" stroke={ink} opacity=".42" strokeWidth="2" />
+    <rect x="51" y="29" width="58" height="49" rx="17" fill={primary} />
+    <rect x="59" y="34" width="42" height="39" rx="15" fill={detail} className="season-motion season-glow" />
+    <path d="M68 29h24m-24 49h24m-12 1v10m-5 1h10" stroke={ink} strokeWidth="2" fill="none" strokeLinecap="round" opacity=".6" />
+    <rect x="123" y="44" width="42" height="36" rx="12" fill={primary} />
+    <rect x="129" y="49" width="30" height="26" rx="10" fill={detail} className="season-motion season-glow" />
+    <path d="M134 44h20m-20 36h20m-10 1v8" stroke={ink} strokeWidth="2" strokeLinecap="round" opacity=".6" />
+  </>,
+  leaves: <>
+    <Book x={50} y={54} color={detail} />
+    <path d="M170 62h9a8 8 0 0 1 0 16h-8" fill="none" stroke={primary} strokeWidth="4" />
+    <path d="M144 58h28v22q0 8-14 8t-14-8Z" fill={primary} />
+    <path d="M151 51q-5-6 1-13m9 13q-5-6 1-13" fill="none" stroke={detail} strokeLinecap="round" strokeWidth="2"
+      className="season-motion season-rise" />
+  </>,
+  winter: <>
+    <rect x="63" y="23" width="94" height="76" rx="12" fill={primary} />
+    <rect x="70" y="30" width="80" height="62" rx="6" fill={paper} />
+    <path d="M72 85l19-29 16 23 17-33 24 39v6H72Z" fill={detail} />
+    <path d="M110 31v60M71 60h78" stroke={primary} strokeWidth="4" />
+    <path d="M58 99h104" stroke={ink} opacity=".42" strokeWidth="3" strokeLinecap="round" />
+  </>,
+}
+
+const particles: Record<SeasonalThemeId, { shape: ReactNode; motion: 'drift' | 'fall' | 'rain' | 'bob' | 'glow' }> = {
+  sunrise: { shape: <path d="M-9 4a4 4 0 0 1 1-8 6 6 0 0 1 11-1 5 5 0 1 1 4 9Z" />, motion: 'drift' },
+  hearts: { shape: <path d="M0 8C-16-1-7-11 0-5C7-11 16-1 0 8Z" />, motion: 'bob' },
+  blossoms: { shape: <path d="M0 8C-11 0-4-10 3-7Q10-1 0 8Z" />, motion: 'fall' },
+  garden: { shape: <path d="M0 2C-13 1-12-10-6-8Q-2-7 0-2Q3-9 9-7C15-2 7 4 0 2C-4 11-10 6 0 2C10 6 4 11 0 2Z" />, motion: 'drift' },
+  summer: { shape: <path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" />, motion: 'glow' },
+  monsoon: { shape: <path d="M0-8Q-6 0-4 4Q0 9 4 4Q6 0 0-8Z" />, motion: 'rain' },
+  greenery: { shape: <path d="M0-8Q-6 0-4 4Q0 9 4 4Q6 0 0-8Z" />, motion: 'rain' },
+  exploration: { shape: <path d="M-11-1 11-8 4 9 0 3-6 6-4 1Z" />, motion: 'drift' },
+  stationery: { shape: <path d="M-3-9h6V4L0 10l-3-6Z" />, motion: 'bob' },
+  lanterns: { shape: <path d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z" />, motion: 'glow' },
+  leaves: { shape: <path d="M-7 7Q-10-9 8-8Q10 7-7 7ZM-8 9 4-4" />, motion: 'fall' },
+  winter: { shape: <path d="M0-8V8M-7-4 7 4M7-4-7 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />, motion: 'fall' },
+}
+
+export function SeasonalIllustration({ theme }: { theme: SeasonalThemeId }) {
+  const { shape, motion } = particles[theme]
+  return <>
+    <svg className="seasonal-mark" aria-hidden="true" focusable="false" viewBox="0 0 96 90">
+      <path d="M18 58Q20 17 57 21Q86 24 83 56Q79 80 47 78Q19 77 18 58Z" fill={paper} />
+      <g transform="translate(50 53) rotate(-15) scale(2.05)" color={primary} fill={primary}>
+        <g className={`season-motion season-${motion}`}>{shape}</g>
+      </g>
+      <circle cx="22" cy="29" r="3" fill={detail} /><circle cx="76" cy="20" r="2" fill={primary} />
+    </svg>
+    <svg className="seasonal-scene" aria-hidden="true" focusable="false" viewBox="0 0 220 115">
+      <ellipse cx="112" cy="99" rx="79" ry="9" fill={primary} opacity=".15" />
+      {scenes[theme]}
+      {[[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]].map(([x, y, scale], index) =>
+        <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}
+          fill={index % 2 ? primary : detail} color={index % 2 ? primary : detail}>
+          <g className={`season-motion season-${motion}`} style={{ animationDelay: `${index * -1.3}s` }}>{shape}</g>
+        </g>)}
+    </svg>
+  </>
+}

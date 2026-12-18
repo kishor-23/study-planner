@@ -20,6 +20,7 @@ import AppInstall from './AppInstall'
 import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
 import Todos from './Todos'
+import SeasonalBanner from './components/seasonal/SeasonalBanner'
 
 const InterviewDraft = lazy(() => import('./InterviewDraft'))
 const Notes = lazy(() => import('./Notes'))
@@ -116,6 +117,8 @@ function StudyWorkspace({ active, workspaces, select }: {
   const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
   const [selectedDay, setSelectedDay] = useState(dateKey)
+  const [calendarViewDate, setCalendarViewDate] = useState<string>()
+  const displayedDate = calendarViewDate ?? selectedDay
   const [todaySelection, setTodaySelection] = useState(dateKey)
   const [focus, setFocus] = useState<{ title: string; subject?: string }>()
   const [draft, setDraft] = useState<Draft>()
@@ -143,7 +146,9 @@ function StudyWorkspace({ active, workspaces, select }: {
 
   useEffect(() => {
     const updatePage = () => {
-      setPage(activePage())
+      const nextPage = activePage()
+      setPage(nextPage)
+      if (nextPage !== 'calendar') setCalendarViewDate(undefined)
       more.current?.close()
       if (matchMedia(mobileLayout).matches) window.scrollTo(0, 0)
     }
@@ -349,6 +354,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'dashboard' && <>
         <div className="page-heading dashboard-heading">
           <div><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
+          <SeasonalBanner date={today} variant="dashboard" />
           {plannerActions}
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
             setSampleBusy(true)
@@ -477,7 +483,8 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}
       {data && page === 'calendar' && <>
         <div className="page-heading dashboard-heading"><h1>Study plan</h1>{plannerActions}</div>
-        {mobile ? <StudyPlan selected={selectedDay} select={setSelectedDay}
+        <SeasonalBanner date={new Date(displayedDate + 'T00:00')} variant="calendar" />
+        {mobile ? <StudyPlan viewedDate={displayedDate} viewDate={setCalendarViewDate} selected={selectedDay} select={setSelectedDay}
           hasItems={day => tasks.some(task => task.due === day) || events.some(event => event.start.slice(0, 10) <= day && event.end.slice(0, 10) >= day)}
           add={() => setDraft({ kind: 'event', start: selectedDay })}
           agenda={<>
@@ -485,7 +492,8 @@ function StudyWorkspace({ active, workspaces, select }: {
             {taskList(dayTasks, dayEvents.length ? 'No tasks due on this date.' : 'No tasks or events on this date.')}
           </>} /> : <section className="panel calendar" aria-label="Study calendar">
           <FullCalendar plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-            initialView="dayGridMonth" initialDate={selectedDay}
+            initialView="dayGridMonth" initialDate={displayedDate}
+            datesSet={({ view }) => setCalendarViewDate(dateKey(view.calendar.getDate()))}
             headerToolbar={{ start: 'prev,next today', center: 'title', end: 'dayGridMonth,timeGridWeek,listWeek' }}
             buttonText={{ today: 'Today', month: 'Month', week: 'Week', list: 'Agenda' }}
             firstDay={1} height="auto" dayMaxEvents={3} nowIndicator events={calendarEvents}

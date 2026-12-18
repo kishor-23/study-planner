@@ -151,6 +151,7 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
 
   const workspaceLabel = plan?.workspace.kind === 'new' ? plan.workspace.name
     : workspaces.find(row => row.id === (plan?.workspace.kind === 'existing' ? plan.workspace.id : ''))?.name
+  const connectorUrl = location.origin + '/api/mcp'
 
   return <>
     <div className="page-heading"><h1>{route ? 'Review interview plan' : 'AI connector'}</h1></div>
@@ -160,15 +161,47 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
     {error && <p className="panel error" role="alert">{error}</p>}
     {message && <p className="notice" role="status">{message}</p>}
     {pending && <p className="muted" role="status">Working…</p>}
-    {connections && <section className="panel interview-preview">
+    {!route && <section className="panel interview-preview">
       <h2>Connect an assistant</h2>
-      <p>Add this URL as a remote MCP connector in Claude or a write-enabled ChatGPT workspace.</p>
-      <div className="study-toolbar"><code>{location.origin}/api/mcp</code>
+      {owner && connections ? <div className="study-toolbar"><code>{connectorUrl}</code>
         <button className="button secondary" onClick={async () => {
-          try { await navigator.clipboard.writeText(location.origin + '/api/mcp'); setCopied(true) }
+          try { await navigator.clipboard.writeText(connectorUrl); setCopied(true) }
           catch { setError('Select and copy the connector URL above.') }
-        }}>{copied ? 'Copied' : 'Copy URL'}</button>
-      </div>
+        }}>{copied ? 'Copied' : 'Copy URL'}</button></div>
+        : !owner && <p>Sign in with Google to get the connector URL when MCP is available.</p>}
+      <details className="connector-guide">
+        <summary>Connect ChatGPT</summary>
+        <ol>
+          <li>Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">ChatGPT Plugins</a>.
+            Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Your ChatGPT workspace needs custom MCP write access.</li>
+          <li>Name it <strong>StudyPilot</strong>. Choose <strong>Server URL</strong>, paste the full URL ending in <code>/api/mcp</code>,
+            and select <strong>OAuth</strong>. Keep the discovered client registration settings.</li>
+          <li>Review the warning and select <strong>Create as a plugin</strong>. Complete StudyPilot approval when prompted.
+            Install the plugin if prompted, then type <strong>@</strong> in a new chat and select <strong>StudyPilot</strong>.</li>
+        </ol>
+      </details>
+      <details className="connector-guide">
+        <summary>Connect Claude</summary>
+        <ol>
+          <li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Claude Connectors</a>.
+            Select <strong>+ Add</strong>, then <strong>Add custom connector</strong>. On Team or Enterprise, an authorized admin adds it from <strong>Organization settings → Connectors</strong>.</li>
+          <li>Paste the full URL ending in <code>/api/mcp</code>, name it <strong>StudyPilot</strong>, and use <strong>OAuth</strong>.
+            Select <strong>Add</strong>, then <strong>Connect</strong> to approve access.</li>
+          <li>In a chat, open <strong>+ → Connectors</strong> and enable <strong>StudyPilot</strong>.</li>
+        </ol>
+      </details>
+      <details className="connector-guide">
+        <summary>Choose access and try a prompt</summary>
+        <ol>
+          <li>In the StudyPilot approval window, sign in with Google and choose <strong>All workspaces</strong>,
+            a specific workspace, or <strong>New workspace drafts only</strong>. Select <strong>Allow connector</strong>.</li>
+          <li>Try asking, “Use StudyPilot to create a Java interview prep workspace with a quiz and flashcards. Send me the review link.”</li>
+          <li>Open the review link, check the destination and draft, then select <strong>Apply study plan</strong>.</li>
+        </ol>
+        <p>Device-only notes stay private. To revoke access or change its scope, disconnect the assistant under <strong>Connections</strong> and reconnect if needed.</p>
+      </details>
+    </section>}
+    {!route && connections && <section className="panel interview-preview connector-connections">
       <h2>Connections</h2>
       {connections.length ? <ul className="item-list">{connections.map(row => <li key={row.id}>
         <span className="item-main"><strong>{row.client_name}</strong>{row.all_workspaces === 1 ? 'All workspaces' : row.workspace_id

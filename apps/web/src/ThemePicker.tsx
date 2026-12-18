@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
+import { appearanceEvent, setSeasonalPreference, subscribeAppearance, useSeasonalPreference } from './appearancePreferences'
 
 const themes = [
   { value: 'light', label: 'Light', icon: Sun },
@@ -10,12 +11,6 @@ const themes = [
 type Theme = typeof themes[number]['value']
 
 const defaultAccent = '#5548cf'
-const preferenceEvent = 'studypilot:appearance'
-
-function subscribe(onChange: () => void) {
-  window.addEventListener(preferenceEvent, onChange)
-  return () => window.removeEventListener(preferenceEvent, onChange)
-}
 
 function getTheme(): Theme {
   const theme = document.documentElement.dataset.theme
@@ -27,8 +22,10 @@ function getAccent() {
 }
 
 export default function ThemePicker() {
-  const theme = useSyncExternalStore(subscribe, getTheme)
-  const accent = useSyncExternalStore(subscribe, getAccent)
+  const theme = useSyncExternalStore(subscribeAppearance, getTheme)
+  const accent = useSyncExternalStore(subscribeAppearance, getAccent)
+  const seasonalBanners = useSeasonalPreference('banners')
+  const seasonalAnimations = useSeasonalPreference('animations')
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)')
@@ -47,7 +44,7 @@ export default function ThemePicker() {
     else document.documentElement.dataset.theme = next
     try { localStorage.setItem('studypilot-theme', next) }
     catch { /* The current choice still applies without storage. */ }
-    window.dispatchEvent(new Event(preferenceEvent))
+    window.dispatchEvent(new Event(appearanceEvent))
   }
 
   function changeAccent(next: string) {
@@ -60,7 +57,7 @@ export default function ThemePicker() {
       if (next) localStorage.setItem('studypilot-accent', next)
       else localStorage.removeItem('studypilot-accent')
     } catch { /* The current choice still applies without storage. */ }
-    window.dispatchEvent(new Event(preferenceEvent))
+    window.dispatchEvent(new Event(appearanceEvent))
   }
 
   return <div className="theme-picker">
@@ -78,5 +75,12 @@ export default function ThemePicker() {
       </label>
       {accent && <button type="button" onClick={() => changeAccent('')}>Reset</button>}
     </div>
+    <fieldset className="seasonal-preferences">
+      <legend>Seasonal appearance</legend>
+      <label><input type="checkbox" checked={seasonalBanners}
+        onChange={event => setSeasonalPreference('banners', event.currentTarget.checked)} /> Show seasonal banners</label>
+      <label><input type="checkbox" checked={seasonalAnimations}
+        onChange={event => setSeasonalPreference('animations', event.currentTarget.checked)} /> Animate seasonal banners</label>
+    </fieldset>
   </div>
 }

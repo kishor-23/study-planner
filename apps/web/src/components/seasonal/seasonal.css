@@ -1,0 +1,129 @@
+.seasonal-banner {
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--season-ink) 12%, var(--season-bg));
+  border-radius: var(--radius);
+  color: var(--season-ink);
+  background: var(--season-bg);
+  --season-paper: light-dark(#fff9ef, #e8ddce);
+}
+
+.dashboard-heading > .seasonal-banner { flex: 0 0 100%; }
+.dashboard-heading:has(> .seasonal-banner) > .top-actions { margin-inline-start: auto; }
+.seasonal-banner--calendar { margin-block-end: 14px; }
+
+.seasonal-layout {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(100px, calc(86px + 5cqi), 150px);
+  padding-block: 14px;
+  padding-inline: clamp(14px, 4cqi, 44px) 39%;
+}
+
+.seasonal-banner[data-compact] .seasonal-layout { min-height: 100px; }
+
+.seasonal-banner .seasonal-greeting {
+  position: relative;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.125rem, calc(.96rem + 1.2cqi), 2.125rem);
+  font-weight: 750;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.seasonal-scene, .seasonal-mark {
+  position: absolute;
+  pointer-events: none;
+}
+
+.seasonal-scene {
+  width: clamp(138px, 38cqi, 280px);
+  inset-inline-end: clamp(-20px, calc(6cqi - 36px), 48px);
+  inset-block-end: 1px;
+}
+
+.seasonal-mark { display: none; }
+
+@container (min-width: 560px) {
+  .seasonal-layout {
+    padding-inline: 24%;
+    text-align: center;
+  }
+
+  .seasonal-mark {
+    display: block;
+    width: clamp(84px, 16cqi, 132px);
+    inset-inline-start: clamp(12px, 4cqi, 54px);
+    inset-block-end: 0;
+  }
+
+  .seasonal-scene { width: clamp(172px, 29cqi, 280px); }
+}
+
+@media (max-width: 760px) {
+  .dashboard-heading:has(> .seasonal-banner) > .top-actions { margin-inline-start: 0; }
+}
+
+.season-motion {
+  animation-duration: 6s;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+  animation-timing-function: ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-motion="playing"] .season-motion { animation-play-state: running; }
+[data-motion="off"] .season-motion { animation: none; }
+[data-motion="playing"] :is(.seasonal-mark, .seasonal-scene) { animation: season-appear .22s ease-out; }
+
+.season-drift { animation-name: season-drift; animation-duration: 7s; }
+.season-bob { animation-name: season-bob; animation-duration: 5s; }
+.season-rise { animation-name: season-rise; animation-duration: 6.5s; }
+.season-sway { animation-name: season-sway; transform-origin: center bottom; }
+.season-rays { animation-name: season-rays; }
+.season-glow { animation-name: season-glow; }
+.season-fall { animation-name: season-fall; animation-duration: 7s; animation-timing-function: linear; }
+.season-rain { animation-name: season-rain; animation-duration: 3.6s; animation-timing-function: linear; }
+
+@keyframes season-appear { from { opacity: .5; } to { opacity: 1; } }
+@keyframes season-drift { 50% { transform: translate(8px, -5px) rotate(-5deg); } }
+@keyframes season-bob { 50% { transform: translateY(-7px); } }
+@keyframes season-rise { 50% { transform: translateY(-5px); opacity: .78; } }
+@keyframes season-sway { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes season-rays { 50% { transform: scale(1.08); opacity: .6; } }
+@keyframes season-glow { 50% { opacity: .55; } }
+@keyframes season-fall {
+  0% { transform: translate(-5px, -17px) rotate(-15deg); opacity: 0; }
+  20%, 77% { opacity: .95; }
+  100% { transform: translate(7px, 23px) rotate(21deg); opacity: 0; }
+}
+@keyframes season-rain {
+  0% { transform: translateY(-17px); opacity: 0; }
+  22%, 72% { opacity: .85; }
+  100% { transform: translateY(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-banner .season-motion,
+  .seasonal-banner[data-motion] :is(.seasonal-mark, .seasonal-scene) { animation: none; }
+}
+
+.seasonal-preferences {
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.seasonal-preferences legend { padding-inline: 4px; }
+.seasonal-preferences label { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; }
+.seasonal-preferences input { flex: none; margin: 0; accent-color: var(--primary); }
+@media (max-width: 760px) {
+  .seasonal-preferences label { min-height: 44px; }
+}

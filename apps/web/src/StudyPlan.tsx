@@ -1,21 +1,23 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { dateKey, shiftDate, shortDate } from './data'
 
-export default function StudyPlan({ selected, select, agenda, hasItems, add }: {
+export default function StudyPlan({ viewedDate, viewDate, selected, select, agenda, hasItems, add }: {
+  viewedDate: string
+  viewDate: (date: string) => void
   selected: string
   select: (date: string) => void
   agenda: ReactNode
   hasItems: (date: string) => boolean
   add: () => void
 }) {
-  const [month, setMonth] = useState(() => new Date(selected.slice(0, 7) + '-01T00:00'))
+  const month = new Date(viewedDate.slice(0, 7) + '-01T00:00')
   const monday = shiftDate(month, -((month.getDay() + 6) % 7))
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const cellCount = Math.ceil((days + (month.getDay() + 6) % 7) / 7) * 7
 
   function choose(day: Date) {
-    if (day.getMonth() !== month.getMonth()) setMonth(new Date(day.getFullYear(), day.getMonth(), 1))
+    if (day.getMonth() !== month.getMonth()) viewDate(dateKey(day))
     select(dateKey(day))
   }
 
@@ -24,8 +26,8 @@ export default function StudyPlan({ selected, select, agenda, hasItems, add }: {
       <div className="section-title">
         <h2 aria-live="polite">{shortDate(dateKey(month), { month: 'long', year: 'numeric' })}</h2>
         <div className="plan-month-actions">
-          <button className="icon-button" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18} /></button>
-          <button className="icon-button" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18} /></button>
+          <button className="icon-button" aria-label="Previous month" onClick={() => viewDate(dateKey(new Date(month.getFullYear(), month.getMonth() - 1, 1)))}><ChevronLeft size={18} /></button>
+          <button className="icon-button" aria-label="Next month" onClick={() => viewDate(dateKey(new Date(month.getFullYear(), month.getMonth() + 1, 1)))}><ChevronRight size={18} /></button>
         </div>
       </div>
       <div className="plan-grid">
