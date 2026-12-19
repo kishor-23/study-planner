@@ -353,8 +353,8 @@ function StudyWorkspace({ active, workspaces, select }: {
       {!data && !storageError && <PlannerLoading label="Opening your planner…" />}
       {message && <p className="notice" role="status">{message}<button onClick={() => setMessage('')}>Dismiss</button></p>}
       {data && page === 'dashboard' && <>
-        <div className="page-heading dashboard-heading">
-          <div><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
+        <div className="page-heading dashboard-heading mobile-planner-heading">
+          <div className="today-heading-copy"><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
           {plannerActions}
           <SeasonalBanner date={today} variant="dashboard" />
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
@@ -487,7 +487,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'quizzes' && <Quizzes workspaceId={workspaceId} subjects={subjects} addSubject={() => setDraft({ kind: 'subject' })} />}
       {data && page === 'flashcards' && <Flashcards workspaceId={workspaceId} subjects={subjects} />}
       {data && page === 'calendar' && <>
-        <div className="page-heading dashboard-heading"><h1>Study plan</h1>{plannerActions}</div>
+        <div className="page-heading dashboard-heading mobile-planner-heading"><h1>Study plan</h1>{plannerActions}</div>
         <SeasonalBanner date={new Date(displayedDate + 'T00:00')} variant="calendar" />
         {mobile ? <StudyPlan viewedDate={displayedDate} viewDate={setCalendarViewDate} selected={selectedDay} select={setSelectedDay}
           hasItems={day => tasks.some(task => task.due === day) || events.some(event => event.start.slice(0, 10) <= day && event.end.slice(0, 10) >= day)}

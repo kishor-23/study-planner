@@ -132,7 +132,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
         <button className="button primary" disabled={busy}>Save quiz</button>
       </div>
     </form> : <>
-      <div className="study-toolbar">
+      <div className="study-toolbar quiz-list-toolbar">
         <select aria-label="Filter quizzes by topic" value={topic} onChange={event => setTopicFilter(event.target.value)}>
           <option value="">All topics</option>
           <option value="*">No topic</option>
