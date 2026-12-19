@@ -18,6 +18,9 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
       attempts: await db.attempts.where('quizId').anyOf(quizzes.map(quiz => quiz.id)).toArray(),
     }
   }), [workspaceId])
+  const [topicFilter, setTopicFilter] = useState('')
+  const topic = topicFilter === '*' || subjects.some(subject => subject.id === topicFilter) ? topicFilter : ''
+  const quizzes = data?.quizzes.filter(quiz => !topic || quiz.subjectId === (topic === '*' ? '' : topic)) ?? []
   const [editing, setEditing] = useState<Quiz>()
   const [playing, setPlaying] = useState<Quiz>()
   const [notice, setNotice] = useState('')
@@ -41,6 +44,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
     const title = editing.title.trim()
     const questions = editing.questions.map(question => ({
       ...question, prompt: question.prompt.trim(), options: question.options.map(option => option.trim()),
+      explanation: question.explanation?.trim() || undefined,
     }))
     if (!title || questions.some(question => !question.prompt || question.options.some(option => !option))) {
       setNotice('Enter a title, every question, and all four options.')
@@ -105,6 +109,10 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
             <input required value={option} onChange={event => updateQuestion(index, {
               options: question.options.map((value, optionIndex) => optionIndex === position ? event.target.value : value),
             })} /></label>)}</div>
+          <label>Answer explanation (optional)
+            <textarea rows={3} maxLength={1200} value={question.explanation ?? ''}
+              onChange={event => updateQuestion(index, { explanation: event.target.value })} />
+          </label>
           <div className="study-toolbar">
             <label>Correct option<select value={question.answer} onChange={event => updateQuestion(index, { answer: Number(event.target.value) })}>
               {question.options.map((_, position) => <option value={position} key={position}>Option {position + 1}</option>)}
@@ -124,8 +132,15 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
         <button className="button primary" disabled={busy}>Save quiz</button>
       </div>
     </form> : <>
-      <div className="study-toolbar"><button className="button primary" onClick={() => edit()}><Plus size={18} /> New quiz</button></div>
-      {data?.quizzes.length ? <div className="study-grid">{data.quizzes.map(quiz => {
+      <div className="study-toolbar">
+        <select aria-label="Filter quizzes by topic" value={topic} onChange={event => setTopicFilter(event.target.value)}>
+          <option value="">All topics</option>
+          <option value="*">No topic</option>
+          {subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
+        </select>
+        <button className="button primary" onClick={() => edit()}><Plus size={18} /> New quiz</button>
+      </div>
+      {data && quizzes.length ? <div className="study-grid">{quizzes.map(quiz => {
         const attempts = data.attempts.filter(attempt => attempt.quizId === quiz.id)
           .sort((first, second) => second.completedAt.localeCompare(first.completedAt))
         const material = data.materials.find(item => item.id === quiz.materialId)
@@ -153,7 +168,9 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
             <Play size={15} /> Start quiz <ChevronRight size={16} />
           </button>
         </article>
-      })}</div> : <div className="panel study-empty"><Brain size={28} /><h2>No quizzes yet</h2><p>Create a multiple-choice quiz to start practicing.</p></div>}
+      })}</div> : <div className="panel study-empty"><Brain size={28} /><h2>{topic ? 'No quizzes for this topic' : 'No quizzes yet'}</h2>
+        {topic ? <button className="text-button" onClick={() => setTopicFilter('')}>Show all quizzes</button>
+          : <p>Create a multiple-choice quiz to start practicing.</p>}</div>}
     </>}
   </>
 }

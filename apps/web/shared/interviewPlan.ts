@@ -31,6 +31,7 @@ export const interviewPlan = z.strictObject({
       options: z.array(z.string().trim().min(1).max(240)).length(4)
         .refine(options => new Set(options.map(option => option.toLowerCase())).size === 4),
       answer: z.number().int().min(0).max(3),
+      explanation: z.string().trim().min(1).max(1200).optional(),
     })).min(1).max(15),
   })).max(8).default([]),
   decks: z.array(z.strictObject({

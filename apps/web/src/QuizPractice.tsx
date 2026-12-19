@@ -83,6 +83,7 @@ export default function QuizPractice({ quiz, onExit }: { quiz: Quiz; onExit: () 
               <span className={correct ? 'quiz-correct' : 'quiz-incorrect'}>{correct ? 'Correct' : 'Incorrect'}</span></summary>
             <p>Your answer: {item.options[answers[position]]}</p>
             {!correct && <p>Correct answer: {item.options[item.answer]}</p>}
+            {item.explanation && <p className="quiz-explanation"><strong>Explanation</strong><br />{item.explanation}</p>}
           </details>
         })}
       </section>
@@ -107,6 +108,7 @@ export default function QuizPractice({ quiz, onExit }: { quiz: Quiz; onExit: () 
       {checked && <div className={'quiz-feedback ' + (answer === question.answer ? 'quiz-correct' : 'quiz-incorrect')} role="status">
         {answer === question.answer ? <><CircleCheck size={18} /> Correct</> : <><CircleX size={18} /> Correct answer: {question.options[question.answer]}</>}
       </div>}
+      {checked && question.explanation && <p className="quiz-explanation" role="status"><strong>Explanation</strong><br />{question.explanation}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="button primary quiz-next" ref={nextButton} disabled={saving || (!checked && selected === undefined)}>
         {saving ? 'Saving…' : !checked ? 'Check answer' : index + 1 === total ? 'See results' : 'Next question'}

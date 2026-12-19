@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { parseInterviewPlan, planRecords } from '../shared/interviewPlan'
+import { schemas } from '../shared/sync'
 import { connectorRoutes, dispatchConnector, registerConnectorTools, type ConnectorBindings } from '../worker/connector'
 import type { authentication } from '../worker/account'
 
@@ -16,7 +17,7 @@ const input = {
   tasks: [{ title: 'Practise hashing' }],
   events: [{ title: 'Mock interview', date: '2027-01-15' }],
   todoCards: [{ title: 'Exercises', items: ['Implement a cache'] }],
-  quizzes: [{ title: 'Java quiz', questions: [{ prompt: 'Find an interface', options: ['Map', 'String', 'Integer', 'ArrayList'], answer: 0 }] }],
+  quizzes: [{ title: 'Java quiz', questions: [{ prompt: 'Find an interface', options: ['Map', 'String', 'Integer', 'ArrayList'], answer: 0, explanation: 'Map defines a contract for key-value pairs.' }] }],
   decks: [{ title: 'Collections cards', cards: [{ front: 'HashMap', back: 'A hash table implementation of Map' }] }],
 }
 
@@ -56,6 +57,10 @@ test('validates the linked plan, uses stable IDs and keeps notes separate from s
   assert.equal(rows.events[0].allDay, true)
   assert.equal(rows.todoCards[0].items[0].title, 'Implement a cache')
   assert.deepEqual(rows, planRecords(plan, id, '2026-12-14T00:00:00.000Z'))
+  const quiz = schemas.quizzes.parse(JSON.parse(JSON.stringify(rows.quizzes[0])))
+  assert.equal(quiz.questions[0].explanation, 'Map defines a contract for key-value pairs.')
+  const { explanation, ...legacyQuestion } = quiz.questions[0]
+  assert.equal(schemas.quizzes.parse({ ...quiz, questions: [legacyQuestion] }).questions[0].explanation, undefined)
   assert.throws(() => parseInterviewPlan({ ...input, notes: [{ ...input.notes[0], topic: 'unknown' }] }))
   assert.throws(() => parseInterviewPlan({ ...input, materials: [{ title: 'Bad', url: 'javascript:alert(1)' }] }))
   assert.throws(() => parseInterviewPlan({ ...input, events: [{ title: 'Bad date', date: '2027-02-30' }] }))

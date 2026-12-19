@@ -14,6 +14,7 @@ const question = z.strictObject({
   prompt: text.min(1),
   options: z.array(text.min(1)).length(4),
   answer: z.number().int().min(0).max(3),
+  explanation: z.string().trim().min(1).max(1200).optional(),
 })
 const inWorkspace = { id, workspaceId: id, subjectId: optionalId }
 export const todoColors = ['pink', 'blue', 'peach', 'mint', 'lavender', 'yellow'] as const

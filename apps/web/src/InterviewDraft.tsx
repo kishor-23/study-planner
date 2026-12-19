@@ -236,7 +236,7 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
             {'items' in row && <ul>{row.items.map((item, i) => <li key={i}>{item}</li>)}</ul>}
             {'questions' in row && <ol>{row.questions.map((question, i) => <li key={i}>{question.prompt}<ul>
               {question.options.map((option, j) => <li key={j}>{option}{j === question.answer ? ' (answer)' : ''}</li>)}
-            </ul></li>)}</ol>}
+            </ul>{question.explanation && <p>{question.explanation}</p>}</li>)}</ol>}
             {'cards' in row && <dl>{row.cards.map((card, i) => <div key={i}><dt>{card.front}</dt><dd>{card.back}</dd></div>)}</dl>}
           </li>)}</ul>
         </details>)}

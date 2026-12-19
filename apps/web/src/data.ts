@@ -47,6 +47,7 @@ export interface Question {
   prompt: string
   options: string[]
   answer: number
+  explanation?: string
 }
 
 export interface Quiz {
