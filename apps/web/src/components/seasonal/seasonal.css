@@ -23,6 +23,7 @@
 }
 
 .seasonal-banner[data-compact] .seasonal-layout { min-height: 100px; }
+.seasonal-banner--calendar .seasonal-layout { min-height: clamp(100px, calc(88px + 3cqi), 120px); }
 
 .seasonal-banner .seasonal-greeting {
   position: relative;
@@ -62,8 +63,13 @@
   }
 
   .seasonal-scene { width: clamp(172px, 29cqi, 280px); }
+  .seasonal-banner--calendar .seasonal-scene { width: clamp(172px, 26cqi, 220px); }
+  .seasonal-banner--calendar .seasonal-mark { width: clamp(84px, 14cqi, 110px); }
 }
 
+@container (max-width: 360px) {
+  .seasonal-banner .seasonal-greeting { font-size: clamp(1rem, 5.5cqi, 1.125rem); }
+}
 
 .season-motion {
   animation-duration: 6s;
@@ -86,6 +92,13 @@
 .season-glow { animation-name: season-glow; }
 .season-fall { animation-name: season-fall; animation-duration: 7s; animation-timing-function: linear; }
 .season-rain { animation-name: season-rain; animation-duration: 3.6s; animation-timing-function: linear; }
+.season-snow { animation-name: season-snow; animation-timing-function: linear; }
+
+@keyframes season-snow {
+  0% { transform: translate(8px, -30px); opacity: 0; }
+  18%, 74% { opacity: .85; }
+  100% { transform: translate(-16px, 76px) rotate(24deg); opacity: 0; }
+}
 
 @keyframes season-appear { from { opacity: .5; } to { opacity: 1; } }
 @keyframes season-drift { 50% { transform: translate(8px, -5px) rotate(-5deg); } }

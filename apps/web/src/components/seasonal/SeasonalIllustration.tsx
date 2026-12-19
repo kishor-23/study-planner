@@ -183,7 +183,11 @@ export function SeasonalIllustration({ theme }: { theme: SeasonalThemeId }) {
         : [[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]]).map(([x, y, scale], index) =>
         <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}
           fill={index % 2 ? primary : detail} color={index % 2 ? primary : detail}>
-          <g className={`season-motion season-${motion}`} style={{ animationDelay: `${index * -1.3}s` }}>{shape}</g>
+          <g className={`season-motion season-${theme === 'winter' ? 'snow' : motion}`}
+            style={{
+              animationDelay: `${index * -1.3}s`,
+              animationDuration: theme === 'winter' ? `${5 + index % 4}s` : undefined,
+            }}>{shape}</g>
         </g>)}
     </svg>
   </>
