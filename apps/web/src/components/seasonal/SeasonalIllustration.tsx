@@ -116,8 +116,21 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
       className="season-motion season-rise" />
   </>,
   winter: <>
-    <path d="M31 101Q58 83 89 95Q121 82 148 96Q170 87 191 101Z" fill={paper} />
-    <path d="M194 94h-37l13-17h-10l15-18 14 18h-9Z" fill={primary} />
+    <path d="M4 106Q36 91 77 98Q126 108 157 97Q188 84 220 100V115H4Z" fill={paper} />
+    <path d="M157 87h11v15h-11z" fill="#99654d" />
+    <path d="M162 20l-19 30h9l-17 23h10l-15 19h64l-15-19h10l-17-23h9Z" fill="#477f71" />
+    <path d="M162 20l-19 30h13l6-5 7 5h12Z" fill={paper} />
+    <circle cx="153" cy="66" r="3" fill="#f0c679" /><circle cx="173" cy="77" r="3" fill="#dc8f91" />
+    <g transform="translate(14 55)">
+      <path d="M9 43V30q0-12 17-12t17 12v13Z" fill="#c65063" />
+      <path d="M10 35h32v5H10Z" fill="#493747" /><rect x="23" y="34" width="7" height="7" rx="1" fill="#edbd73" />
+      <circle cx="26" cy="13" r="13" fill="#edb79c" />
+      <path d="M13 14q5 4 13 1q8 3 13-1v5q-3 12-13 12T13 19Z" fill={paper} />
+      <path d="M13 9 29-9 43 6 34 5l4 4Z" fill="#c65063" />
+      <path d="M13 9h25" stroke={paper} strokeWidth="4" strokeLinecap="round" />
+      <circle cx="43" cy="6" r="3.5" fill={paper} />
+      <circle cx="22" cy="13" r="1.2" fill={ink} /><circle cx="30" cy="13" r="1.2" fill={ink} />
+    </g>
     <path d="M84 78 62 62m65 16 20-14" stroke={ink} opacity=".65" strokeWidth="2.5" strokeLinecap="round" />
     <circle cx="106" cy="80" r="24" fill={paper} stroke={primary} strokeWidth="2" />
     <circle cx="106" cy="48" r="17" fill={paper} stroke={primary} strokeWidth="2" />
@@ -127,6 +140,13 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
     <path d="M107 53l12 3-12 3Z" fill="#d59156" />
     <circle cx="101" cy="47" r="1.7" fill={ink} /><circle cx="112" cy="47" r="1.7" fill={ink} />
     <circle cx="106" cy="77" r="2" fill={primary} /><circle cx="106" cy="87" r="2" fill={primary} />
+    <g transform="translate(174 84)">
+      <rect width="27" height="20" rx="3" fill="#c9697c" /><path d="M13.5 0v20" stroke="#f4ce83" strokeWidth="4" />
+      <path d="M13 1Q2-1 7-6Q12-7 13 1Q15-8 20-5Q24-1 13 1Z" fill="#f4ce83" />
+    </g>
+    <g transform="translate(148 95)"><rect width="21" height="15" rx="2" fill="#a496cd" />
+      <path d="M10 0v15M0 6h21" stroke={paper} strokeWidth="2.5" />
+    </g>
   </>,
 }
 
@@ -158,7 +178,9 @@ export function SeasonalIllustration({ theme }: { theme: SeasonalThemeId }) {
     <svg className="seasonal-scene" aria-hidden="true" focusable="false" viewBox="0 0 220 115">
       <ellipse cx="112" cy="99" rx="79" ry="9" fill={primary} opacity=".15" />
       {scenes[theme]}
-      {[[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]].map(([x, y, scale], index) =>
+      {(theme === 'winter'
+        ? [[19, 13, .54], [55, 41, .43], [76, 23, .52], [127, 11, .43], [142, 54, .48], [199, 22, .62], [210, 64, .46]]
+        : [[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]]).map(([x, y, scale], index) =>
         <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}
           fill={index % 2 ? primary : detail} color={index % 2 ? primary : detail}>
           <g className={`season-motion season-${motion}`} style={{ animationDelay: `${index * -1.3}s` }}>{shape}</g>

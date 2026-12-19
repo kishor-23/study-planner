@@ -11,7 +11,6 @@
 }
 
 .dashboard-heading > .seasonal-banner { flex: 0 0 100%; }
-.dashboard-heading:has(> .seasonal-banner) > .top-actions { margin-inline-start: auto; }
 .seasonal-banner--calendar { margin-block-end: 14px; }
 
 .seasonal-layout {
@@ -65,9 +64,6 @@
   .seasonal-scene { width: clamp(172px, 29cqi, 280px); }
 }
 
-@media (max-width: 760px) {
-  .dashboard-heading:has(> .seasonal-banner) > .top-actions { margin-inline-start: 0; }
-}
 
 .season-motion {
   animation-duration: 6s;

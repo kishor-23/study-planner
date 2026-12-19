@@ -355,8 +355,8 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'dashboard' && <>
         <div className="page-heading dashboard-heading">
           <div><h1>Today</h1><p>{shortDate(todayKey, { dateStyle: 'full' })}</p></div>
-          <SeasonalBanner date={today} variant="dashboard" />
           {plannerActions}
+          <SeasonalBanner date={today} variant="dashboard" />
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
             setSampleBusy(true)
             try {
@@ -379,6 +379,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {Array.from({ length: 7 }, (_, index) => {
             const day = dateKey(shiftDate(new Date(weekStart + 'T00:00'), index))
             return <button key={day} aria-label={shortDate(day, { dateStyle: 'full' })} aria-pressed={todaySelection === day}
+              aria-current={day === todayKey ? 'date' : undefined}
               onClick={() => setTodaySelection(day)}>
               <span>{shortDate(day, { weekday: 'short' })}</span><strong>{shortDate(day, { day: 'numeric' })}</strong>
             </button>

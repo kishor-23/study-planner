@@ -195,7 +195,9 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
         <ol>
           <li>In the StudyPilot approval window, sign in with Google and choose <strong>All workspaces</strong>,
             a specific workspace, or <strong>New workspace drafts only</strong>. Select <strong>Allow connector</strong>.</li>
-          <li>Try asking, “Use StudyPilot to create a Java interview prep workspace with a quiz and flashcards. Send me the review link.”</li>
+          <li>Try this Java interview preparation prompt.
+            <blockquote>Use StudyPilot to draft a new workspace called Full Stack Java Interview Prep. Cover core Java, collections and concurrency, Spring Boot and REST APIs, SQL, and React. Add concise notes, a multiple-choice quiz, flashcards for common interview questions, a practice checklist, and links to official study resources. Leave tasks undated. Send me the StudyPilot review link so I can check the draft before applying it.</blockquote>
+          </li>
           <li>Open the review link, check the destination and draft, then select <strong>Apply study plan</strong>.</li>
         </ol>
         <p>Device-only notes stay private. To revoke access or change its scope, disconnect the assistant under <strong>Connections</strong> and reconnect if needed.</p>
