@@ -829,6 +829,10 @@ body:has(.note-editor[data-focus="true"]) :is(.skip, .sidebar, .app-header, .bot
 .note-print-paper .note-markdown pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-reader .note-print-paper .note-table-scroll table { table-layout: fixed; width: 100%; min-width: 0; overflow-wrap: anywhere; }
 
+.note-print-paper[data-pdf-export],
+.note-print-paper[data-pdf-export] * { scrollbar-width: none; }
+.note-print-paper[data-pdf-export] :is(.note-markdown, .note-table-scroll, pre) { overflow: visible; }
+
 main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(--canvas)); }
 :is(.todo-board, .todo-dashboard) { --todo-ink: light-dark(#201c2a, #f8f1ff); }
 :is(.todo-board, .todo-dashboard) [data-color="pink"] { --todo-paper: light-dark(#fbd3e3, #38232c); }

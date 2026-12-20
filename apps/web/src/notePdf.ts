@@ -8,6 +8,7 @@ export async function downloadNotePdf(paper: HTMLDivElement, title: string, widt
   staging.inert = true
   Object.assign(staging.style, { position: 'absolute', left: '-10000px', top: '0', pointerEvents: 'none' })
   copy.style.zoom = '1'
+  copy.dataset.pdfExport = ''
   paper.parentElement!.append(staging)
   staging.append(copy)
 
