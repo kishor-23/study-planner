@@ -960,3 +960,63 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   .mobile-planner-heading .today-heading-copy p { margin: 0 0 2px; }
   .mobile-planner-heading > .button { justify-self: start; }
 }
+
+@page study-note {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  html:has(.note-print-paper) { color-scheme: light; background: white; }
+  body:has(.note-print-paper) {
+    min-width: 0;
+    background: white;
+  }
+
+  #root:has(.note-print-paper) > :not(.notes-main),
+  .notes-main:has(.note-print-paper) > :not(.notes-page),
+  .notes-page:has(.note-print-paper) > :not(.notes-layout),
+  .notes-layout:has(.note-print-paper) > :not([data-print-layout="true"]),
+  .note-reader[data-print-layout="true"] > .note-editor-header,
+  .note-print-tools {
+    display: none;
+  }
+
+  #content.notes-main:has(.note-print-paper) { page: study-note; }
+
+  #content.notes-main:has(.note-print-paper),
+  .notes-page:has(.note-print-paper),
+  .notes-layout:has(.note-print-paper),
+  .notes-page .note-reader[data-print-layout="true"],
+  .note-print-layout,
+  .note-print-pane,
+  .note-print-paper,
+  .note-reader .note-print-paper .note-markdown {
+    display: block;
+    position: static;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    max-width: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: #171717;
+    box-shadow: none;
+  }
+
+  .note-print-paper {
+    width: auto !important;
+    zoom: 1 !important;
+    font-size: 11pt;
+  }
+
+  .note-print-paper :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  .note-print-paper .note-markdown pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-print-paper .note-table-scroll { overflow: visible; }
+  .note-reader .note-print-paper .note-table-scroll table { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .note-print-paper thead { display: table-header-group; }
+  .note-print-paper tr { break-inside: avoid; }
+}

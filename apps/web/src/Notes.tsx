@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowLeft, BookOpen, Download, Scan, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
+import { ArrowLeft, BookOpen, Download, Scan, Maximize2, Minimize2, Network, Pin, Plus, Printer, Search } from 'lucide-react'
 import { shortDate, type Material, type Note, type Subject, type Task } from './data'
 import { downloadText, noteMarkdown, noteTargets } from './noteFormat'
 import NoteGraph from './NoteGraph'
@@ -32,11 +32,14 @@ function NotePrintLayout({ children, title }: { children: ReactNode; title: stri
   }, [])
 
   return <div className="note-print-layout">
-    <div className="note-print-tools" role="group" aria-label="Page zoom">
+    <div className="note-print-tools" role="group" aria-label="Print layout controls">
       <button type="button" className="text-button" aria-pressed={!actualSize}
         onClick={() => setActualSize(false)}>Fit width</button>
       <button type="button" className="text-button" aria-pressed={actualSize}
         onClick={() => setActualSize(true)}>Actual size</button>
+      <button type="button" className="button primary" onClick={() => window.print()}>
+        <Printer size={16} aria-hidden="true" /> Print / Save PDF
+      </button>
     </div>
     <div className="note-print-pane" ref={pane} role="region" aria-label="Document page" tabIndex={0}>
       <div className="note-print-paper" style={{ width: paperWidth, zoom: actualSize ? 1 : scale }}>
