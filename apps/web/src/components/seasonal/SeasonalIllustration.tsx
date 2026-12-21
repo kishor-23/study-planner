@@ -1,3 +1,4 @@
+import winterCharacters from './winter-characters.svg'
 import type { ReactNode } from 'react'
 import type { SeasonalThemeId } from './seasonalThemes'
 
@@ -121,33 +122,7 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
     <path d="M162 20l-19 30h9l-17 23h10l-15 19h64l-15-19h10l-17-23h9Z" fill="#477f71" />
     <path d="M162 20l-19 30h13l6-5 7 5h12Z" fill={paper} />
     <circle cx="153" cy="66" r="3" fill="#f0c679" /><circle cx="173" cy="77" r="3" fill="#dc8f91" />
-    <g transform="translate(14 51)">
-      <path d="M17 35h21v14H17z" fill="#ad3447" />
-      <path d="M16 45h10v5H14q0-4 2-5m13 0h10q3 1 3 5H29z" fill="#28242d" />
-      <path d="M11 40V30q0-12 16-12t16 12v10Z" fill="#bd4051" />
-      <path d="M15 29Q6 24 3 13" fill="none" stroke="#bd4051" strokeWidth="8" strokeLinecap="round" />
-      <path d="M1 16l7-2" stroke={paper} strokeWidth="4" strokeLinecap="round" />
-      <path d="M0 13-2 8q-1-3 1-3l2 3-1-6q0-2 2-2l2 6V1q2-2 3 0l1 7 2-2q2 0 2 2l-5 6Z" fill={paper} />
-      <path d="M13 34h28v5H13Z" fill="#28242d" />
-      <rect x="24" y="33" width="7" height="7" rx="1" fill="none" stroke="#edbd73" strokeWidth="1.6" />
-      <path d="M12 41h30" stroke={paper} strokeWidth="4" strokeLinecap="round" />
-      <circle cx="28" cy="13" r="12" fill="#edb79c" />
-      <path d="M16 15q5 4 12 1 7 3 12-1v4q-1 9-12 11-11-2-12-11Z" fill={paper} />
-      <path d="M25 20q3 3 6 0" fill="none" stroke="#833b42" strokeWidth="1.3" strokeLinecap="round" />
-      <path d="M16 8q4-19 18-15 7 2 11 14l-7-1-3-4-1 6Z" fill="#bd4051" />
-      <path d="M16 8q11-3 22 0" stroke={paper} strokeWidth="4" strokeLinecap="round" />
-      <circle cx="45" cy="7" r="3.5" fill={paper} />
-      <circle cx="24" cy="13" r="1.2" fill="var(--winter-eye)" /><circle cx="32" cy="13" r="1.2" fill="var(--winter-eye)" />
-    </g>
-    <path d="M84 78 62 62m65 16 20-14" stroke={ink} opacity=".65" strokeWidth="2.5" strokeLinecap="round" />
-    <circle cx="106" cy="80" r="24" fill={paper} stroke={primary} strokeWidth="2" />
-    <circle cx="106" cy="48" r="17" fill={paper} stroke={primary} strokeWidth="2" />
-    <path d="M88 41h36m-30-3V25h24v13" fill={detail} stroke={detail} strokeWidth="4" strokeLinecap="round" />
-    <path d="M89 61q17 8 35 0v6q-16 7-35 0Z" fill={detail} />
-    <path d="M113 65h9l1 17-8 2Z" fill={detail} className="season-motion season-sway" />
-    <path d="M107 53l12 3-12 3Z" fill="#d59156" />
-    <circle cx="101" cy="47" r="1.7" fill="var(--winter-eye)" /><circle cx="112" cy="47" r="1.7" fill="var(--winter-eye)" />
-    <circle cx="106" cy="77" r="2" fill={primary} /><circle cx="106" cy="87" r="2" fill={primary} />
+    <image href={winterCharacters} x="7" y="10" width="145" height="94" />
     <g transform="translate(174 84)">
       <rect width="27" height="20" rx="3" fill="#c9697c" /><path d="M13.5 0v20" stroke="#f4ce83" strokeWidth="4" />
       <path d="M13 1Q2-1 7-6Q12-7 13 1Q15-8 20-5Q24-1 13 1Z" fill="#f4ce83" />
@@ -205,23 +180,32 @@ export function SeasonalIllustration({ theme }: { theme: SeasonalThemeId }) {
     <svg className="seasonal-scene" aria-hidden="true" focusable="false" viewBox="0 0 220 115">
       <ellipse cx="112" cy="99" rx="79" ry="9" fill={primary} opacity=".15" />
       {scenes[theme]}
-      {theme === 'winter' && [[12, 17, 1.3], [36, 9, 1.7], [62, 30, 1.2], [88, 12, 1.8],
-        [110, 25, 1.1], [148, 14, 1.5], [174, 26, 1.9], [193, 8, 1.2], [215, 31, 1.6]]
-        .map(([x, y, radius], index) =>
-          <circle key={x} cx={x} cy={y} r={radius} fill="var(--winter-flurry)"
-            className="season-motion season-snow-ball"
-            style={{ animationDelay: `${-index * 1.17}s`, animationDuration: `${5 + index % 4}s` }} />)}
-      {(theme === 'winter'
-        ? [[19, 13, .54], [55, 41, .43], [76, 23, .52], [127, 11, .43], [142, 54, .48], [199, 22, .62], [210, 64, .46]]
-        : [[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]]).map(([x, y, scale], index) =>
+      {theme !== 'winter' && [[33, 36, .7], [181, 21, .6], [193, 64, .85], [48, 67, .42]]
+        .map(([x, y, scale], index) =>
         <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}
           fill={index % 2 ? primary : detail} color={index % 2 ? primary : detail}>
-          <g className={`season-motion season-particle season-${theme === 'winter' ? 'snow' : motion}`}
+          <g className={`season-motion season-particle season-${motion}`}
             style={{
               animationDelay: `${-(index * 2.1 + .5)}s`,
               animationDuration: `${particleSeconds[theme] + particleOffsets[index]}s`,
             }}>{shape}</g>
         </g>)}
     </svg>
+    {theme === 'winter' && <div className="winter-snowfall" aria-hidden="true">
+      {[3, 8, 14, 19, 25, 31, 36, 43, 48, 54, 61, 67, 72, 77, 83, 89, 94, 98]
+        .map((position, index) => {
+          const flake = index % 3 === 1
+          return <svg key={position} viewBox="-10 -10 20 20" focusable="false"
+            className={`season-motion ${flake ? 'season-snow' : 'season-snow-ball'}`}
+            style={{
+              left: `${position}%`,
+              width: flake ? 12 + index % 3 : 7 + index % 4,
+              animationDuration: `${(flake ? 10 : 6) + index % 5}s`,
+              animationDelay: `${-index * 1.63}s`,
+            }}>
+            {flake ? shape : <circle r={3 + index % 2} fill="currentColor" />}
+          </svg>
+        })}
+    </div>}
   </>
 }

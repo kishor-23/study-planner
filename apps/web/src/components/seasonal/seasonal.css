@@ -92,24 +92,6 @@
 .season-glow { animation-name: season-glow; }
 .season-fall { animation-name: season-fall; animation-duration: 7s; animation-timing-function: linear; }
 .season-rain { animation-name: season-rain; animation-duration: 3.6s; animation-timing-function: linear; }
-.season-snow { animation-name: season-snow; animation-timing-function: linear; }
-
-.season-snow-ball { animation-name: season-snow-ball; animation-timing-function: linear; }
-
-@keyframes season-snow-ball {
-  0% { transform: translate(0, -34px); opacity: 0; }
-  17% { opacity: .72; }
-  55% { transform: translate(3px, 31px); }
-  78% { opacity: .65; }
-  100% { transform: translate(9px, 91px); opacity: 0; }
-}
-
-@keyframes season-snow {
-  0% { transform: translate(8px, -30px); opacity: 0; }
-  18%, 74% { opacity: .85; }
-  100% { transform: translate(-16px, 76px) rotate(24deg); opacity: 0; }
-}
-
 @keyframes season-appear { from { opacity: .5; } to { opacity: 1; } }
 @keyframes season-drift { 50% { transform: translate(8px, -5px) rotate(-5deg); } }
 @keyframes season-bob { 50% { transform: translateY(-7px); } }
@@ -152,7 +134,6 @@
   --winter-snowbank: light-dark(#f5faff, #394d6f);
   --winter-pine: light-dark(#57869b, #647e9f);
   --winter-flurry: light-dark(#fff, #e6efff);
-  --winter-eye: light-dark(var(--season-ink), #000);
   --winter-moon: light-dark(#fff8dd, #e1d8b7);
   background-image: radial-gradient(ellipse at 76% 100%, light-dark(#c5deef, #303f61), transparent 70%);
 }
@@ -167,6 +148,7 @@
 
 .seasonal-banner[data-season="winter"] .seasonal-winter-pines { inset-inline-start: clamp(8px, 3cqi, 42px); }
 .seasonal-banner[data-season="winter"] .seasonal-scene { inset-block-end: 0; }
+.seasonal-banner[data-season="winter"] .seasonal-greeting { z-index: 1; }
 
 /* Keep the original artwork and give each scene its own motion. */
 [data-season="sunrise"] .season-drift { animation-name: season-cloud; }
@@ -222,4 +204,43 @@
   20%, 76% { opacity: .85; }
   45% { transform: translate(-9px, 1px) rotate(15deg); }
   100% { transform: translate(18px, 35px) rotate(78deg); opacity: 0; }
+}
+
+.winter-snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--winter-flurry);
+}
+
+.winter-snowfall svg {
+  position: absolute;
+  top: -16px;
+  height: auto;
+}
+
+.winter-snowfall .season-snow { --snow-end: -17px; }
+.winter-snowfall .season-snow-ball { --snow-end: 11px; }
+
+.winter-snowfall .season-motion {
+  animation-name: winter-banner-fall;
+  animation-timing-function: linear;
+}
+
+@keyframes winter-banner-fall {
+  0% { top: -16px; opacity: 0; }
+  18%, 77% { opacity: .76; }
+  52% { transform: translateX(5px) rotate(12deg); }
+  100% { top: 100%; transform: translateX(var(--snow-end)) rotate(28deg); opacity: 0; }
+}
+
+[data-motion="off"] .winter-snowfall,
+[data-motion="paused"] .winter-snowfall { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snowfall { display: none; }
+}
+
+@media (max-width: 520px) {
+  .winter-snowfall svg:nth-child(even) { display: none; }
 }
