@@ -129,7 +129,7 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
       <path d="M13 9 29-9 43 6 34 5l4 4Z" fill="#c65063" />
       <path d="M13 9h25" stroke={paper} strokeWidth="4" strokeLinecap="round" />
       <circle cx="43" cy="6" r="3.5" fill={paper} />
-      <circle cx="22" cy="13" r="1.2" fill={ink} /><circle cx="30" cy="13" r="1.2" fill={ink} />
+      <circle cx="22" cy="13" r="1.2" fill="var(--winter-eye)" /><circle cx="30" cy="13" r="1.2" fill="var(--winter-eye)" />
     </g>
     <path d="M84 78 62 62m65 16 20-14" stroke={ink} opacity=".65" strokeWidth="2.5" strokeLinecap="round" />
     <circle cx="106" cy="80" r="24" fill={paper} stroke={primary} strokeWidth="2" />
@@ -138,7 +138,7 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
     <path d="M89 61q17 8 35 0v6q-16 7-35 0Z" fill={detail} />
     <path d="M113 65h9l1 17-8 2Z" fill={detail} className="season-motion season-sway" />
     <path d="M107 53l12 3-12 3Z" fill="#d59156" />
-    <circle cx="101" cy="47" r="1.7" fill={ink} /><circle cx="112" cy="47" r="1.7" fill={ink} />
+    <circle cx="101" cy="47" r="1.7" fill="var(--winter-eye)" /><circle cx="112" cy="47" r="1.7" fill="var(--winter-eye)" />
     <circle cx="106" cy="77" r="2" fill={primary} /><circle cx="106" cy="87" r="2" fill={primary} />
     <g transform="translate(174 84)">
       <rect width="27" height="20" rx="3" fill="#c9697c" /><path d="M13.5 0v20" stroke="#f4ce83" strokeWidth="4" />

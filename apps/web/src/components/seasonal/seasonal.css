@@ -141,6 +141,7 @@
   --winter-drift: light-dark(#bfd9ed, #303f60);
   --winter-snowbank: light-dark(#f5faff, #394d6f);
   --winter-pine: light-dark(#57869b, #647e9f);
+  --winter-eye: light-dark(var(--season-ink), #000);
   --winter-moon: light-dark(#fff8dd, #e1d8b7);
   background-image: radial-gradient(ellipse at 76% 100%, light-dark(#c5deef, #303f61), transparent 70%);
 }
