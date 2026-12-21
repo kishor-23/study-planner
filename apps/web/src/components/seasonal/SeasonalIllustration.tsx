@@ -122,7 +122,7 @@ const scenes: Record<SeasonalThemeId, ReactNode> = {
     <path d="M162 20l-19 30h9l-17 23h10l-15 19h64l-15-19h10l-17-23h9Z" fill="#477f71" />
     <path d="M162 20l-19 30h13l6-5 7 5h12Z" fill={paper} />
     <circle cx="153" cy="66" r="3" fill="#f0c679" /><circle cx="173" cy="77" r="3" fill="#dc8f91" />
-    <image href={winterCharacters} x="7" y="10" width="145" height="94" />
+    <image href={winterCharacters} x="60" y="10" width="78.02" height="94" />
     <g transform="translate(174 84)">
       <rect width="27" height="20" rx="3" fill="#c9697c" /><path d="M13.5 0v20" stroke="#f4ce83" strokeWidth="4" />
       <path d="M13 1Q2-1 7-6Q12-7 13 1Q15-8 20-5Q24-1 13 1Z" fill="#f4ce83" />
