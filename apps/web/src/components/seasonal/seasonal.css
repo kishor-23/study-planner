@@ -136,3 +136,22 @@
 @media (max-width: 760px) {
   .seasonal-preferences label { min-height: 44px; }
 }
+
+.seasonal-banner[data-season="winter"] {
+  --winter-drift: light-dark(#bfd9ed, #303f60);
+  --winter-snowbank: light-dark(#f5faff, #394d6f);
+  --winter-pine: light-dark(#57869b, #647e9f);
+  --winter-moon: light-dark(#fff8dd, #e1d8b7);
+  background-image: radial-gradient(ellipse at 76% 100%, light-dark(#c5deef, #303f61), transparent 70%);
+}
+
+.seasonal-winter-ground {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 55%;
+  pointer-events: none;
+}
+
+.seasonal-banner[data-season="winter"] .seasonal-winter-pines { inset-inline-start: clamp(8px, 3cqi, 42px); }
+.seasonal-banner[data-season="winter"] .seasonal-scene { inset-block-end: 0; }

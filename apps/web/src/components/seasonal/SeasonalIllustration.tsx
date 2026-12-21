@@ -168,13 +168,25 @@ const particles: Record<SeasonalThemeId, { shape: ReactNode; motion: 'drift' | '
 export function SeasonalIllustration({ theme }: { theme: SeasonalThemeId }) {
   const { shape, motion } = particles[theme]
   return <>
-    <svg className="seasonal-mark" aria-hidden="true" focusable="false" viewBox="0 0 96 90">
+    {theme === 'winter' ? <>
+      <svg className="seasonal-winter-ground" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 68Q94 53 175 80T365 85Q475 49 565 74T730 69Q809 38 900 57V120H0Z" fill="var(--winter-drift)" />
+        <path d="M0 98Q110 77 200 101T381 106Q492 84 587 99T761 92Q833 74 900 89V120H0Z" fill="var(--winter-snowbank)" />
+      </svg>
+      <svg className="seasonal-mark seasonal-winter-pines" viewBox="0 0 140 115" aria-hidden="true" focusable="false">
+        <circle cx="100" cy="30" r="13" fill="var(--winter-moon)" />
+        <path d="M32 38 14 66h8L8 88h50L44 66h7ZM101 51 84 75h8L78 94h46l-14-19h8Z" fill="var(--winter-drift)" />
+        <path d="M62 17 39 50h10L30 77h12L24 99h76L82 77h12L75 50h10Z" fill="var(--winter-pine)" />
+        <path d="M62 17 39 50l16-5 7 5 10-5 13 5Z" fill="var(--winter-snowbank)" />
+        <path d="M16 106q31-8 54-4t58-5v18H16Z" fill="var(--winter-snowbank)" />
+      </svg>
+    </> : <svg className="seasonal-mark" aria-hidden="true" focusable="false" viewBox="0 0 96 90">
       <path d="M18 58Q20 17 57 21Q86 24 83 56Q79 80 47 78Q19 77 18 58Z" fill={paper} />
       <g transform="translate(50 53) rotate(-15) scale(2.05)" color={primary} fill={primary}>
         <g className={`season-motion season-${motion}`}>{shape}</g>
       </g>
       <circle cx="22" cy="29" r="3" fill={detail} /><circle cx="76" cy="20" r="2" fill={primary} />
-    </svg>
+    </svg>}
     <svg className="seasonal-scene" aria-hidden="true" focusable="false" viewBox="0 0 220 115">
       <ellipse cx="112" cy="99" rx="79" ry="9" fill={primary} opacity=".15" />
       {scenes[theme]}

@@ -1026,3 +1026,12 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   .note-print-paper thead { display: table-header-group; }
   .note-print-paper tr { break-inside: avoid; }
 }
+
+:root, .sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(#30345155, #b8c5e471) transparent;
+}
+
+@media (forced-colors: active) {
+  :root, .sidebar { scrollbar-color: auto; }
+}
