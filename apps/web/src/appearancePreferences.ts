@@ -29,12 +29,14 @@ export function useSeasonalPreference(preference: SeasonalPreference) {
   })
 }
 
-export function setSeasonalPreference(preference: SeasonalPreference, enabled: boolean) {
-  try {
-    localStorage.setItem(keys[preference], enabled ? 'on' : 'off')
-    delete sessionValues[preference]
-  } catch {
-    sessionValues[preference] = enabled
+export function setSeasonalPreference(enabled: boolean) {
+  for (const preference of ['banners', 'animations'] as const) {
+    try {
+      localStorage.setItem(keys[preference], enabled ? 'on' : 'off')
+      delete sessionValues[preference]
+    } catch {
+      sessionValues[preference] = enabled
+    }
   }
   window.dispatchEvent(new Event(appearanceEvent))
 }

@@ -25,7 +25,6 @@ export default function ThemePicker() {
   const theme = useSyncExternalStore(subscribeAppearance, getTheme)
   const accent = useSyncExternalStore(subscribeAppearance, getAccent)
   const seasonalBanners = useSeasonalPreference('banners')
-  const seasonalAnimations = useSeasonalPreference('animations')
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)')
@@ -78,9 +77,7 @@ export default function ThemePicker() {
     <fieldset className="seasonal-preferences">
       <legend>Seasonal appearance</legend>
       <label><input type="checkbox" checked={seasonalBanners}
-        onChange={event => setSeasonalPreference('banners', event.currentTarget.checked)} /> Show seasonal banners</label>
-      <label><input type="checkbox" checked={seasonalAnimations}
-        onChange={event => setSeasonalPreference('animations', event.currentTarget.checked)} /> Animate illustrations</label>
+        onChange={event => setSeasonalPreference(event.currentTarget.checked)} /> Show animated seasonal banners</label>
     </fieldset>
   </div>
 }

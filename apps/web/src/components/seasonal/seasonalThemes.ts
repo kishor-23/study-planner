@@ -21,7 +21,7 @@ const monthlyThemes: readonly SeasonalTheme[] = [
   { id: 'stationery', greeting: 'Back to the books', light: ['#eee8fa', '#423258'], dark: ['#2b233c', '#eee5fb'], art: ['#a68acd', '#edb583'] },
   { id: 'lanterns', greeting: 'Light up your learning', light: ['#fcebd9', '#553926'], dark: ['#36271e', '#ffe9d5'], art: ['#e69365', '#f1bd71'] },
   { id: 'leaves', greeting: 'Settle in and study', light: ['#f3e9df', '#503b31'], dark: ['#332823', '#fae8db'], art: ['#cc8c65', '#a68171'] },
-  { id: 'winter', greeting: 'Merry Christmas 🎅 sweetheart', light: ['#e5f2fb', '#213e51'], dark: ['#171f38', '#f2f5ff'], art: ['#7ca9c7', '#a496cd'] },
+  { id: 'winter', greeting: '🎄 Merry christmas  , Sweet Heart ✨', light: ['#a9d8e5', '#213e51'], dark: ['#171f38', '#f2f5ff'], art: ['#7ca9c7', '#a496cd'] },
 ]
 
 export function seasonalThemeFor(date: Date, override?: SeasonalTheme): SeasonalTheme {
