@@ -24,6 +24,16 @@ const monthlyThemes: readonly SeasonalTheme[] = [
   { id: 'winter', greeting: '🎄 Merry christmas Sweet Heart ✨', light: ['#a9d8e5', '#213e51'], dark: ['#171f38', '#f2f5ff'], art: ['#7ca9c7', '#a496cd'] },
 ]
 
+// Calendar dates are local. Moving festivals need dated entries for a specific year.
+const fixedDateGreetings: Record<string, string> = {
+  '1-1': 'Happy New Year',
+  '2-14': 'Happy Valentine’s Day',
+}
+
 export function seasonalThemeFor(date: Date, override?: SeasonalTheme): SeasonalTheme {
-  return override ?? monthlyThemes[date.getMonth()]
+  if (override) return override
+  const month = date.getMonth()
+  const theme = monthlyThemes[month]
+  const greeting = fixedDateGreetings[`${month + 1}-${date.getDate()}`]
+  return greeting ? { ...theme, greeting } : theme
 }

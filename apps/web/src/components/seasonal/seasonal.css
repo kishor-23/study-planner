@@ -94,6 +94,16 @@
 .season-rain { animation-name: season-rain; animation-duration: 3.6s; animation-timing-function: linear; }
 .season-snow { animation-name: season-snow; animation-timing-function: linear; }
 
+.season-snow-ball { animation-name: season-snow-ball; animation-timing-function: linear; }
+
+@keyframes season-snow-ball {
+  0% { transform: translate(0, -34px); opacity: 0; }
+  17% { opacity: .72; }
+  55% { transform: translate(3px, 31px); }
+  78% { opacity: .65; }
+  100% { transform: translate(9px, 91px); opacity: 0; }
+}
+
 @keyframes season-snow {
   0% { transform: translate(8px, -30px); opacity: 0; }
   18%, 74% { opacity: .85; }
@@ -115,7 +125,7 @@
 @keyframes season-rain {
   0% { transform: translateY(-17px); opacity: 0; }
   22%, 72% { opacity: .85; }
-  100% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translate(var(--rain-drift, 0px), 24px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,6 +151,7 @@
   --winter-drift: light-dark(#bfd9ed, #303f60);
   --winter-snowbank: light-dark(#f5faff, #394d6f);
   --winter-pine: light-dark(#57869b, #647e9f);
+  --winter-flurry: light-dark(#fff, #e6efff);
   --winter-eye: light-dark(var(--season-ink), #000);
   --winter-moon: light-dark(#fff8dd, #e1d8b7);
   background-image: radial-gradient(ellipse at 76% 100%, light-dark(#c5deef, #303f61), transparent 70%);
@@ -156,3 +167,59 @@
 
 .seasonal-banner[data-season="winter"] .seasonal-winter-pines { inset-inline-start: clamp(8px, 3cqi, 42px); }
 .seasonal-banner[data-season="winter"] .seasonal-scene { inset-block-end: 0; }
+
+/* Keep the original artwork and give each scene its own motion. */
+[data-season="sunrise"] .season-drift { animation-name: season-cloud; }
+[data-season="hearts"] .season-particle { animation-name: season-float-away; }
+[data-season="blossoms"] .season-particle { animation-name: season-petal; }
+[data-season="garden"] .season-particle { animation-name: season-butterfly; }
+[data-season="summer"] .season-rays { animation-duration: 12s; }
+[data-season="monsoon"] .season-particle { --rain-drift: -15px; }
+[data-season="greenery"] .season-particle { --rain-drift: -4px; }
+[data-season="exploration"] .season-drift { animation-name: season-glide; }
+[data-season="stationery"] .season-bob { animation-name: season-pencil; }
+[data-season="lanterns"] .season-glow { animation-name: season-lantern-light; }
+[data-season="lanterns"] .seasonal-scene .season-glow:nth-of-type(even) { animation-delay: -2s; }
+[data-season="leaves"] .season-particle { animation-name: season-leaf; }
+
+@keyframes season-cloud {
+  50% { transform: translateX(13px); opacity: .72; }
+}
+
+@keyframes season-float-away {
+  0%, 100% { transform: translate(0, 8px); opacity: .3; }
+  50% { transform: translate(4px, -10px); opacity: .85; }
+}
+
+@keyframes season-petal {
+  0% { transform: translate(-9px, -22px) rotate(-18deg); opacity: 0; }
+  25%, 74% { opacity: .8; }
+  55% { transform: translate(6px, 5px) rotate(28deg); }
+  100% { transform: translate(15px, 32px) rotate(50deg); opacity: 0; }
+}
+
+@keyframes season-butterfly {
+  30% { transform: translate(5px, -7px) rotate(-8deg) scaleX(.78); }
+  65% { transform: translate(13px, -3px) rotate(5deg); }
+}
+
+@keyframes season-glide {
+  45% { transform: translate(12px, -7px) rotate(4deg); }
+  75% { transform: translate(6px, -3px) rotate(-2deg); }
+}
+
+@keyframes season-pencil {
+  50% { transform: translate(2px, -4px) rotate(-5deg); }
+}
+
+@keyframes season-lantern-light {
+  40% { opacity: .78; }
+  65% { opacity: .93; }
+}
+
+@keyframes season-leaf {
+  0% { transform: translate(6px, -24px) rotate(-30deg); opacity: 0; }
+  20%, 76% { opacity: .85; }
+  45% { transform: translate(-9px, 1px) rotate(15deg); }
+  100% { transform: translate(18px, 35px) rotate(78deg); opacity: 0; }
+}
