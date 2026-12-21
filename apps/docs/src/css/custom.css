@@ -39,3 +39,20 @@
   overflow-x: auto;
 }
 .diagram-scroll svg { min-width: 42rem; }
+
+.docs-update {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 300;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  max-width: calc(100% - 2rem);
+  padding: .75rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .75rem;
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--ifm-global-shadow-md);
+}

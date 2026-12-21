@@ -1,4 +1,21 @@
+import { randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+const docsVersion = randomUUID()
+
 export default {
+  customFields: { docsVersion },
+  plugins: [
+    function docsUpdate() {
+      return {
+        name: 'docs-update',
+        async postBuild({ outDir }) {
+          await writeFile(join(outDir, 'docs-version.json'), JSON.stringify({ version: docsVersion }))
+        },
+      }
+    },
+  ],
   title: 'StudyPilot Docs',
   tagline: 'Learn StudyPilot, from your first study session to running your own deployment.',
   url: process.env.DOCS_SITE_URL || 'https://studypilot-docs.pages.dev',
