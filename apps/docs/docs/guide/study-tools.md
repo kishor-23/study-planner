@@ -31,3 +31,14 @@ Open **Notes** under Knowledge, or choose **More → Notes** on a phone. Create 
 Type `[[` or choose **Link note** to connect two notes. **Outline & links** shows headings, backlinks, and associated study records. Open **Graph** to browse note connections. Export a note as Markdown or back up a workspace from Account to include your local notes.
 
 Notes save locally in the current browser. If the deployment has configured Google Drive, choose **Connect Drive** to publish and retrieve Markdown snapshots in your own Drive. Google Drive is optional for local use.
+
+## A first week with StudyPilot
+
+1. Select or create a workspace for your course. Add a topic such as **Java** so tasks, materials and practice sets are easier to find.
+2. Add a task for an outcome such as “Finish the collections exercises.” Use a calendar event for time you have reserved. Open **To-do list** for smaller steps, create a checklist card, and pin it to see it on **Today**.
+3. Bookmark the tutorial in **Study materials**. Create a note for your examples and link related notes with double brackets. For a PDF, open the note's **Print layout** and use the PDF action in its toolbar.
+4. In **Quizzes**, filter by topic and try the questions. Add an explanation when authoring a question so the learner can review the reasoning behind the answer. Use a flashcard deck for facts you want to revisit over several days.
+5. To prepare from a job description, open **AI connector**, connect your supported chat client and authorize a destination. Try “Prepare a two-week full-stack Java interview plan covering Java, SQL, React and JavaScript. Include quizzes, flashcards, notes and daily tasks.” Open the review link, inspect the workspace and proposed items, then apply the plan.
+6. Before switching devices, check **Account** for pending edits or conflicts. Export a workspace backup if you need its local notes on another device. See [accounts, offline use and sync](offline-and-sync.md).
+
+The appearance controls let you choose light, dark or system mode, an accent color and animated seasonal banners. The dashboard follows the current month. The calendar follows the month you are viewing. Reduced-motion preferences are respected.

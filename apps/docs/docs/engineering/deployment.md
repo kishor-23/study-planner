@@ -2,7 +2,7 @@
 title: Deployment and operations
 ---
 
-StudyPilot uses two Cloudflare projects. **Workers Builds** publishes the app and API. **Cloudflare Pages** builds the static documentation separately.
+StudyPilot uses two production Workers, the public app and its MCP authorization service. **Workers Builds** publishes Worker deployments. **Cloudflare Pages** builds the static documentation separately.
 
 ## StudyPilot app
 
