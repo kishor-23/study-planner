@@ -10,7 +10,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
         clientsClaim: true,
-        importScripts: ["/focus-notifications.js"],
         navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/\.well-known\/oauth-/],
       },
       manifest: {
