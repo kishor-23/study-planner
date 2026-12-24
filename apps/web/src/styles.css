@@ -1134,7 +1134,32 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   to { opacity: 1; translate: 0 0; }
 }
 
-.quick-tour { margin-block: 12px; padding-inline: 14px; border: 1px solid var(--line); border-radius: var(--radius); }
-.quick-tour summary { min-height: 44px; padding-block: 11px; font-weight: 700; cursor: pointer; }
-.quick-tour ul { padding-inline-start: 20px; }
-.quick-tour li { margin-block: 8px; }
+.quick-tour {
+  position: fixed;
+  z-index: 10;
+  inset-inline-end: 20px;
+  bottom: 20px;
+  width: min(360px, calc(100% - 40px));
+  max-height: min(440px, calc(100dvh - 108px));
+  overflow: auto;
+  padding: 16px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px #17132d33;
+}
+.quick-tour-top, .quick-tour-actions { display: flex; align-items: center; gap: 12px; }
+.quick-tour-top label { display: grid; flex: 1; gap: 6px; font-size: .875rem; }
+.quick-tour progress { width: 100%; accent-color: var(--accent); }
+.quick-tour .icon-button, .quick-tour-actions .button { min-height: 44px; min-width: 44px; }
+.quick-tour-step { margin-block: 12px; }
+.quick-tour-step h2 { font-size: 1.125rem; margin-bottom: 4px; }
+.quick-tour-step p { margin: 0; }
+.quick-tour-actions { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .quick-tour { inset-inline-end: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); width: min(360px, calc(100% - 24px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-tour-step { animation: study-surface-enter .22s ease-out both; }
+}

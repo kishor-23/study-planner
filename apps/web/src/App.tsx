@@ -17,6 +17,7 @@ import ThemePicker from './ThemePicker'
 import WorkspacePicker from './WorkspacePicker'
 import StudyPlan from './StudyPlan'
 import FocusSession from './FocusSession'
+import QuickTour from './QuickTour'
 import AppInstall from './AppInstall'
 import PlannerLoading from './PlannerLoading'
 import Editor, { type Draft } from './Editor'
@@ -117,6 +118,8 @@ function StudyWorkspace({ active, workspaces, select }: {
   }
   const more = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
+  const [tourOpen, setTourOpen] = useState(false)
+  const tourTrigger = useRef<HTMLButtonElement>(null)
   const [selectedDay, setSelectedDay] = useState(dateKey)
   const [calendarViewDate, setCalendarViewDate] = useState<string>()
   const displayedDate = calendarViewDate ?? selectedDay
@@ -372,17 +375,7 @@ function StudyWorkspace({ active, workspaces, select }: {
             }
           }}>{sampleBusy ? 'Loading…' : 'Load CS sample'} <ArrowRight size={15} /></button>}
         </div>
-        <details className="quick-tour">
-          <summary>Quick tour</summary>
-          <p>{workspaces.some(workspace => workspace.id === sampleWorkspaceId) ? 'Open the CS sample workspace to try these features.' : 'Load the CS sample on Today to try these features with a ready-made workspace.'}</p>
-          <ul>
-            <li><a href="#topics">Topics</a> group your study content by subject.</li>
-            <li><a href="#tasks">Tasks</a> track deadlines. <a href="#todos">To-do lists</a> break work into small steps.</li>
-            <li><a href="#calendar">Study plan</a> shows your sessions and deadlines. Start a focus timer from Today.</li>
-            <li><a href="#materials">Study materials</a> keep useful links together. <a href="#notes">Notes</a> capture what you learn.</li>
-            <li><a href="#quizzes">Quizzes</a> check your understanding. <a href="#flashcards">Flashcards</a> help you review over time.</li>
-          </ul>
-        </details>
+        <button ref={tourTrigger} type="button" className="button secondary" onClick={() => setTourOpen(true)} aria-expanded={tourOpen}>Quick tour</button>
         <AppInstall />
         <div className="today-metrics">
           <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>
@@ -540,6 +533,11 @@ function StudyWorkspace({ active, workspaces, select }: {
         </section>
       </>}
     </main>
+    {tourOpen && <QuickTour close={() => {
+      setTourOpen(false)
+      if (tourTrigger.current) tourTrigger.current.focus()
+      else document.getElementById('content')?.focus({ preventScroll: true })
+    }} />}
     {focus && <FocusSession {...focus} close={() => setFocus(undefined)} />}
     {draft && <Editor workspaceId={workspaceId} draft={draft} subjects={subjects} close={() => setDraft(undefined)} />}
   </>
