@@ -43,7 +43,19 @@ const tabs = panels.map((panel, index) => {
     img.decoding = 'async'
     img.src = `/screens/${name}.webp`
     img.className = 'feature-screen'
-    panel.append(img)
+    if (name === 'dashboard' && screenshots['dashboard-mobile']) {
+      const mobile = screenshots['dashboard-mobile']
+      const picture = document.createElement('picture')
+      const source = document.createElement('source')
+      source.media = stacked.media
+      source.srcset = '/screens/dashboard-mobile.webp'
+      source.width = mobile.width
+      source.height = mobile.height
+      picture.append(source, img)
+      panel.append(picture)
+    } else {
+      panel.append(img)
+    }
   }
   return button
 })
