@@ -366,12 +366,23 @@ function StudyWorkspace({ active, workspaces, select }: {
               await loadCs50Sample(db)
               select(sampleWorkspaceId)
             } catch {
-              setMessage('Could not load the CS50 sample workspace. Try again.')
+              setMessage('Could not load the computer science sample. Try again.')
             } finally {
               setSampleBusy(false)
             }
-          }}>{sampleBusy ? 'Loading…' : 'Load CS50 sample'} <ArrowRight size={15} /></button>}
+          }}>{sampleBusy ? 'Loading…' : 'Load CS sample'} <ArrowRight size={15} /></button>}
         </div>
+        <details className="quick-tour">
+          <summary>Quick tour</summary>
+          <p>{workspaces.some(workspace => workspace.id === sampleWorkspaceId) ? 'Open the CS sample workspace to try these features.' : 'Load the CS sample on Today to try these features with a ready-made workspace.'}</p>
+          <ul>
+            <li><a href="#topics">Topics</a> group your study content by subject.</li>
+            <li><a href="#tasks">Tasks</a> track deadlines. <a href="#todos">To-do lists</a> break work into small steps.</li>
+            <li><a href="#calendar">Study plan</a> shows your sessions and deadlines. Start a focus timer from Today.</li>
+            <li><a href="#materials">Study materials</a> keep useful links together. <a href="#notes">Notes</a> capture what you learn.</li>
+            <li><a href="#quizzes">Quizzes</a> check your understanding. <a href="#flashcards">Flashcards</a> help you review over time.</li>
+          </ul>
+        </details>
         <AppInstall />
         <div className="today-metrics">
           <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>

@@ -89,7 +89,7 @@ export interface Workspace {
 }
 
 export const legacyMcaWorkspaceId = 'sample-mca-semester-1'
-export const sampleWorkspaceId = 'sample-cs50'
+export const sampleWorkspaceId = 'sample-cs-starter'
 export const defaultWorkspace: Workspace = { id: 'personal', name: 'Personal study', category: '' }
 
 export interface Note {
