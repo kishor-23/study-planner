@@ -19,6 +19,22 @@ flowchart LR
     Repo -->|Docs build| Pages[Cloudflare Pages / Docusaurus]
 ```
 
+## Architecture and deployment slides
+
+The deck explains the frontend, offline storage, Cloudflare services, and how StudyPilot is deployed.
+
+<iframe
+  src="https://docs.google.com/presentation/d/e/2PACX-1vTwfcz1IVH7JdcTb5-rth4tDeWjnH4iO3J8TjjScwbDDnODfy37E25uVtPXO8QjVgZSrPUW6Ort_dGq/pubembed?start=false&loop=false&delayms=3000"
+  title="StudyPilot architecture and deployment presentation"
+  loading="lazy"
+  width="1280"
+  height="749"
+  style={{width: '100%', height: 'auto', aspectRatio: '1280 / 749', border: 0}}
+  allowFullScreen
+/>
+
+[Open the presentation in Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTwfcz1IVH7JdcTb5-rth4tDeWjnH4iO3J8TjjScwbDDnODfy37E25uVtPXO8QjVgZSrPUW6Ort_dGq/pub)
+
 ## Offline edits and sync
 
 The browser uses separate databases for guest and signed-in workspaces. A signed-in local edit writes the record and queues a pending mutation in the same IndexedDB transaction. The authenticated API scopes every sync request to the account behind the session. D1 retains the latest revision for each synced record.
