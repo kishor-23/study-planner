@@ -14,6 +14,7 @@
     <a class="brand" href="/"><img src="/brand-mark.svg" width="36" height="36" alt="">StudyPilot</a>
     <nav aria-label="Main navigation">
       <a href="#features">Features</a>
+      <a href="#connector">Connect your AI</a>
       <a href="https://study-planner-docs.itskishor.workers.dev/">Docs</a>
     </nav>
     <a class="button" href="https://study-planner.itskishor.workers.dev/">Open planner <span aria-hidden="true">↗</span></a>
@@ -21,40 +22,56 @@
   <main>
     <section class="shell hero">
       <div>
-        <h1>Plan your study time.<br><em>Keep your progress.</em></h1>
-        <p class="intro">Organize your courses, build a practice routine, and pick up where you left off. Start studying as a guest.</p>
+        <span class="badge">Offline-first study planner</span>
+        <h1>Plan it.<br>Study it.<br><em>Remember it.</em></h1>
+        <p class="intro">One calm place for your tasks, materials, quizzes, flashcards and notes. Start as a guest and sync when you’re ready.</p>
         <div class="actions">
-          <a class="button" href="https://study-planner.itskishor.workers.dev/">Open StudyPilot <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" href="https://study-planner-docs.itskishor.workers.dev/guide/getting-started/">Read the guide</a>
+          <a class="button" href="https://study-planner.itskishor.workers.dev/">Start as a guest</a>
+          <a class="button secondary" href="#connector">See the AI connector</a>
         </div>
       </div>
-      <figure class="preview">
-        <img src="/dashboard.png" width="390" height="700" alt="StudyPilot mobile dashboard with due tasks, flashcard reviews, a weekly calendar, and the focus timer">
-      </figure>
-    </section>
-
-    <section class="shell section" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">From planning to practice</h2>
-      <div class="features">
-        <article><h3>Plan your week</h3><p>Organize courses into workspaces and topics. Schedule events, track tasks, and pin checklists to your dashboard.</p></article>
-        <article><h3>Keep notes and resources together</h3><p>Link related notes, export them as PDFs, and save useful resources by topic.</p></article>
-        <article><h3>Review what you learn</h3><p>Practise with topic-filtered quizzes and answer explanations. Use flashcards for spaced review.</p></article>
-        <article><h3>Study with a focus timer</h3><p>Set a timer and play music from your device. Minimize the player to keep both running while you move around the app.</p></article>
+      <div class="preview" aria-label="Examples of StudyPilot tools">
+        <div class="demo checklist">
+          <small>2 of 3 done</small><h3>Week 4 assignments</h3>
+          <ul><li><span aria-hidden="true">✓</span><s>Operating systems</s></li><li><span aria-hidden="true">✓</span><s>Database assignment</s></li><li><span aria-hidden="true">□</span>Java practice</li></ul>
+        </div>
+        <div class="demo timer"><small>Focus session</small><div class="clock">24:59<small>of 25:00</small></div></div>
+        <div class="demo flashcard"><small>Flashcard</small><h3>WHERE vs HAVING?</h3><p>Review with spaced repetition</p></div>
       </div>
     </section>
-
-    <div class="shell split">
-      <section class="section information" id="your-data">
-        <h2>Pick up where you left off</h2>
-        <p>After the app has loaded online, you can keep working offline. Guest data stays in the current browser. A signed-in account can sync supported study records when you reconnect. Notes and original files stay on your device unless you export or back them up separately.</p>
-        <a href="https://study-planner-docs.itskishor.workers.dev/guide/offline-and-sync/">Read about accounts and offline sync →</a>
-      </section>
-      <section class="section information">
-        <h2>Turn a job description into a study plan</h2>
-        <p>Connect a supported AI assistant and ask for a plan with topics, tasks, quizzes, and flashcards. Review the draft in StudyPilot before applying it to a workspace.</p>
+    <section class="shell section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Everything you need to study,<br> in one place</h2>
+      <div class="features">
+        <article><h3>Your day at a glance</h3><p>See due tasks, flashcard reviews and today’s study plan on your dashboard.</p></article>
+        <article><h3>Checklists that feel good</h3><p>Break work into smaller steps and pin the lists you use most.</p></article>
+        <article><h3>Calendar and focus timer</h3><p>Plan study sessions and keep the timer running while you move around the app.</p></article>
+        <article><h3>One library for resources</h3><p>Save videos, websites and Google Drive PDFs by topic.</p></article>
+        <article><h3>Quizzes and flashcards</h3><p>Review answer explanations and practise with spaced repetition.</p></article>
+        <article><h3>Write, link, explore</h3><p>Capture Markdown notes, explore related ideas and export notes as PDFs.</p></article>
+      </div>
+    </section>
+    <section class="shell connector" id="connector">
+      <div>
+        <h2>Bring your own AI assistant</h2>
+        <p>Connect Claude or ChatGPT through MCP to draft a study plan.</p>
+        <ol><li>Add StudyPilot as a custom connector.</li><li>Sign in and choose which workspaces it can access.</li><li>Review the draft in StudyPilot and apply it when ready.</li></ol>
         <a href="https://study-planner-docs.itskishor.workers.dev/engineering/mcp-connector/">Read the connector guide →</a>
-      </section>
-    </div>
+      </div>
+      <figure class="prompt">
+        <figcaption>Sample prompt</figcaption>
+        <blockquote>Draft a two-week full-stack Java interview plan with notes, a quiz, flashcards and a practice checklist. Send me the StudyPilot review link.</blockquote>
+      </figure>
+    </section>
+    <section class="shell trust" id="your-data" aria-label="Offline use and privacy">
+      <div><h3>Works offline</h3><p>Keep studying offline after the app loads online.</p></div>
+      <div><h3>Start as a guest</h3><p>Begin without an account. Sign in to sync supported records across devices.</p></div>
+      <div><h3>Device-local notes</h3><p>Notes and original files stay on your device unless you back them up separately.</p><a href="https://study-planner-docs.itskishor.workers.dev/guide/offline-and-sync/">About storage and sync →</a></div>
+    </section>
+    <section class="shell cta">
+      <h2>Ready when you are.</h2>
+      <p>Add your first task and start a focus session.</p>
+      <a class="button" href="https://study-planner.itskishor.workers.dev/">Open StudyPilot</a>
+    </section>
   </main>
   <footer class="shell footer">
     <span>StudyPilot</span>
