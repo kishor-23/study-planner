@@ -93,7 +93,7 @@ stacked.addEventListener('change', syncLayout)
 const player = document.querySelector('.walkthrough-player')
 function play(seconds = 0) {
   const iframe = document.createElement('iframe')
-  iframe.src = `https://player.vimeo.com/video/1257771649?autoplay=1&dnt=1#t=${seconds}s`
+  iframe.src = `https://player.vimeo.com/video/1257771649?autoplay=1&dnt=1&portrait=0#t=${seconds}s`
   iframe.title = 'StudyPilot offline study planner walkthrough'
   iframe.width = '1280'
   iframe.height = '720'
