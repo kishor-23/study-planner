@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ArrowLeft, BookOpen, Download, Scan, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
+import { ArrowLeft, Bold, BookOpen, Code, Download, Heading2, Italic, Link2, List, ListChecks, Scan, Maximize2, Minimize2, Network, Pin, Plus, Search } from 'lucide-react'
 import { shortDate, type Material, type Note, type Subject, type Task } from './data'
 import { downloadText, noteMarkdown, noteTargets } from './noteFormat'
 import NoteGraph from './NoteGraph'
@@ -275,13 +275,21 @@ function NoteEditor({ note, notes, subjects, tasks, materials, open, openTask, c
     {!!draft.tags.length && <div className="note-tags">{draft.tags.map(tag => <button key={tag} className="secondary"
       aria-label={'Remove tag ' + tag} onClick={() => save({ tags: draft.tags.filter(item => item !== tag) })}>{tag} ×</button>)}</div>}
     <div className="note-tools note-format" role="group" aria-label="Note formatting">
-      <button className="text-button" onClick={() => format('**', '**')}><b>Bold</b></button>
-      <button className="text-button" onClick={() => format('*', '*')}><i>Italic</i></button>
-      <button className="text-button" onClick={() => format('## ')}>Heading</button>
-      <button className="text-button" onClick={() => format('- ')}>List</button>
-      <button className="text-button" onClick={() => format('- [ ] ')}>Checklist</button>
-      <button className="text-button" onClick={() => format('`', '`')}>Code</button>
-      <button className="text-button" aria-expanded={picker} onClick={() => { setPicker(!picker); setLinkSearch('') }}>Link note</button>
+      {([
+        ['Bold', Bold, '**', '**'],
+        ['Italic', Italic, '*', '*'],
+        ['Heading', Heading2, '## ', ''],
+        ['Bulleted list', List, '- ', ''],
+        ['Checklist', ListChecks, '- [ ] ', ''],
+        ['Inline code', Code, '`', '`'],
+      ] as const).map(([label, Icon, prefix, suffix]) => <button key={label} type="button"
+        className="text-button" aria-label={label} data-tooltip={label} onClick={() => format(prefix, suffix)}>
+        <Icon size={19} aria-hidden="true" />
+      </button>)}
+      <button type="button" className="text-button" aria-label="Link note" data-tooltip="Link note"
+        aria-expanded={picker} onClick={() => { setPicker(!picker); setLinkSearch('') }}>
+        <Link2 size={19} aria-hidden="true" />
+      </button>
     </div>
     {picker && <section className="note-link-picker" aria-label="Choose a linked note">
       <input autoFocus aria-label="Find a note to link" placeholder="Find a note to link" value={linkSearch} onChange={event => setLinkSearch(event.target.value)} />

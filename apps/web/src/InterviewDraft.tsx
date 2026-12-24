@@ -163,6 +163,8 @@ export default function InterviewDraft({ workspaces, select }: { workspaces: Wor
     {pending && <p className="muted" role="status">Working…</p>}
     {!route && <section className="panel interview-preview">
       <h2>Connect an assistant</h2>
+      <a className="text-button" href="https://study-planner-docs.itskishor.workers.dev/guide/ai-connector/"
+        target="_blank" rel="noopener">Read the AI connector guide <span aria-hidden="true">↗</span></a>
       {owner && connections ? <div className="study-toolbar"><code>{connectorUrl}</code>
         <button className="button secondary" onClick={async () => {
           try { await navigator.clipboard.writeText(connectorUrl); setCopied(true) }

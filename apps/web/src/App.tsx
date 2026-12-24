@@ -297,6 +297,14 @@ function StudyWorkspace({ active, workspaces, select }: {
       target="_blank" rel="noopener">Help and docs <span aria-hidden="true">↗</span></a>
   </div>
 
+  const about = <section className="settings-about" aria-label="About StudyPilot">
+    <h2>About</h2>
+    <p>Developer — Kishor</p>
+    <a className="text-button" href="https://github.com/kishor-23" target="_blank" rel="noopener">
+      GitHub profile <span aria-hidden="true">↗</span>
+    </a>
+  </section>
+
   const brand = <a href="#dashboard" className="brand" aria-label="StudyPilot home">
     <img src="/brand-mark.svg" width="34" height="34" alt="" />
     <span>Study<span className="brand-pilot">Pilot</span></span>
@@ -340,7 +348,9 @@ function StudyWorkspace({ active, workspaces, select }: {
           {groupedLinks}
           <ThemePicker />
           {helpControls}
+          {about}
           <AccountControls workspaceId={workspaceId} />
+          <p><strong>Built With Love <span aria-hidden="true">❤️</span></strong></p>
         </div>
       </dialog>
     </> : <aside className="sidebar" data-collapsed={sidebarCollapsed}>
@@ -358,6 +368,7 @@ function StudyWorkspace({ active, workspaces, select }: {
         {!sidebarCollapsed && <div className="sidebar-footer">
           <ThemePicker />
           {helpControls}
+          {about}
           <AccountControls workspaceId={workspaceId} />
           <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
         </div>}

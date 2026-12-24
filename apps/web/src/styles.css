@@ -689,7 +689,35 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .note-delete-confirm > span { flex: 1 0 100%; }
 .note-delete-confirm button + button { margin-inline-start: 0; }
 .note-format { padding-block: 5px; border-block: 1px solid var(--line); }
-.note-format .text-button { padding-inline: 7px; }
+.note-format .text-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 8px;
+}
+.note-format .text-button:is(:hover, :focus-visible) { background: var(--accent-soft); }
+.note-format .text-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-end: calc(100% + 6px);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: .75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.note-format .text-button:focus-visible::after { visibility: visible; }
+@media (hover: hover) {
+  .note-format .text-button:hover::after { visibility: visible; }
+}
 .note-inline-link { display: inline; border: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; }
 .note-markdown { min-width: 0; overflow: auto; min-height: 220px; overflow-wrap: anywhere; line-height: 1.6; }
 .note-markdown a { color: var(--accent); text-decoration: underline; }
@@ -1191,3 +1219,9 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
 .quick-tour[data-placement="top"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
 .quick-tour-actions { flex-wrap: wrap; gap: 8px; }
 .quick-tour-skip { margin-inline-end: auto; }
+
+
+.settings-about { padding-block: 8px; border-top: 1px solid var(--line); }
+.settings-about h2 { margin: 0 0 4px; font-size: 1rem; }
+.settings-about p { margin: 0; }
+.settings-about .text-button { min-height: 44px; }
