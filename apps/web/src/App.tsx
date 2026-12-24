@@ -7,7 +7,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import { dateKey, write, defaultWorkspace, sampleWorkspaceId, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
+import { dateKey, write, defaultWorkspace, legacyMcaWorkspaceId, sampleWorkspaceId, shiftDate, shortDate, type StudyEvent, type Subject, type Task, type Workspace } from './data'
 import { AccountControls } from './AccountShell'
 import { useStudyDb } from './StudyStorage'
 import Materials from './Materials'
@@ -99,7 +99,7 @@ function StudyWorkspace({ active, workspaces, select }: {
   const db = useStudyDb()
   const workspaceId = active.id
   useEffect(() => {
-    if (workspaceId !== sampleWorkspaceId) return
+    if (workspaceId !== legacyMcaWorkspaceId) return
     void import('./samples/mca').then(({ refreshMcaSample }) => refreshMcaSample(db))
       .catch(error => console.error('Could not refresh MCA sample data', error))
   }, [db, workspaceId])
@@ -362,15 +362,15 @@ function StudyWorkspace({ active, workspaces, select }: {
           {!workspaces.some(workspace => workspace.id === sampleWorkspaceId) && <button className="button secondary" disabled={sampleBusy} onClick={async () => {
             setSampleBusy(true)
             try {
-              const { loadMcaSample } = await import('./samples/mca')
-              await loadMcaSample(db)
+              const { loadCs50Sample } = await import('./samples/cs50')
+              await loadCs50Sample(db)
               select(sampleWorkspaceId)
             } catch {
-              setMessage('Could not load the MCA sample workspace. Try again.')
+              setMessage('Could not load the CS50 sample workspace. Try again.')
             } finally {
               setSampleBusy(false)
             }
-          }}>{sampleBusy ? 'Loading…' : 'Load MCA sample'} <ArrowRight size={15} /></button>}
+          }}>{sampleBusy ? 'Loading…' : 'Load CS50 sample'} <ArrowRight size={15} /></button>}
         </div>
         <AppInstall />
         <div className="today-metrics">

@@ -1,18 +1,7 @@
 import Dexie from 'dexie'
-import { createEmptyCard } from 'ts-fsrs'
-import { colors, write, sampleWorkspaceId, type StudyDb, type StudyEvent, type Subject } from '../data'
+import { write, legacyMcaWorkspaceId, type StudyDb } from '../data'
 import databaseQuestions from './database-technology.json'
 import osQuestions from './operating-system.json'
-
-const syllabus = [
-  ['V26PCA101', 'Object Oriented Programming Using Java', '2027-01-09'],
-  ['V26PCA102', 'Operating System', '2027-01-10'],
-  ['V26PCA103', 'Database Technology', '2027-01-23'],
-  ['V26PCA104', 'Software Engineering', '2027-01-24'],
-  ['V26PCA105', 'Advanced Database Technology Lab', ''],
-  ['V26PCA106', 'Java Programming Lab', ''],
-  ['V26PCA107', 'Career Advancement - I', ''],
-] as const
 
 const studyPacks = [
   {
@@ -45,24 +34,24 @@ const retiredPaperHashes: Record<string, string> = {
 
 async function removeRetiredMaterials(db: StudyDb) {
   for (const { code, title } of studyPacks) {
-    const subjectId = sampleWorkspaceId + ':' + code
+    const subjectId = legacyMcaWorkspaceId + ':' + code
     const id = subjectId + ':material'
     const material = await db.materials.get(id)
-    if (!material || material.workspaceId !== sampleWorkspaceId || material.subjectId !== subjectId ||
+    if (!material || material.workspaceId !== legacyMcaWorkspaceId || material.subjectId !== subjectId ||
       material.title !== title + ' question paper' || material.file || material.url) continue
 
     const digest = await Dexie.waitFor(crypto.subtle.digest('SHA-256', new TextEncoder().encode(material.text)))
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
     if (hash !== retiredPaperHashes[code]) continue
 
-    await db.quizzes.where('workspaceId').equals(sampleWorkspaceId)
+    await db.quizzes.where('workspaceId').equals(legacyMcaWorkspaceId)
       .filter(quiz => quiz.materialId === id).modify({ materialId: '' })
     await db.materials.delete(id)
   }
 }
 
 function sampleCardId(code: string, index: number) {
-  return sampleWorkspaceId + ':' + code + ':card:' + index
+  return legacyMcaWorkspaceId + ':' + code + ':card:' + index
 }
 
 export async function refreshMcaSample(db: StudyDb) {
@@ -73,40 +62,11 @@ export async function refreshMcaSample(db: StudyDb) {
         const id = sampleCardId(pack.code, index)
         const card = await db.flashcards.get(id)
         const old = pack.questions[index]
-        if (card?.deckId === sampleWorkspaceId + ':' + pack.code + ':deck' &&
+        if (card?.deckId === legacyMcaWorkspaceId + ':' + pack.code + ':deck' &&
           card.front === old.prompt && card.back === old.options[old.answer]) {
           await db.flashcards.update(id, content)
         }
       }
-    }
-  })
-}
-
-export async function loadMcaSample(db: StudyDb) {
-  const workspaceId = sampleWorkspaceId
-  const identifier = (suffix: string) => workspaceId + ':' + suffix
-  const subjects: Subject[] = syllabus.map(([code, name], index) => ({
-    id: identifier(code), workspaceId, name, color: colors[index % colors.length],
-  }))
-  const exams: StudyEvent[] = syllabus.flatMap(([code, name, date]) => date ? [{
-    id: identifier(code + ':exam'), workspaceId, title: name + ' exam',
-    subjectId: identifier(code), start: date + 'T10:00', end: date + 'T12:30', allDay: false,
-  }] : [])
-
-  await write(db, ['workspaces', 'subjects', 'events', 'quizzes', 'decks', 'flashcards'], async () => {
-    if (await db.workspaces.get(workspaceId)) return
-    await db.workspaces.add({ id: workspaceId, name: 'MCA · Semester 1', category: 'Exam preparation' })
-    await db.subjects.bulkAdd(subjects)
-    await db.events.bulkAdd(exams)
-    for (const pack of studyPacks) {
-      const subjectId = identifier(pack.code)
-      const deckId = identifier(pack.code + ':deck')
-      await db.quizzes.add({ id: identifier(pack.code + ':quiz'), workspaceId, subjectId, materialId: '',
-        title: pack.title + ' practice', questions: pack.questions })
-      await db.decks.add({ id: deckId, workspaceId, subjectId, title: pack.title + ' review' })
-      await db.flashcards.bulkAdd(pack.cards.map((content, index) => ({
-        id: sampleCardId(pack.code, index), deckId, ...content, schedule: createEmptyCard(),
-      })))
     }
   })
 }
