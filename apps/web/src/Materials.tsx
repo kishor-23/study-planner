@@ -180,7 +180,7 @@ export default function Materials({ workspaceId, subjects, addSubject }: { works
         <select aria-label="Filter materials by topic" value={subjectFilter} onChange={event => setSubjectFilter(event.target.value)}>
           <option value="">All topics</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select>
-        <button className="button primary" onClick={() => open()}><Plus size={18} /> New material</button>
+        <button className="button primary" data-tour-target="materials" onClick={() => open()}><Plus size={18} /> New material</button>
       </div>
       {matching?.length ? <div className="study-grid">{matching.map(material => {
         const url = materialUrl.safeParse(material.url)

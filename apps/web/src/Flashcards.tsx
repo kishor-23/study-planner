@@ -272,7 +272,7 @@ export default function Flashcards({ workspaceId, subjects }: { workspaceId: str
       <div className="study-toolbar">
         <button className="button secondary" disabled={!data.cards.some(card => card.schedule.due.getTime() <= now)}
           onClick={() => start(data.cards)}>Review all due</button>
-        <button className="button primary" onClick={newDeck}><Plus size={18} /> New deck</button>
+        <button className="button primary" data-tour-target="flashcards" onClick={newDeck}><Plus size={18} /> New deck</button>
       </div>
       {data.decks.length ? <div className="study-grid">{data.decks.map(item => {
         const cards = data.cards.filter(card => card.deckId === item.id)

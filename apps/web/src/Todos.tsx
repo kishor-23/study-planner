@@ -192,7 +192,7 @@ export default function Todos({ workspaceId, dashboard = false }: { workspaceId:
   return <div className="todo-board">
     <div className="page-heading dashboard-heading">
       <div><h1>To-do list</h1>{cards && <p>{openCount} open · {doneToday} done today</p>}</div>
-      <button type="button" className="button primary" disabled={busy || !cards} onClick={() => open()}>
+      <button type="button" className="button primary" data-tour-target="todos" disabled={busy || !cards} onClick={() => open()}>
         <Plus size={17} aria-hidden="true" /> Add card
       </button>
     </div>

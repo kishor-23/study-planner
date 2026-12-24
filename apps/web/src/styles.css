@@ -1178,3 +1178,16 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
 @media (prefers-reduced-motion: no-preference) {
   .quick-tour-step { animation: study-surface-enter .22s ease-out both; }
 }
+
+.quick-tour-spotlight {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent),
+    0 0 0 150vmax light-dark(rgb(32 31 51 / 46%), rgb(0 0 0 / 65%));
+}
+.quick-tour[data-placement="top"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+.quick-tour-actions { flex-wrap: wrap; gap: 8px; }
+.quick-tour-skip { margin-inline-end: auto; }

@@ -304,8 +304,8 @@ function StudyWorkspace({ active, workspaces, select }: {
 
   const mobileTabIndex = mobileTabs.findIndex(tab => tab.id === page)
   const plannerActions = <div className="top-actions">
-    <button className="button secondary" onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
-    <button className="button primary" onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
+    <button className="button secondary" data-tour-target="calendar" onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
+    <button className="button primary" data-tour-target="tasks" onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
   </div>
 
   return <>
@@ -316,7 +316,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     {mobile ? <>
       <header className="app-header">
         {brand}
-        <button className="workspace-shortcut" aria-label={'Switch workspace: ' + active.name} aria-haspopup="dialog"
+        <button className="workspace-shortcut" data-tour-target="workspace" aria-label={'Switch workspace: ' + active.name} aria-haspopup="dialog"
           onClick={() => more.current?.showModal()}><span>{active.name}</span><ChevronDown size={15} /></button>
       </header>
       <nav className="bottom-nav" aria-label="Main navigation"
@@ -388,7 +388,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           }}>{sampleBusy ? 'Loading…' : 'Load CS sample'} <ArrowRight size={15} /></button>}
         </div>
         <AppInstall />
-        <div className="today-metrics">
+        <div className="today-metrics" data-tour-target="today">
           <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>
           <a href="#flashcards" className="today-metric metric-cards"><Layers size={22} /><span><strong>{dueCards}</strong>Cards to review</span></a>
         </div>
@@ -416,7 +416,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           <span className="today-icon"><Play size={21} /></span>
           <div><h2>{focusTask?.title ?? 'Focus session'}</h2>
             <span className="muted">{focusTask ? getSubject(focusTask.subjectId)?.name ?? 'Study task' : 'Set a study timer'}</span></div>
-          <button className="button primary focus-start" onClick={() => setFocus(current => current ?? { title: focusTask?.title ?? 'Study timer',
+          <button className="button primary focus-start" data-tour-target="focus" onClick={() => setFocus(current => current ?? { title: focusTask?.title ?? 'Study timer',
             subject: focusTask ? getSubject(focusTask.subjectId)?.name : undefined })}><Play size={16} fill="currentColor" aria-hidden="true" /> Start focus</button>
         </section>
         <Todos key={db.name + workspaceId} workspaceId={workspaceId} dashboard />
@@ -459,7 +459,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       {data && page === 'topics' && <>
         <div className="page-heading dashboard-heading">
           <div><h1>Topics</h1><p>Track tasks and upcoming events for each topic.</p></div>
-          <button className="button primary" onClick={() => setDraft({ kind: 'subject' })}><Plus size={17} /> New topic</button>
+          <button className="button primary" data-tour-target="topics" onClick={() => setDraft({ kind: 'subject' })}><Plus size={17} /> New topic</button>
         </div>
         {subjects.length ? <div className="study-grid subjects-grid">{subjects.map(subject => {
           const subjectTasks = tasks.filter(task => task.subjectId === subject.id)
@@ -544,7 +544,7 @@ function StudyWorkspace({ active, workspaces, select }: {
         </section>
       </>}
     </main>
-    {tourOpen && <QuickTour close={() => {
+    {tourOpen && <QuickTour page={page} close={() => {
       setTourOpen(false)
       if (!mobile && tourTrigger.current) tourTrigger.current.focus()
       else document.getElementById('content')?.focus({ preventScroll: true })

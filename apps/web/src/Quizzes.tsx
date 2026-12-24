@@ -138,7 +138,7 @@ export default function Quizzes({ workspaceId, subjects, addSubject }: { workspa
           <option value="*">No topic</option>
           {subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
         </select>
-        <button className="button primary" onClick={() => edit()}><Plus size={18} /> New quiz</button>
+        <button className="button primary" data-tour-target="quizzes" onClick={() => edit()}><Plus size={18} /> New quiz</button>
       </div>
       {data && quizzes.length ? <div className="study-grid">{quizzes.map(quiz => {
         const attempts = data.attempts.filter(attempt => attempt.quizId === quiz.id)

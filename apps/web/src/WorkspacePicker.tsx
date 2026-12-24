@@ -69,7 +69,7 @@ export default function WorkspacePicker({ workspaces, active, select }: {
     }
   }
 
-  return <div className="workspace-picker" ref={setPicker}>
+  return <div className="workspace-picker" data-tour-target="workspace" ref={setPicker}>
     <span id={labelId} className="workspace-label">Workspace</span>
     <div className="workspace-picker-row">
       <DropdownMenu.Root modal={false}>

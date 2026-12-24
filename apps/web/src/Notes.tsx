@@ -427,7 +427,7 @@ export default function Notes({ workspaceId, subjects, tasks, openTask }: {
           {driveConnected ? 'Sync Drive' : 'Connect Drive'}
         </button>}
         <button className="button secondary" aria-pressed={graph} onClick={() => setGraph(!graph)}><Network size={18} /> {graph ? 'Notes list' : 'Graph'}</button>
-        <button className="button primary" disabled={creating} onClick={() => void create()}><Plus size={18} /> New note</button>
+        <button className="button primary" data-tour-target="notes" disabled={creating} onClick={() => void create()}><Plus size={18} /> New note</button>
       </div>
     </div>
     {driveStatus && <p className="notice" role="status">{driveStatus}</p>}
