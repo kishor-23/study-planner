@@ -1,7 +1,7 @@
 import FeatureBanner from './components/FeatureBanner'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Coffee, CupSoda, ExternalLink, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -117,6 +117,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     catch { /* The sidebar still changes for this session. */ }
   }
   const more = useRef<HTMLDialogElement>(null)
+  const aboutDialog = useRef<HTMLDialogElement>(null)
   const [page, setPage] = useState(activePage)
   const [tourOpen, setTourOpen] = useState(false)
   const tourTrigger = useRef<HTMLButtonElement>(null)
@@ -297,13 +298,8 @@ function StudyWorkspace({ active, workspaces, select }: {
       target="_blank" rel="noopener">Help and docs <span aria-hidden="true">↗</span></a>
   </div>
 
-  const about = <section className="settings-about" aria-label="About StudyPilot">
-    <h2>About</h2>
-    <p>Developer — Kishor</p>
-    <a className="text-button" href="https://github.com/kishor-23" target="_blank" rel="noopener">
-      GitHub profile <span aria-hidden="true">↗</span>
-    </a>
-  </section>
+  const aboutButton = <button type="button" className="button secondary settings-about-button"
+    aria-haspopup="dialog" onClick={() => aboutDialog.current?.showModal()}>About StudyPilot</button>
 
   const brand = <a href="#dashboard" className="brand" aria-label="StudyPilot home">
     <img src="/brand-mark.svg" width="34" height="34" alt="" />
@@ -348,7 +344,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {groupedLinks}
           <ThemePicker />
           {helpControls}
-          {about}
+          {aboutButton}
           <AccountControls workspaceId={workspaceId} />
           <p><strong>Built With Love <span aria-hidden="true">❤️</span></strong></p>
         </div>
@@ -368,7 +364,7 @@ function StudyWorkspace({ active, workspaces, select }: {
         {!sidebarCollapsed && <div className="sidebar-footer">
           <ThemePicker />
           {helpControls}
-          {about}
+          {aboutButton}
           <AccountControls workspaceId={workspaceId} />
           <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
         </div>}
@@ -555,6 +551,37 @@ function StudyWorkspace({ active, workspaces, select }: {
         </section>
       </>}
     </main>
+    <dialog ref={aboutDialog} className="about-dialog" aria-labelledby="about-title"
+      onClick={event => { if (event.target === event.currentTarget) aboutDialog.current?.close() }}>
+      <div className="about-content">
+        <div className="about-heading">
+          <img src="/brand-mark.svg" width="44" height="44" alt="" />
+          <h2 id="about-title">About StudyPilot</h2>
+          <button type="button" className="icon-button" aria-label="Close About" autoFocus
+            onClick={() => aboutDialog.current?.close()}><X size={20} aria-hidden="true" /></button>
+        </div>
+        <p>Developer — <strong>Kishor</strong></p>
+        <a className="button secondary" href="https://github.com/kishor-23" target="_blank" rel="noopener">
+          GitHub profile <span aria-hidden="true">↗</span>
+        </a>
+        <section className="about-support" aria-labelledby="about-support-title">
+          <h3 id="about-support-title">Support StudyPilot</h3>
+          <p>If StudyPilot helps you study, you can support its development.</p>
+          <div className="about-support-links">
+            <a className="support-link" href="https://www.buymeachai.in/kishorL" target="_blank" rel="noopener">
+              <span className="support-link-icon"><CupSoda size={17} aria-hidden="true" /></span>
+              <strong>Buy me a chai</strong>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <a className="support-link" href="https://buymeacoffee.com/kishor_23" target="_blank" rel="noopener">
+              <span className="support-link-icon"><Coffee size={17} aria-hidden="true" /></span>
+              <strong>Buy me a coffee</strong>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      </div>
+    </dialog>
     {tourOpen && <QuickTour page={page} close={() => {
       setTourOpen(false)
       if (!mobile && tourTrigger.current) tourTrigger.current.focus()
