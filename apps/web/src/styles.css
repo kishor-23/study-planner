@@ -1118,3 +1118,18 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   .focus-header { min-height: 38dvh; padding: max(24px, calc(env(safe-area-inset-top) + 12px)) 20px 24px; }
   .focus-timer { padding-top: clamp(24px, 5dvh, 44px); padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .todo-card, .note-card { transition: transform .22s ease, box-shadow .22s ease; }
+  .focus-session[open], .focus-island, .note-link-picker { animation: study-surface-enter .22s ease-out both; }
+  .focus-progress { transition: stroke-dasharray .3s linear; }
+  .review-card-inner { transition: transform .34s cubic-bezier(.2,.72,.28,1); }
+
+  @media (hover: hover) {
+    .todo-card:hover, .note-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px var(--floating-shadow); }
+  }
+}
+@keyframes study-surface-enter {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}

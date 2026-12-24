@@ -42,11 +42,20 @@
       </div>
       <div class="preview" aria-label="Examples of StudyPilot tools">
         <div class="demo checklist">
-          <small>2 of 3 done</small><h3>Week 4 assignments</h3>
-          <ul><li><span aria-hidden="true">✓</span><s>Operating systems</s></li><li><span aria-hidden="true">✓</span><s>Database assignment</s></li><li><span aria-hidden="true">□</span>Java practice</li></ul>
+          <small id="demo-progress" aria-live="polite">2 of 3 done</small><h3>Week 4 assignments</h3>
+          <ul><li><label><input type="checkbox" checked><span>Read the chapter</span></label></li>
+            <li><label><input type="checkbox" checked><span>Summarize key ideas</span></label></li>
+            <li><label><input type="checkbox"><span>Try a practice quiz</span></label></li></ul>
         </div>
-        <div class="demo timer"><small>Focus session</small><div class="clock">24:59<small>of 25:00</small></div></div>
-        <div class="demo flashcard"><small>Flashcard</small><h3>WHERE vs HAVING?</h3><p>Review with spaced repetition</p></div>
+        <div class="demo timer"><small>Focus session</small><div class="clock"><span id="demo-time" role="timer">25:00</span><small>of 25:00</small></div>
+          <button type="button" class="demo-action" id="demo-timer">Start</button>
+        </div>
+        <button type="button" class="demo flashcard" id="demo-flip" aria-label="Show flashcard answer">
+          <span class="demo-flip-inner">
+            <span class="demo-face"><small>Flashcard</small><strong>What is spaced repetition?</strong><span>Show answer</span></span>
+            <span class="demo-face demo-back" aria-hidden="true"><small>Answer</small><strong>Review at increasing intervals.</strong><span>Show question</span></span>
+          </span>
+        </button>
       </div>
     </section>
     <section class="shell section" id="features" aria-labelledby="features-title">
@@ -57,7 +66,9 @@
         <article><h3>Calendar and focus timer</h3><p>Plan study sessions and keep the timer running while you move around the app.</p></article>
         <article><h3>One library for resources</h3><p>Save videos, websites and Google Drive PDFs by topic.</p></article>
         <article><h3>Quizzes and flashcards</h3><p>Review answer explanations and practise with spaced repetition.</p></article>
-        <article><h3>Write, link, explore</h3><p>Capture Markdown notes, explore related ideas and export notes as PDFs.</p></article>
+        <article><h3>Write, link, explore</h3><p>Capture Markdown notes, explore related ideas and export notes as PDFs.</p>
+          <details class="note-demo"><summary>Open a sample note</summary><p><strong>Study journal</strong><br>After each session, write down one idea you can explain and one question to revisit.</p></details>
+        </article>
       </div>
     </section>
     <section class="shell connector" id="connector">
@@ -91,5 +102,6 @@
     </nav>
   </footer>
   <script src="/navigation.js" defer></script>
+  <script src="/demos.js" defer></script>
 </body>
 </html>
