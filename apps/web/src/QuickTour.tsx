@@ -28,14 +28,14 @@ export default function QuickTour({ close }: { close: () => void }) {
     setIndex(next)
   }
 
-  return <aside className="quick-tour" aria-label="Quick tour" onKeyDown={event => {
+  return <aside className="quick-tour" aria-label="Quick guided tour" onKeyDown={event => {
     if (event.key === 'Escape') close()
   }}>
     <div className="quick-tour-top">
       <label>Step {index + 1} of {stops.length}
         <progress value={index + 1} max={stops.length} aria-label="Tour progress" />
       </label>
-      <button type="button" className="icon-button" aria-label="Close quick tour" onClick={close}><X size={20} /></button>
+      <button type="button" className="icon-button" aria-label="Close quick guided tour" onClick={close}><X size={20} /></button>
     </div>
     <div key={index} className="quick-tour-step">
       <h2 ref={heading} tabIndex={-1}>{stop.title}</h2>

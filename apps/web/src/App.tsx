@@ -287,6 +287,16 @@ function StudyWorkspace({ active, workspaces, select }: {
     </div>)}
   </nav>
 
+  const helpControls = <div className="settings-help">
+    <button ref={tourTrigger} type="button" className="button secondary" aria-expanded={tourOpen} onClick={() => {
+      more.current?.close()
+      if (page !== 'dashboard') window.location.hash = 'dashboard'
+      setTourOpen(true)
+    }}>Quick guided tour</button>
+    <a className="button secondary" href="https://study-planner-docs.itskishor.workers.dev/"
+      target="_blank" rel="noopener">Help and docs <span aria-hidden="true">↗</span></a>
+  </div>
+
   const brand = <a href="#dashboard" className="brand" aria-label="StudyPilot home">
     <img src="/brand-mark.svg" width="34" height="34" alt="" />
     <span>Study<span className="brand-pilot">Pilot</span></span>
@@ -329,6 +339,7 @@ function StudyWorkspace({ active, workspaces, select }: {
           {workspaceControls}
           {groupedLinks}
           <ThemePicker />
+          {helpControls}
           <AccountControls workspaceId={workspaceId} />
         </div>
       </dialog>
@@ -346,6 +357,7 @@ function StudyWorkspace({ active, workspaces, select }: {
         {groupedLinks}
         {!sidebarCollapsed && <div className="sidebar-footer">
           <ThemePicker />
+          {helpControls}
           <AccountControls workspaceId={workspaceId} />
           <p className="sidebar-save-status">{online ? 'Saved on this device' : 'Working offline'}</p>
         </div>}
@@ -375,7 +387,6 @@ function StudyWorkspace({ active, workspaces, select }: {
             }
           }}>{sampleBusy ? 'Loading…' : 'Load CS sample'} <ArrowRight size={15} /></button>}
         </div>
-        <button ref={tourTrigger} type="button" className="button secondary" onClick={() => setTourOpen(true)} aria-expanded={tourOpen}>Quick tour</button>
         <AppInstall />
         <div className="today-metrics">
           <a href="#tasks" className="today-metric metric-tasks"><ClipboardList size={22} /><span><strong>{pendingToday.length}</strong>Tasks due</span></a>
@@ -535,7 +546,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     </main>
     {tourOpen && <QuickTour close={() => {
       setTourOpen(false)
-      if (tourTrigger.current) tourTrigger.current.focus()
+      if (!mobile && tourTrigger.current) tourTrigger.current.focus()
       else document.getElementById('content')?.focus({ preventScroll: true })
     }} />}
     {focus && <FocusSession {...focus} close={() => setFocus(undefined)} />}
