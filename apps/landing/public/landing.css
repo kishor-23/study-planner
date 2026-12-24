@@ -288,6 +288,7 @@ nav a, .note-demo summary, .connector > div > a, .trust a, .walkthrough-footer a
   box-shadow: 0 8px 22px #35255a1a;
 }
 @media (min-width: 761px) {
+  .feature-screen-wide { max-height: none; }
   .showcase:has(.feature-tabs:not([hidden])) { display: grid; grid-template-columns: minmax(12rem, .35fr) minmax(0, 1fr); gap: 1rem; }
   .showcase:has(.feature-tabs:not([hidden])) .features { grid-template-columns: 1fr; }
   .features article[role="tabpanel"]:not([hidden]) { view-transition-name: feature-panel; }

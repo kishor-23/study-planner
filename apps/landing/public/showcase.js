@@ -43,6 +43,7 @@ const tabs = panels.map((panel, index) => {
     img.decoding = 'async'
     img.src = `/screens/${name}.webp`
     img.className = 'feature-screen'
+    if (screen.width > screen.height) img.classList.add('feature-screen-wide')
     if (name === 'dashboard' && screenshots['dashboard-mobile']) {
       const mobile = screenshots['dashboard-mobile']
       const picture = document.createElement('picture')
