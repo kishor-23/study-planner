@@ -289,6 +289,7 @@ function StudyWorkspace({ active, workspaces, select }: {
     <span>Study<span className="brand-pilot">Pilot</span></span>
   </a>
 
+  const mobileTabIndex = mobileTabs.findIndex(tab => tab.id === page)
   const plannerActions = <div className="top-actions">
     <button className="button secondary" onClick={() => setDraft({ kind: 'event', start: page === 'calendar' ? selectedDay : undefined })}><CalendarDays size={16} /> New event</button>
     <button className="button primary" onClick={() => setDraft({ kind: 'task' })}><Plus size={17} /> New task</button>
@@ -305,12 +306,13 @@ function StudyWorkspace({ active, workspaces, select }: {
         <button className="workspace-shortcut" aria-label={'Switch workspace: ' + active.name} aria-haspopup="dialog"
           onClick={() => more.current?.showModal()}><span>{active.name}</span><ChevronDown size={15} /></button>
       </header>
-      <nav className="bottom-nav" aria-label="Main navigation">
+      <nav className="bottom-nav" aria-label="Main navigation"
+        style={{ '--active-tab': mobileTabIndex < 0 ? mobileTabs.length : mobileTabIndex } as CSSProperties}>
         {mobileTabs.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id}
           aria-current={id === page ? 'page' : undefined}>
           <span className="tab-icon"><Icon size={19} aria-hidden="true" /></span>{label}
         </a>)}
-        <button aria-haspopup="dialog" data-current={!mobileTabs.some(tab => tab.id === page) || undefined}
+        <button aria-haspopup="dialog" data-current={mobileTabIndex < 0 || undefined}
           onClick={() => more.current?.showModal()}>
           <span className="tab-icon"><Ellipsis size={21} aria-hidden="true" /></span>More
         </button>

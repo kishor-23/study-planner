@@ -556,8 +556,47 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; }
 .focus-durations [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 @media (max-width: 760px) {
   .dashboard-tasks { order: -1; }
-  .bottom-nav { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-radius: 18px; padding: 4px; box-shadow: 0 4px 20px var(--floating-shadow); }
-  .bottom-nav a, .bottom-nav button { border-radius: 12px; }
+  .bottom-nav {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    gap: 0;
+    padding: 4px;
+    isolation: isolate;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 4px 20px var(--floating-shadow), inset 0 1px 0 light-dark(#ffffffb3, #ffffff14);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .bottom-nav, .more-sheet {
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
+      backdrop-filter: blur(18px) saturate(1.25);
+    }
+  }
+  .bottom-nav::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 6);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+    box-shadow: inset 0 1px 0 light-dark(#ffffffb3, #ffffff14);
+    transform: translateX(calc(100% * var(--active-tab)));
+    transition: transform 280ms cubic-bezier(.22, .75, .25, 1);
+  }
+  .bottom-nav a, .bottom-nav button { border-radius: 999px; transition: color 180ms ease; }
+  .bottom-nav [aria-current] .tab-icon, .bottom-nav [data-current] .tab-icon { background: transparent; }
+  .more-sheet[open] { animation: mobile-menu-slide 240ms cubic-bezier(.22, .75, .25, 1) both; }
+  @keyframes mobile-menu-slide {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bottom-nav::before, .bottom-nav a, .bottom-nav button { transition: none; }
+    .more-sheet[open] { animation: none; }
+  }
 }
 @media (max-width: 400px) {
   .today-feature { grid-template-columns: auto minmax(0, 1fr); }
