@@ -1,0 +1,47 @@
+---
+title: Draft a study plan with AI
+sidebar_label: AI connector
+---
+
+Use Claude or ChatGPT to draft a study plan with topics, notes, quizzes, flashcards and a practice checklist. StudyPilot gives you a link to review the draft. You decide what to apply and where it goes.
+
+## Watch the Claude walkthrough
+
+<video controls playsInline preload="metadata" aria-label="Connect Claude to StudyPilot and review a draft" style={{width: '100%', aspectRatio: '16 / 9', borderRadius: '12px'}}>
+  <source src="/video/ai-connector.mp4" type="video/mp4" />
+</video>
+
+The steps below cover the walkthrough and show how to connect from ChatGPT too.
+
+## Get your connector link
+
+1. Open **AI connector** in [StudyPilot](https://study-planner.itskishor.workers.dev/#interview-draft).
+2. Sign in with Google and select **Copy URL**. Keep this link handy for the next step.
+
+## Add StudyPilot to your assistant
+
+### Claude
+
+1. Open [Claude Connectors](https://claude.ai/customize/connectors), select **+ Add**, then **Add custom connector**. On Team or Enterprise, ask your organization admin if you can’t add one.
+2. Name the connector **StudyPilot**, paste the link you copied, and choose **OAuth** if asked. Select **Add**, then **Connect**.
+3. In your chat, open **+ → Connectors** and turn on **StudyPilot**.
+
+### ChatGPT
+
+Custom connectors must be available in your ChatGPT workspace, with permission to create drafts.
+
+1. Open [ChatGPT Plugins](https://chatgpt.com/plugins) and choose **+ → Add custom MCP server**.
+2. Name it **StudyPilot**. Choose **Server URL**, paste the link you copied, and choose **OAuth**. Keep the discovered registration settings.
+3. Review the warning and select **Create as a plugin**. Install it if prompted. In a new chat, type **@** and select **StudyPilot**.
+
+### Choose what the assistant can access
+
+When StudyPilot asks for approval, sign in with the same Google account you use for your planner. Choose **New workspace drafts only** for a fresh study plan, a **specific workspace** for one course, or **All workspaces** to let the assistant find and draft plans for any synced workspace. Select **Allow connector**.
+
+## Try your first draft
+
+> Use StudyPilot to draft a two-week full-stack Java interview plan. Include Java, SQL, and React, with concise notes, a quiz, flashcards, and a practice checklist. Send me the StudyPilot review link.
+
+Open the review link, check the destination and the draft, and select **Apply study plan** when you’re happy with it. Draft links expire after 24 hours. If yours expires, ask the assistant to create a fresh draft.
+
+Device-only notes stay private. To revoke access or change which workspaces the assistant can access, open **AI connector → Connections**, disconnect the assistant, and reconnect if needed.

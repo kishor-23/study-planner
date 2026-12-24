@@ -42,3 +42,11 @@ timer.addEventListener('click', () => {
   updateTimer()
   interval = setInterval(updateTimer, 250)
 })
+
+document.querySelector('#demo-reset').addEventListener('click', () => {
+  clearInterval(interval)
+  deadline = 0
+  remaining = 25 * 60
+  readout.textContent = '25:00'
+  timer.textContent = 'Start'
+})

@@ -3,15 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plan your study time, practise what you learn, and track your progress with StudyPilot.">
+  <meta name="description" content="Plan it. Study it. Remember it. One calm place for your tasks, materials, quizzes, flashcards and notes.">
   <meta name="color-scheme" content="only light">
-  <title>StudyPilot · Plan, study, review</title>
+  <title>StudyPilot · Plan it. Study it. Remember it.</title>
+  <meta name="theme-color" content="#f6f5fa">
+  <link rel="canonical" href="https://study-pilot-landing.itskishor.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="StudyPilot · Plan it. Study it. Remember it.">
+  <meta property="og:description" content="Plan it. Study it. Remember it. One calm place for your tasks, materials, quizzes, flashcards and notes.">
+  <meta property="og:url" content="https://study-pilot-landing.itskishor.workers.dev/">
+  <meta property="og:image" content="https://study-pilot-landing.itskishor.workers.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StudyPilot · Plan it. Study it. Remember it.">
+  <meta name="twitter:description" content="Plan it. Study it. Remember it. One calm place for your tasks, materials, quizzes, flashcards and notes.">
+  <meta name="twitter:url" content="https://study-pilot-landing.itskishor.workers.dev/">
+  <meta name="twitter:image" content="https://study-pilot-landing.itskishor.workers.dev/og.jpg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="shell header">
-    <a class="brand" href="/"><img src="/brand-mark.svg" width="36" height="36" alt="">StudyPilot</a>
+    <a class="brand" href="/"><img src="/brand-mark.svg" width="36" height="36" alt=""><span>Study<span class="brand-pilot">Pilot</span></span></a>
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#features">Features</a>
       <a href="#walkthrough">Watch intro</a>
@@ -31,7 +48,7 @@
       </nav>
     </details>
   </header>
-  <main>
+  <main id="main">
     <section class="shell hero">
       <div>
         <span class="badge">Offline-first study planner</span>
@@ -44,13 +61,16 @@
       </div>
       <div class="preview" aria-label="Examples of StudyPilot tools">
         <div class="demo checklist">
-          <small id="demo-progress" aria-live="polite">2 of 3 done</small><h3>Week 4 assignments</h3>
-          <ul><li><label><input type="checkbox" checked><span>Read the chapter</span></label></li>
-            <li><label><input type="checkbox" checked><span>Summarize key ideas</span></label></li>
-            <li><label><input type="checkbox"><span>Try a practice quiz</span></label></li></ul>
+          <small id="demo-progress" aria-live="polite">2 of 3 done</small><strong class="demo-title">Week 4 assignments</strong>
+          <ul><li><label><input type="checkbox" checked><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10.5 7.5 15 17 4" pathLength="1"/></svg><span>Read the chapter</span></label></li>
+            <li><label><input type="checkbox" checked><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10.5 7.5 15 17 4" pathLength="1"/></svg><span>Summarize key ideas</span></label></li>
+            <li><label><input type="checkbox"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10.5 7.5 15 17 4" pathLength="1"/></svg><span>Try a practice quiz</span></label></li></ul>
         </div>
         <div class="demo timer"><small>Focus session</small><div class="clock"><span id="demo-time" role="timer">25:00</span><small>of 25:00</small></div>
-          <button type="button" class="demo-action" id="demo-timer">Start</button>
+          <div class="demo-timer-actions">
+            <button type="button" class="demo-action" id="demo-timer">Start</button>
+            <button type="button" class="demo-action" id="demo-reset">Reset</button>
+          </div>
         </div>
         <button type="button" class="demo flashcard" id="demo-flip" aria-label="Show flashcard answer">
           <span class="demo-flip-inner">
@@ -67,11 +87,12 @@
           <h2 id="walkthrough-title">StudyPilot walkthrough</h2>
         </header>
         <div class="walkthrough-player">
-          <iframe src="https://player.vimeo.com/video/1257771649?title=0&amp;byline=0&amp;portrait=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479"
-            width="1280" height="720" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media"
-            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
-            title="StudyPilot: The Free Study Planner That Works Offline (App Walkthrough)"></iframe>
+          <button class="walkthrough-play" type="button" aria-label="Play the StudyPilot walkthrough">
+            <img src="/video-poster.jpg" width="1280" height="720" loading="lazy" alt="">
+            <span class="play-symbol" aria-hidden="true">▶</span><span class="video-duration">1:23</span>
+          </button>
         </div>
+        <div class="video-chapters" role="group" aria-label="Video chapters" hidden></div>
         <footer class="walkthrough-footer">
           <a href="https://vimeo.com/1257771649">Watch on Vimeo <span aria-hidden="true">↗</span></a>
         </footer>
@@ -80,25 +101,38 @@
 
     <section class="shell section" id="features" aria-labelledby="features-title">
       <h2 id="features-title">Everything you need to study,<br> in one place</h2>
+      <div class="showcase">
+      <div class="feature-tabs" hidden></div>
       <div class="features">
-        <article><h3>Your day at a glance</h3><p>See due tasks, flashcard reviews and today’s study plan on your dashboard.</p></article>
-        <article><h3>Checklists that feel good</h3><p>Break work into smaller steps and pin the lists you use most.</p></article>
-        <article><h3>Calendar and focus timer</h3><p>Plan study sessions and keep the timer running while you move around the app.</p></article>
-        <article><h3>One library for resources</h3><p>Save videos, websites and Google Drive PDFs by topic.</p></article>
-        <article><h3>Quizzes and flashcards</h3><p>Review answer explanations and practise with spaced repetition.</p></article>
-        <article><h3>Write, link, explore</h3><p>Capture Markdown notes, explore related ideas and export notes as PDFs.</p>
+        <article data-label="Dashboard" data-screens="dashboard"><h3>Your day at a glance</h3><p>See due tasks, flashcard reviews and today’s study plan on your dashboard.</p></article>
+        <article data-label="To-do list" data-screens="todo"><h3>Checklists that feel good</h3><p>Break work into smaller steps and pin the lists you use most.</p></article>
+        <article data-label="Calendar and focus" data-screens="calendar"><h3>Calendar and focus timer</h3><p>Plan study sessions and keep the timer running while you move around the app.</p></article>
+        <article data-label="Materials" data-screens="materials"><h3>One library for resources</h3><p>Save videos, websites and Google Drive PDFs by topic.</p></article>
+        <article data-label="Quizzes and flashcards" data-screens="quiz flashcard"><h3>Quizzes and flashcards</h3><p>Review answer explanations and practise with spaced repetition.</p></article>
+        <article data-label="Notes" data-screens="notes"><h3>Write, link, explore</h3><p>Capture Markdown notes, explore related ideas and export notes as PDFs.</p>
           <details class="note-demo"><summary>Open a sample note</summary><p><strong>Study journal</strong><br>After each session, write down one idea you can explain and one question to revisit.</p></details>
         </article>
+      </div>
       </div>
     </section>
     <section class="shell connector" id="connector">
       <div>
         <h2>Bring your own AI assistant</h2>
         <p>Connect Claude or ChatGPT through MCP to draft a study plan.</p>
+        <div class="connector-badges" aria-label="Works with Claude and ChatGPT"><span>Claude</span><span>ChatGPT</span></div>
         <ol><li>Add StudyPilot as a custom connector.</li><li>Sign in and choose which workspaces it can access.</li><li>Review the draft in StudyPilot and apply it when ready.</li></ol>
-        <a href="https://study-planner-docs.itskishor.workers.dev/engineering/mcp-connector/">Read the connector guide →</a>
+        <div class="connector-url">
+          <code id="connector-url">https://study-planner.itskishor.workers.dev/api/mcp</code>
+          <button type="button" class="button secondary" id="copy-connector">Copy</button>
+        </div>
+        <span id="copy-status" class="sr-only" role="status"></span>
+        <a href="https://study-planner-docs.itskishor.workers.dev/guide/ai-connector/">Read the connector guide →</a>
       </div>
       <figure class="connector-preview">
+        <div class="connector-step"><strong>Add a custom connector</strong><p>Name it StudyPilot and paste the connector URL.</p></div>
+        <div class="connector-step" hidden><strong>Approve access</strong><p>Sign in and choose which workspaces the assistant can access.</p></div>
+        <div class="connector-step" hidden><strong>Review and apply</strong><p>Open the review link in StudyPilot and apply the draft when ready.</p></div>
+        <button class="button secondary connector-pause" type="button" hidden>Pause walkthrough</button>
         <figcaption>Claude · Example conversation</figcaption>
         <blockquote>Draft a two-week Java interview plan with notes, quizzes and flashcards. Send me the StudyPilot review link.</blockquote>
         <div class="connector-result">
@@ -109,11 +143,15 @@
       </figure>
     </section>
     <section class="shell trust" id="your-data" aria-label="Offline use and privacy">
-      <div><h3>Works offline</h3><p>Keep studying offline after the app loads online.</p></div>
-      <div><h3>Start as a guest</h3><p>Begin without an account. Sign in to sync supported records across devices.</p></div>
-      <div><h3>Device-local notes</h3><p>Notes and original files stay on your device unless you back them up separately.</p><a href="https://study-planner-docs.itskishor.workers.dev/guide/offline-and-sync/">About storage and sync →</a></div>
+      <div><svg class="trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M5 12h14M8 16h8m-5 4h2"/></svg><h3>Works offline</h3><p>Keep studying offline after the app loads online.</p></div>
+      <div><svg class="trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2M12 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><h3>Start as a guest</h3><p>Begin without an account. Sign in to sync supported records across devices.</p></div>
+      <div><svg class="trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9V6a6 6 0 0 1 12 0v3M5 9h14v12H5zM12 14v3"/></svg><h3>Device-local notes</h3><p>Notes and original files stay on your device unless you back them up separately.</p><a href="https://study-planner-docs.itskishor.workers.dev/guide/offline-and-sync/">About storage and sync →</a></div>
     </section>
-    <section class="shell cta">
+    <section class="shell storage" aria-label="Storage comparison">
+      <div><h3>Stays on your device</h3><p>Guest data stays in your current browser. Original file blobs stay in the browser where they were imported.</p></div>
+      <div><h3>Syncs when signed in</h3><p>Supported study records sync when online. Sign in to the same account on another device to retrieve the cloud copy.</p></div>
+    </section>
+    <section class="shell cta" id="start-studying">
       <h2>Ready when you are.</h2>
       <p>Add your first task and start a focus session.</p>
       <a class="button" href="https://study-planner.itskishor.workers.dev/">Open StudyPilot</a>
@@ -126,6 +164,8 @@
       <a href="https://study-planner-docs.itskishor.workers.dev/">Help and docs</a>
     </nav>
   </footer>
+  <div class="mobile-start" hidden><a class="button" href="https://study-planner.itskishor.workers.dev/">Start as a guest</a></div>
+  <script src="/showcase.js" type="module"></script>
   <script src="/navigation.js" defer></script>
   <script src="/demos.js" defer></script>
 </body>
