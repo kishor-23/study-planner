@@ -14,6 +14,7 @@
     <a class="brand" href="/"><img src="/brand-mark.svg" width="36" height="36" alt="">StudyPilot</a>
     <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#features">Features</a>
+      <a href="#walkthrough">Watch intro</a>
       <a href="#connector">Connect your AI</a>
       <a href="https://study-planner-docs.itskishor.workers.dev/">Docs</a>
     </nav>
@@ -24,6 +25,7 @@
       </summary>
       <nav aria-label="Mobile navigation">
         <a href="#features">Features</a>
+        <a href="#walkthrough">Watch intro</a>
         <a href="#connector">Connect your AI</a>
         <a href="https://study-planner-docs.itskishor.workers.dev/">Docs</a>
       </nav>
@@ -37,7 +39,7 @@
         <p class="intro">One calm place for your tasks, materials, quizzes, flashcards and notes. Start as a guest and sync when you’re ready.</p>
         <div class="actions">
           <a class="button" href="https://study-planner.itskishor.workers.dev/">Start as a guest</a>
-          <a class="button secondary" href="#connector">See the AI connector</a>
+          <a class="button secondary" href="#walkthrough">Watch the intro <span aria-hidden="true">▶</span></a>
         </div>
       </div>
       <div class="preview" aria-label="Examples of StudyPilot tools">
@@ -58,6 +60,24 @@
         </button>
       </div>
     </section>
+    <section class="shell section" id="walkthrough" aria-labelledby="walkthrough-title">
+      <div class="walkthrough-card">
+        <header class="walkthrough-header">
+          <span class="walkthrough-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <h2 id="walkthrough-title">StudyPilot walkthrough</h2>
+        </header>
+        <div class="walkthrough-player">
+          <iframe src="https://player.vimeo.com/video/1257771649?title=0&amp;byline=0&amp;portrait=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479"
+            width="1280" height="720" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
+            title="StudyPilot: The Free Study Planner That Works Offline (App Walkthrough)"></iframe>
+        </div>
+        <footer class="walkthrough-footer">
+          <a href="https://vimeo.com/1257771649">Watch on Vimeo <span aria-hidden="true">↗</span></a>
+        </footer>
+      </div>
+    </section>
+
     <section class="shell section" id="features" aria-labelledby="features-title">
       <h2 id="features-title">Everything you need to study,<br> in one place</h2>
       <div class="features">
@@ -78,9 +98,14 @@
         <ol><li>Add StudyPilot as a custom connector.</li><li>Sign in and choose which workspaces it can access.</li><li>Review the draft in StudyPilot and apply it when ready.</li></ol>
         <a href="https://study-planner-docs.itskishor.workers.dev/engineering/mcp-connector/">Read the connector guide →</a>
       </div>
-      <figure class="prompt">
-        <figcaption>Sample prompt</figcaption>
-        <blockquote>Draft a two-week full-stack Java interview plan with notes, a quiz, flashcards and a practice checklist. Send me the StudyPilot review link.</blockquote>
+      <figure class="connector-preview">
+        <figcaption>Claude · Example conversation</figcaption>
+        <blockquote>Draft a two-week Java interview plan with notes, quizzes and flashcards. Send me the StudyPilot review link.</blockquote>
+        <div class="connector-result">
+          <div class="connector-tool"><img src="/brand-mark.svg" alt="" width="26" height="26"><strong>StudyPilot</strong><span>Draft ready</span></div>
+          <strong>Java Interview Prep</strong>
+          <p>Review the draft in StudyPilot before adding it to a workspace.</p>
+        </div>
       </figure>
     </section>
     <section class="shell trust" id="your-data" aria-label="Offline use and privacy">
