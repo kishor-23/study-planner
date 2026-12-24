@@ -55,7 +55,7 @@ p { color: var(--muted); line-height: 1.65; }
 .demo { min-width: 0; padding: 1.15rem; border-radius: 1.35rem; box-shadow: 0 18px 36px #35255a21; }
 .demo small { font-weight: 650; }
 .demo-title { display: block; margin-top: .35rem; font-size: 1.12rem; }
-.checklist { grid-area: 1 / 1 / 3 / 7; background: #d3ede3; }
+.checklist { grid-area: 1 / 1 / 3 / 7; background: #cce8dd; padding: 1rem 1.25rem; }
 .checklist ul { list-style: none; margin: .5rem 0 0; padding: 0; }
 .checklist li { margin-top: .35rem; font-size: .88rem; }
 .checklist li span { display: inline-block; width: 1.4rem; }
@@ -306,9 +306,9 @@ nav a, .note-demo summary, .connector > div > a, .trust a, .walkthrough-footer a
 .video-chapters { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
 
 .checklist li label { min-height: 44px; position: relative; }
-.checklist input { flex: 0 0 20px; width: 20px; height: 20px; appearance: none; border: 1.5px solid var(--text); border-radius: .35rem; background: transparent; }
+.checklist input { margin: 0; flex: 0 0 20px; width: 20px; height: 20px; appearance: none; border: 1.5px solid var(--text); border-radius: .35rem; background: transparent; }
 .checklist input:checked { background: var(--text); }
-.checklist svg { position: absolute; width: 17px; inset-inline-start: .3rem; pointer-events: none; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.checklist label svg { position: absolute; width: 15px; inset-inline-start: 2.5px; pointer-events: none; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .checklist input:checked + svg { stroke-dashoffset: 0; }
 .checklist li label span { position: relative; }
 .checklist input:checked ~ span { color: var(--muted); }
@@ -324,7 +324,7 @@ nav a, .note-demo summary, .connector > div > a, .trust a, .walkthrough-footer a
 .demo-timer-actions { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; }
 .demo-action { font: inherit; font-size: .8rem; padding-inline: .7rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .checklist svg { transition: stroke-dashoffset .25s ease; }
+  .checklist label svg { transition: stroke-dashoffset .25s ease; }
   .checklist li label span::after { transition: transform .25s ease; }
   .connector-step:not([hidden]) { animation: study-card-enter .3s ease both; }
 }
@@ -343,6 +343,34 @@ nav a, .note-demo summary, .connector > div > a, .trust a, .walkthrough-footer a
 @media (max-width: 760px) {
   .preview { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .preview > .demo { grid-area: auto; width: 100%; margin-top: 0; }
-  .mobile-start { position: fixed; z-index: 8; inset: auto 0 0; padding: .5rem 1rem max(.5rem, env(safe-area-inset-bottom)); background: var(--page); border-top: 1px solid var(--line); display: grid; }
+  .mobile-start {
+    position: fixed;
+    z-index: 8;
+    inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+    display: block;
+  }
+  .mobile-start .button {
+    min-height: 48px;
+    padding-inline: 1.2rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 5px 20px #4c3fd14d;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-start .button { animation: try-now-nudge 1.25s .5s ease-in-out 2; }
+  }
   .footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
+.demo-todo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.demo-todo-meta small { margin-inline-start: auto; }
+.demo-todo-tag, .demo-todo-pin { background: var(--surface); }
+.checklist .demo-todo-tag { padding: .35rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 750; }
+.checklist .demo-todo-pin { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; }
+.checklist .demo-title { margin-top: .65rem; }
+.checklist li label { gap: .7rem; }
+
+@keyframes try-now-nudge {
+  50% { transform: translateY(-5px); box-shadow: 0 8px 24px #4c3fd174; }
 }

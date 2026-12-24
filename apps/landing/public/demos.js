@@ -1,7 +1,7 @@
 const checklist = document.querySelector('.demo.checklist')
 checklist.addEventListener('change', () => {
   const completed = checklist.querySelectorAll('input:checked').length
-  document.querySelector('#demo-progress').textContent = `${completed} of 3 done`
+  document.querySelector('#demo-progress').textContent = `${completed}/${checklist.querySelectorAll("input").length} done`
 })
 
 const flashcard = document.querySelector('#demo-flip')
