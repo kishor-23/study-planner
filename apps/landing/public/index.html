@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Plan your study time, practise what you learn, and track your progress with StudyPilot.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="only light">
   <title>StudyPilot · Plan, study, review</title>
   <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/landing.css">
@@ -12,12 +12,22 @@
 <body>
   <header class="shell header">
     <a class="brand" href="/"><img src="/brand-mark.svg" width="36" height="36" alt="">StudyPilot</a>
-    <nav aria-label="Main navigation">
+    <nav class="desktop-nav" aria-label="Main navigation">
       <a href="#features">Features</a>
       <a href="#connector">Connect your AI</a>
       <a href="https://study-planner-docs.itskishor.workers.dev/">Docs</a>
     </nav>
     <a class="button" href="https://study-planner.itskishor.workers.dev/">Open planner <span aria-hidden="true">↗</span></a>
+    <details class="mobile-menu">
+      <summary aria-label="Navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </summary>
+      <nav aria-label="Mobile navigation">
+        <a href="#features">Features</a>
+        <a href="#connector">Connect your AI</a>
+        <a href="https://study-planner-docs.itskishor.workers.dev/">Docs</a>
+      </nav>
+    </details>
   </header>
   <main>
     <section class="shell hero">
@@ -80,5 +90,6 @@
       <a href="https://study-planner-docs.itskishor.workers.dev/">Help and docs</a>
     </nav>
   </footer>
+  <script src="/navigation.js" defer></script>
 </body>
 </html>
