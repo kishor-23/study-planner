@@ -1,7 +1,7 @@
 import FeatureBanner from './components/FeatureBanner'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Coffee, CupSoda, ExternalLink, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronDown, CircleCheck, ClipboardList, Coffee, ExternalLink, Layers, LayoutDashboard, Library, Ellipsis, FileText, PanelLeftClose, PanelLeftOpen, Play, Plus, WifiOff, X } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -560,6 +560,10 @@ function StudyWorkspace({ active, workspaces, select }: {
           <button type="button" className="icon-button" aria-label="Close About" autoFocus
             onClick={() => aboutDialog.current?.close()}><X size={20} aria-hidden="true" /></button>
         </div>
+        <div className="about-intro">
+          <p className="about-tagline">Plan it. Study it. <em>Remember it.</em></p>
+          <p>Everything you need to study, in one place.</p>
+        </div>
         <p>Developer — <strong>Kishor</strong></p>
         <a className="button secondary" href="https://github.com/kishor-23" target="_blank" rel="noopener">
           GitHub profile <span aria-hidden="true">↗</span>
@@ -569,13 +573,16 @@ function StudyWorkspace({ active, workspaces, select }: {
           <p>If StudyPilot helps you study, you can support its development.</p>
           <div className="about-support-links">
             <a className="support-link" href="https://www.buymeachai.in/kishorL" target="_blank" rel="noopener">
-              <span className="support-link-icon"><CupSoda size={17} aria-hidden="true" /></span>
-              <strong>Buy me a chai</strong>
+              <span className="support-link-icon"><Coffee size={19} aria-hidden="true" /></span>
+              <span><strong>Buy me a chai</strong><small>UPI · India</small></span>
               <ExternalLink size={16} aria-hidden="true" />
             </a>
             <a className="support-link" href="https://buymeacoffee.com/kishor_23" target="_blank" rel="noopener">
-              <span className="support-link-icon"><Coffee size={17} aria-hidden="true" /></span>
-              <strong>Buy me a coffee</strong>
+              <span className="support-link-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 8h14l-2 13H7L5 8Zm-1 0V5h16v3M7 5l1-2h8l1 2M7 12h10" />
+              </svg></span>
+              <span><strong>Buy me a coffee</strong><small>Card · International</small></span>
               <ExternalLink size={16} aria-hidden="true" />
             </a>
           </div>

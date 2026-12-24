@@ -1227,6 +1227,10 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
 .about-heading h2 { margin: 0; font-size: 1.25rem; }
 .about-heading .icon-button { min-width: 44px; min-height: 44px; }
 .about-content p { margin: 0; }
+.about-intro { display: grid; gap: 6px; color: var(--muted); }
+.about-tagline { color: var(--text); font-size: 1.25rem; font-weight: 750; }
+.about-tagline em { color: var(--accent); }
+
 .about-content > .button { justify-self: start; min-height: 44px; }
 .about-support {
   display: grid;
@@ -1260,6 +1264,7 @@ main:has(.todo-board) { min-height: 100dvh; background: light-dark(#f5f3f9, var(
   color: var(--accent);
 }
 .support-link > svg { color: var(--accent); }
+.support-link small { display: block; color: var(--muted); font-size: .8rem; }
 .support-link:hover { border-color: var(--accent); }
 .support-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
