@@ -10,7 +10,7 @@
     "global_fetch_strictly_public"
   ],
   "vars": {
-    "APP_ORIGIN": "https://study-planner.itskishor.workers.dev",
+    "APP_ORIGIN": "https://study-pilot.itskishor.workers.dev",
     "MCP_ENABLED": "true"
   },
   "d1_databases": [

@@ -18,7 +18,7 @@ export default {
   ],
   title: 'StudyPilot Docs',
   tagline: 'Learn StudyPilot, from your first study session to running your own deployment.',
-  url: process.env.DOCS_SITE_URL || 'https://studypilot-docs.pages.dev',
+  url: process.env.DOCS_SITE_URL || 'https://study-pilot-docs.itskishor.workers.dev',
   baseUrl: '/',
   favicon: 'img/studypilot.svg',
   onBrokenLinks: 'throw',
@@ -42,7 +42,7 @@ export default {
       logo: { alt: '', src: 'img/studypilot.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', label: 'Documentation', position: 'left' },
-        { href: 'https://study-planner.itskishor.workers.dev/', label: 'Open StudyPilot', position: 'right' },
+        { href: 'https://study-pilot.itskishor.workers.dev/', label: 'Open StudyPilot', position: 'right' },
         { href: 'https://github.com/kishor-23/study-planner', label: 'GitHub', position: 'right' },
       ],
     },

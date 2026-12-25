@@ -1,3 +1,4 @@
+import { siteUrls } from './siteUrls'
 import FeatureBanner from './components/FeatureBanner'
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -294,7 +295,7 @@ function StudyWorkspace({ active, workspaces, select }: {
       if (page !== 'dashboard') window.location.hash = 'dashboard'
       setTourOpen(true)
     }}>Quick guided tour</button>
-    <a className="button secondary" href="https://study-planner-docs.itskishor.workers.dev/"
+    <a className="button secondary" href={siteUrls.docs}
       target="_blank" rel="noopener">Help and docs <span aria-hidden="true">↗</span></a>
   </div>
 
