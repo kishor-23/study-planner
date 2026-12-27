@@ -2,11 +2,14 @@
 
 StudyPilot is an offline study planner with a task dashboard, progress charts, and month, week, and agenda calendar views.
 
-## App intro
+## 🎬 App Intro Video
 
-[![Play the StudyPilot app intro on YouTube](https://i.ytimg.com/vi/d8ncuK2xUYA/hqdefault.jpg)](https://youtu.be/d8ncuK2xUYA)
+<a href="https://youtu.be/d8ncuK2xUYA">
+  <img src="https://i.ytimg.com/vi/d8ncuK2xUYA/maxresdefault.jpg" alt="Watch the StudyPilot app intro on YouTube" width="100%">
+</a>
 
-[Watch the StudyPilot app intro on YouTube](https://youtu.be/d8ncuK2xUYA)
+> 📺 **Watch on YouTube**  
+> [https://youtu.be/d8ncuK2xUYA](https://youtu.be/d8ncuK2xUYA)
 
 ## Documentation
 
