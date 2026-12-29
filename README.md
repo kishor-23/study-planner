@@ -9,7 +9,7 @@ StudyPilot brings your tasks, calendar, and progress into one place. Start as a 
 ## 🔗 Quick Links
 
 - 🌐 **Live App** · [Open StudyPilot](https://study-pilot.itskishor.workers.dev/)
-- 📚 **Documentation** · [Read the StudyPilot guides](apps/docs/docs/index.mdx)
+- 📚 **Documentation** · [Read the StudyPilot guides](https://study-pilot-docs.itskishor.workers.dev/)
 - 🎬 **Video Tour** · [Watch on YouTube](https://youtu.be/d8ncuK2xUYA)
 - 📊 **Project Presentation** · [View the StudyPilot slides](https://docs.google.com/presentation/d/1fqFAp7R65s_LRHFmcOtZQM1OZOTSe6Hf4xIa0st19u0/edit?usp=sharing)
 
@@ -57,7 +57,7 @@ Guest work stays in IndexedDB. A signed-in account has a separate browser databa
 
 ## 📖 Developer Documentation
 
-The [StudyPilot docs](apps/docs/docs/index.mdx) cover architecture, database diagrams, the API, and deployment. To run the docs locally, go to `apps/docs`, run `npm ci`, then `npm start`. See the [deployment guide](apps/docs/docs/engineering/deployment.md) for Cloudflare Pages settings.
+The [StudyPilot docs](https://study-pilot-docs.itskishor.workers.dev/) cover architecture, database diagrams, the API, and deployment. To run the docs locally, go to `apps/docs`, run `npm ci`, then `npm start`. See the [deployment guide](apps/docs/docs/engineering/deployment.md) for Cloudflare Pages settings.
 
 ### Run the Worker locally
 
