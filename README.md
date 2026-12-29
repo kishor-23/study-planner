@@ -63,4 +63,4 @@ D1 keeps synced records across devices. An export gives you a copy independent o
 
 ## Support StudyPilot
 
-If StudyPilot helps you stay on track and you’d like to support its development, you can [buy me a coffee](https://www.buymeacoffee.com/kishor_23). Bug reports and feedback are welcome too.
+If StudyPilot helps you stay on track and you’d like to support its development, you can [buy me a coffee](https://www.buymeacoffee.com/kishor_23). For UPI, you can [buy me a chai](https://www.buymeachai.in/kishorL). Bug reports and feedback are welcome too.
