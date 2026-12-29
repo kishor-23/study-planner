@@ -2,7 +2,9 @@
 
 StudyPilot brings your tasks, calendar, and progress into one place. Start as a guest and study offline, or sign in to sync study records across devices.
 
-<img src="https://study-pilot-landing.itskishor.workers.dev/brand-mark.svg" alt="StudyPilot logo" width="72">
+<p align="center">
+  <img src="https://study-pilot-landing.itskishor.workers.dev/brand-mark.svg" alt="StudyPilot logo" width="72">
+</p>
 
 ## 🔗 Quick Links
 
