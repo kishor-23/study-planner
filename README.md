@@ -60,3 +60,7 @@ Guest mode is available at `http://localhost:8787` without credentials. To test 
 6. Test first-time sign-in and restore on a second device with Google test users. Check Worker CPU and D1 rows read and written during a representative sync before moving the OAuth audience to production.
 
 D1 keeps synced records across devices. An export gives you a copy independent of the account or Cloudflare deployment. Open the Account panel for pending changes and conflicts. Guest mode works with account credentials absent.
+
+## Support StudyPilot
+
+If StudyPilot helps you stay on track and you’d like to support its development, you can [buy me a coffee](https://www.buymeacoffee.com/kishor_23). Bug reports and feedback are welcome too.
